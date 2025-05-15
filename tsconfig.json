@@ -18,7 +18,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@lib/tts": ["./lib/tts"],
+      "@lib/tts/*": [
+        "./libs/tts/*"
+      ],
+      "@lib/shared/*": ["./lib/shared"],
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
