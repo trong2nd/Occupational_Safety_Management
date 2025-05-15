@@ -2,10 +2,10 @@
 
 import React from 'react'
 
-function Field  () {
+ const Field = ()=> {
   return (
     <div>Field</div>
   )
 }
 
-export default Field;
+export default Field
