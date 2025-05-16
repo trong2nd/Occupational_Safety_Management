@@ -1,3 +1,42 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+:root {
+  /* --background: #ffffff;
+  --foreground: #171717; */
+
+  --primary: #2962FF;
+  --secondary: #14317F;
+  --success-bg: #E9FCD4;
+  --success-icon :#54D62C;
+  --fail-bg:#FFE7D9;
+  --fail-icon:#FF4842;
+  --fail-text:#7A0C2E;
+}
+
+@theme inline {
+  /* --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono); */
+
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-success-bg: var(--success-bg);
+  --color-success-icon: var(--success-icon);
+  --color-fail-bg: var(--fail-bg);
+  --color-fail-icon: var(--fail-icon);
+  --color-fail-text: var(--fail-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  } */
+}
+
+body {
+  /* background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif; */
+}
