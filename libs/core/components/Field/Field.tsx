@@ -53,10 +53,8 @@ interface FieldProps {
 }
 
 const Field: React.FC<FieldProps> = ({type,caseType,message,onClose}) =>{
-         
-
-
-    const background = backgroundMap[type];
+        
+  const background = backgroundMap[type];
     
   const width = widthMap[caseType];
     

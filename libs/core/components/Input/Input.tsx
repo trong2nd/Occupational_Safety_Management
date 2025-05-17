@@ -47,9 +47,9 @@ const Input: React.FC<InputProps> = ({
 
 
   return (
-    <div className={`flex flex-col space-y-1 m-6 ${className}`}>      
+    <div className={`flex flex-col space-y-1 m-4 ${className}`}>      
 
-      <label htmlFor={name} className="text-[12px] text-[var(--text-top-input)] h-[18px] pr-0.5 pl-0.5 gap-[3px] absolute z-5  transform translate-y-[-50%] translate-x-[10%] bg-[#fff]">
+      <label htmlFor={name} className="text-[12px] text-[var(--text-top-input)] h-[18px] pr-0.5 pl-0.5 gap-[3px] absolute z-5 transform translate-y-[-50%] translate-x-[10%] bg-[#fff]">
         {label}{required && <span className="text-[var(--text-top-input)]"> * </span>}
       </label>
 
@@ -59,7 +59,7 @@ const Input: React.FC<InputProps> = ({
           name={name}
           value={value}
           onChange={onChange}
-          className="w-[447px] h-[40px] border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary relative"
+          className="w-[447px] h-[40px] border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary relative text-[16px] leading-6"
         >
 
         <option value="" disabled hidden>
@@ -79,7 +79,7 @@ const Input: React.FC<InputProps> = ({
           <input
             id={name}
             name={name}
-             type={isPassword ? (show ? 'text' : 'password') : type}
+            type={isPassword ? (show ? 'text' : 'password') : type}
             value={value}
             onChange={onChange}
             placeholder={placeholder}

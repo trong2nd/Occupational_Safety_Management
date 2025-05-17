@@ -30,6 +30,14 @@
   --color-fail-bg: var(--fail-bg);
   --color-fail-icon: var(--fail-icon);
   --color-fail-text: var(--fail-text);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+
 }
 
 @media (prefers-color-scheme: dark) {
