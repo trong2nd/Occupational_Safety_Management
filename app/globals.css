@@ -8,9 +8,12 @@
   --secondary: #14317F;
   --success-bg: #E9FCD4;
   --success-icon :#54D62C;
+  --sucess-text:#08660D;
   --fail-bg:#FFE7D9;
   --fail-icon:#FF4842;
   --fail-text:#7A0C2E;
+  --text-primary: #FFFFFF;
+  --text-top-input: #919EAB;
 }
 
 @theme inline {
@@ -23,6 +26,7 @@
   --color-secondary: var(--secondary);
   --color-success-bg: var(--success-bg);
   --color-success-icon: var(--success-icon);
+  --color-success-text: var(--sucess-text);
   --color-fail-bg: var(--fail-bg);
   --color-fail-icon: var(--fail-icon);
   --color-fail-text: var(--fail-text);

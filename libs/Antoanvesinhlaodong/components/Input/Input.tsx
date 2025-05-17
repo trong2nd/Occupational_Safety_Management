@@ -1,0 +1,106 @@
+'use client';
+import React, { ChangeEvent } from 'react';
+import { IoEyeOutline } from "react-icons/io5";
+
+export type FieldType = 'text' | 'password' | 'select';
+
+interface Option {
+  label: string;
+  value: string;
+}
+
+interface InputProps {
+  type:FieldType;
+  label: string;
+  name: string;
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLSelectElement>) => void;
+  placeholder?: string;
+  option?: Option[];
+  required?: boolean;
+  className?: string;
+  onToggleShow?: () => void;
+  showPassword?: boolean;
+}
+
+const Input: React.FC<InputProps> = ({
+  type = 'text',
+  label,
+  name,
+  value,
+  onChange,
+  placeholder = '',
+  required = false,
+  option = [],
+  className = '',
+  showPassword,
+}) => {
+    const isPassword = type === 'password';
+
+      const [internalShow, setInternalShow] = React.useState(false);
+
+      const show = showPassword ?? internalShow;
+
+  const toggleShow = () => {
+    setInternalShow(!internalShow);
+  };
+
+
+  return (
+    <div className={`flex flex-col space-y-1 m-6 ${className}`}>      
+
+      <label htmlFor={name} className="text-[12px] text-[var(--text-top-input)] h-[18px] pr-0.5 pl-0.5 gap-[3px] absolute z-5  transform translate-y-[-50%] translate-x-[10%] bg-[#fff]">
+        {label}{required && <span className="text-[var(--text-top-input)]"> * </span>}
+      </label>
+
+      {type === 'select' ? (
+        <select
+          id={name}
+          name={name}
+          value={value}
+          onChange={onChange}
+          className="w-[447px] h-[40px] border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary relative"
+        >
+
+        <option value="" disabled hidden>
+            {placeholder}
+          </option>
+          {option.map((opt: Option) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      ):
+      (
+
+
+        <div className="flex items-center relative">
+          <input
+            id={name}
+            name={name}
+             type={isPassword ? (show ? 'text' : 'password') : type}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            required={required}
+            className="w-[447px] h-[40px] border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary relative"
+          />
+
+              {isPassword && <div
+              onClick={()=>{
+                toggleShow();
+              }}
+              className='absolute transform translate-x-[1700%] z-6 ' >
+            <IoEyeOutline  className='w-[24px] h-[22px] text-[var(--text-top-input)]'/>
+          </div>
+     }
+        </div>
+
+      )    
+    }
+    </div>
+  );
+};
+
+export default Input;
