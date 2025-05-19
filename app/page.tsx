@@ -1,22 +1,42 @@
+"use client";
+import Login from "../libs/Antoanvesinhlaodong/pages/login/Login";
 import AuthForm from "../libs/Antoanvesinhlaodong/components/Form/AuthForm/AuthForm";
 import ForgotPasswordForm from "../libs/Antoanvesinhlaodong/components/Form/ForgotPasswordForm/ForgotPasswordForm";
-// import Login from "../libs/Antoanvesinhlaodong/pages/login/Login";
+import OTPVerification from "../libs/Antoanvesinhlaodong/components/Form/VerificationForm/OtpVerification";
+
+import GererateNewPasswordForm from "../libs/Antoanvesinhlaodong/components/Form/GenerateNewPasswordForm/GenerateNewPasswordForm";
+import { useState } from "react";
 
 
 export default function Home() {
+  const [step, setStep] = useState<'login' | 'auth' | 'forgot' | 'otp' | 'verify' | 'generate'>('login');
+    const [displayField, setDisplayField] = useState<string>("");
+  
   return (
   <>
-  {/* <div className="text-red-500 text-3xl font-bold underline m-5">hee
-    </div> */}
-    <div className="w-full h-full">
-    {/* <Login /> */}
-    <div  className="m-5">
-    <AuthForm />
-    </div>
+    <div className="w-full h-screen relative">
+    <Login setStep={setStep } displayField={displayField} setDisplayField={setDisplayField}/>
+    {
+      step !=='login' && 
+      <div className="fixed inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.4)] opacity-0.3 bg-opacity-50 z-6">
+      {
+      step === 'auth' && <AuthForm setStep={setStep} />
+    } 
+    {
+    step === 'forgot' && <ForgotPasswordForm setStep={setStep} step={step}  setDisplayField={setDisplayField}/>
+    }
+    {
+      step === 'verify' &&  <ForgotPasswordForm setStep={setStep} step={step}   setDisplayField={setDisplayField}/>
+    }
+    {
+      step === 'otp' && <OTPVerification length={4} onConfirm={() => {}} phone="" resendInterval={60} setStep={setStep} />
+    }
+    {
+      step === 'generate' && <GererateNewPasswordForm setStep={setStep} />
+    }
 
-    <div  className="m-5">
-    <ForgotPasswordForm />
-    </div>
+      </div>
+    }
     </div>
     </>
   );

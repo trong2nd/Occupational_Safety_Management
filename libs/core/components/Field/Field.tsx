@@ -60,13 +60,10 @@ const Field: React.FC<FieldProps> = ({type,caseType,message,onClose}) =>{
     
   const colorText = colorTextMap[caseType];
 
-  console.log(onClose);
-  
-
 
     return (
         <>
-     <div className={`${width} h-[50px] rounded-[8px] gap-[12px] pr-[12px] pl-[16px] bg-[${background}] flex items-center justify-between m-2`}>
+     <div className={`${width} h-[50px] rounded-[8px] gap-[12px] pr-[12px] pl-[16px] bg-[${background}] flex items-center justify-between m-2 shadow-2xl absolute top-1/2 right-0 transform -translate-y-100 transition duration-300 ease-in-out  z-50`}>
     
     <div className="flex items-center justify-between">
         <div className="w-[24px] h-[24px] flex items-center justify-center mr-1">
@@ -75,15 +72,11 @@ const Field: React.FC<FieldProps> = ({type,caseType,message,onClose}) =>{
       <span className={`text-[${colorText}]`}>{message}</span>
     </div>
 
-    {/* {onClose && (
-        <button aria-label="Name" onClick={onClose}>
+    <button
+    onClick={onClose}
+    aria-label="Name" className="w-[24px] h-[24px] flex items-center justify-center cursor-pointer hover:text-gray-500">
             <IoMdClose className={`w-[20px] h-[20px] text-[${colorText}]`} />
-        </button>
-    )} */}
-
-    <button aria-label="Name" >
-            <IoMdClose className={`w-[20px] h-[20px] text-[${colorText}]`} />
-        </button>
+      </button>
     </div>
     
     </>

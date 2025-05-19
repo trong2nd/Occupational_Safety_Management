@@ -1,0 +1,45 @@
+
+
+export class UserModel {
+  id: string;
+  account: string;
+  fullName: string;
+  jobTitle: string;
+  gender: string;
+  birthday: Date;
+  email: string;
+  province: string;
+  district: string;
+  ward: string;
+  departmentId: string;
+  active: boolean;
+
+  constructor(
+    id: string,
+    account: string,
+    fullName: string,
+    jobTitle: string,
+    gender: string,
+    birthday: Date,
+    email: string,
+    province: string,
+    district: string,
+    ward: string,
+    departmentId: string,
+    active: boolean = true,
+  ) {
+    this.id = id;
+    this.account = account;
+    this.fullName = fullName;
+    this.jobTitle = jobTitle;
+    this.gender = gender;
+    this.birthday = birthday;
+    this.email = email;
+    this.province = province;
+    this.district = district;
+    this.ward = ward;
+    this.departmentId = departmentId;
+    this.active = active;
+  }
+
+}
