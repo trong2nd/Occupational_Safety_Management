@@ -1,6 +1,6 @@
 "use client";
 
-import DepartmentPage from "@libs/Antoanvesinhlaodong/components/Department/Department";
+import DepartmentPage from "@libs/components/Department/Department";
 
 // import Login from "@pages/login/Login";
 // import AuthForm from "@libs/components/Form/AuthForm/AuthForm";
@@ -10,17 +10,15 @@ import DepartmentPage from "@libs/Antoanvesinhlaodong/components/Department/Depa
 
 // import { useState } from "react";
 
-
-
 export default function Home() {
   // const [step, setStep] = useState<'login' | 'auth' | 'forgot' | 'otp' | 'verify' | 'generate'>('login');
   //   const [displayField, setDisplayField] = useState<string>("");
-  
+
   return (
-  <>
-    <div className="w-full h-screen relative">
-    {/* <Login setStep={setStep } displayField={displayField} setDisplayField={setDisplayField}/> */}
-    {/* {
+    <>
+      <div className="w-full h-screen relative">
+        {/* <Login setStep={setStep } displayField={displayField} setDisplayField={setDisplayField}/> */}
+        {/* {
       step !=='login' && 
       <div className="fixed inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.4)] opacity-0.3 bg-opacity-50 z-6">
       {
@@ -42,8 +40,8 @@ export default function Home() {
       </div>
     } */}
 
-    <DepartmentPage />
-    </div>
+        <DepartmentPage />
+      </div>
     </>
   );
 }
