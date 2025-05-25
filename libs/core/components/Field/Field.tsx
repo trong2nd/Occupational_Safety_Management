@@ -5,12 +5,13 @@ import { FaCircleCheck } from "react-icons/fa6";
 import { JSX } from "react";
 
 // Định nghĩa union type cho các trường hợp
-type FieldCase =
+export type FieldCase =
   | 'Miss_Username_Password'
   | 'Incorect_Username_Password'
   | 'SendEmailSuccess'
   | 'NotExistEmailInSystem'
   | 'FormatEmail';
+
 
 // Map từ case → className width
 const widthMap: Record<FieldCase, string> = {
@@ -42,10 +43,10 @@ const backgroundMap: Record<FieldType, string> = {
     success: 'var(--color-success-bg)',
 }
 
-type FieldType =  'error' | 'success'  ;
+export type FieldType =  'error' | 'success'  ;
 
 // Định nghĩa kiểu dữ liệu prop truyền vào
-interface FieldProps {
+export interface FieldProps {
   type: FieldType;
   message: string;            // nội dung hiển thị
   caseType: FieldCase;

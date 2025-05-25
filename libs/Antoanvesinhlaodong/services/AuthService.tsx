@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from "axios";
 import { ForgotPasswordModel } from "../../shared/core/models/forgot-pw.model";
+import { LoginModel } from "@libs/shared/core/models/login.model";
 
 const API_BASE_URL =
   process.env.REACT_APP_API_BASE_URL ||
@@ -12,10 +13,6 @@ const axiosInstance: AxiosInstance = axios.create({
 });
 
 export const AuthService = {
-  /**
-   * Gửi yêu cầu quên mật khẩu với payload chứa email
-   * @param payload ForgotPasswordModel
-   */
   forgotPassword: async (
     payload: ForgotPasswordModel
   ): Promise<void> => {
@@ -35,4 +32,14 @@ export const AuthService = {
       throw new Error("Unknown error");
     }
   },
+  login: async (data: LoginModel) => {
+    try {
+      const response = await axios.post("/auth/login", data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
 };
+
+

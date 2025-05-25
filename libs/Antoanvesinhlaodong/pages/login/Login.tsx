@@ -1,30 +1,62 @@
 "use client";
 import { useEffect, useState } from "react";
-import Field from "../../../core/components/Field/Field";
+import Field from "@libs/core/components/Field/Field";
 import Image from "next/image";
-import Input from "../../../core/components/Input/Input";
-import LogoPageLogin from "../../../../public/assets/images/logo_pageLogin .png";
-import LogoCHXNCN from "../../../../public/assets/images/logo_CHXHCNVN.png";
-import Button from "../../../core/components/Button/Button";
-import Checkbox from "../../../core/components/Checkbox/CheckBox";
-import { DepartmentModel } from "../../../shared/core/models/department.model";
+import Input from "@libs/core/components/Input/Input";
+import Button from "@libs/core/components/Button/Button";
+import Checkbox from "@libs/core/components/Checkbox/CheckBox";
+import DepartmentPage from "@libs/Antoanvesinhlaodong/components/Department/Department";
+
+
+import LogoPageLogin from "@images/logo_pageLogin .png";
+import LogoCHXNCN from "@images/logo_CHXHCNVN.png";
+
 import { DepartmentService } from "../../services/DepartmentService";
 
+import { DepartmentModel } from "../../../shared/core/models/department.model";
+import { AuthService } from "@libs/Antoanvesinhlaodong/services/AuthService";
+import { LoginModel } from "@libs/shared/core/models/login.model";
+// import { FieldCase } from "@libs/core/components/Field/Field";
+// import { FieldProps } from "@libs/core/components/Field/Field";
+import { FieldType } from "@libs/core/components/Field/Field";
 interface FieldProps {
   setStep: React.Dispatch<React.SetStateAction<'login' | 'auth' | 'forgot' | 'otp' | 'verify' | 'generate'>>;
   displayField: string;
   setDisplayField: React.Dispatch<React.SetStateAction<string>>
 }
 
+export const DisplayFieldType = {
+  MissUsernamePassword: "Miss_Username_Password",
+  IncorrectUsernamePassword: "Incorect_Username_Password",
+  FormatEmail: "FormatEmail",
+  NotExistEmailInSystem: "NotExistEmailInSystem",
+  SendEmailSuccess: "SendEmailSuccess",
+  LoginSuccess: "Login_Success",
+} as const;
+
+export type DisplayFieldTypeKey = keyof typeof DisplayFieldType;
+export type DisplayFieldTypeValue = typeof DisplayFieldType[DisplayFieldTypeKey];
+
+// constants/fieldMessages.ts
+export const FieldMessages = {
+  MissUsernamePassword: "Vui lòng nhập đầy đủ thông tin",
+  IncorrectUsernamePassword: "Tài khoản hoặc mật khẩu không đúng. Xin vui lòng thử lại",
+  FormatEmail: "Vui lòng nhập đúng định dạng email, Định dạng đúng … @...",
+  NotExistEmailInSystem: "Email chưa đăng ký trong hệ thống. Xin vui lòng thử lại sau",
+  SendEmailSuccess: "Gửi email thành công",
+};
+
+
 const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const [departments, setDepartments] = useState<DepartmentModel[]>([]);
   const [selectedDepartments, setSelectedDepartments] = useState<DepartmentModel[]>([]);
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState<boolean>(false);
+
 
   useEffect(() => {
-    if (displayField && displayField !== "Login_Success") {
+    if (displayField && displayField !==DisplayFieldType.LoginSuccess) {
       const timer = setTimeout(() => {
         setDisplayField("");
       }, 3000);
@@ -34,34 +66,55 @@ const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) 
   }, [displayField]);
 
   useEffect(() => {
+    setDisplayField("");
     DepartmentService.getAll()
-      .then((res: DepartmentModel[]) => setDepartments(res))
+      .then((res: DepartmentModel[]) => {
+
+        setDepartments(res)
+      // setSelectedDepartments([res[0]]);
+      })
       .catch((error: Error) => console.error(error));
   }, []);
 
   const handleLogin = async () => {
+
+    if(selectedDepartments.length === 0){
+      selectedDepartments.push(departments[0]);
+      // console.log(selectedDepartments);
+      // setSelectedDepartments((prevDepartments) => [...prevDepartments,departments[0]]);
+      // console.log(selectedDepartments);
+    }
+
     if (!username || !password || selectedDepartments.length === 0) {
       setDisplayField("Miss_Username_Password");
       return;
     }
 
     try {
-      const data = {
-        account: username,
-        password,
-        departmentId: selectedDepartments[0].id, // or handle multiple
-      };
 
-      const res = await fetch(
-        "https://be-sample-b2z3.onrender.com/api/auth/login",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        }
-      );
+      const data =  new LoginModel(username, password, selectedDepartments[0].id);
 
-      if (res.ok) {
+      const res = await AuthService.login(data);
+
+      if(res.status === 400){
+    
+        setDisplayField("Incorect_Username_Password");
+        setUsername("");
+        setPassword("");
+        setSelectedDepartments([]);
+
+        return;
+
+      }
+
+      if(!res.ok){
+        setDisplayField("Incorect_Username_Password");
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+
+
+      if(res.ok){
+        console.log("Login success");
         const json = await res.json();
         localStorage.setItem("token", json.access_token);
         localStorage.setItem("username", username);
@@ -70,10 +123,8 @@ const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) 
           selectedDepartments.map(d => d.name).join(",")
         );
         setDisplayField("Login_Success");
-
-      } else {
-        setDisplayField("Incorect_Username_Password");
       }
+
     } catch (error) {
       console.error(error);
       setDisplayField("Incorect_Username_Password");
@@ -84,44 +135,67 @@ const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) 
     }
   };
 
+  const status: FieldType = displayField === DisplayFieldType.LoginSuccess ? "success" : "error";
+
+
   return (
     <div className="w-full relative">
-      {displayField === "Miss_Username_Password" && (
-        <Field
-          type="error"
-          message="Vui lòng nhập đầy đủ thông tin"
-          caseType="Miss_Username_Password"
-          onClose={() => setDisplayField("")}
-        />
-      )}
-      {displayField === "Incorect_Username_Password" && (
-        <Field
-          type="error"
-          message="Tài khoản hoặc mật khẩu không đúng. Xin vui lòng thử lại"
-          caseType="Incorect_Username_Password"
-          onClose={() => setDisplayField("")}
-        />
-      )}
-      {displayField === "FormatEmail" && (
-      <Field
-       type="error" 
-       message="Vui lòng nhập đúng định dạng email, Định dạng đúng … @..." 
-       caseType="FormatEmail"  
-      onClose={() => setDisplayField("")} 
-      />
-    )}
-    {displayField ==='NotExistEmailInSystem' && (
-        <Field type="error" message="Email chưa đăng ký trong hệ thống. Xin vui lòng thử lại sau" caseType="NotExistEmailInSystem" onClose={() => {}} />
-    )}
-    {
-        displayField===`SendEmailSuccess` &&(
-            <Field type="success" message="Gửi email thành công" caseType="SendEmailSuccess" onClose={() => setDisplayField("")} /> 
-        )
-    }
+{displayField === DisplayFieldType.MissUsernamePassword && (
+  <Field
+    type={status}
+    message={FieldMessages.MissUsernamePassword}
+    caseType={DisplayFieldType.MissUsernamePassword}
+    onClose={() => setDisplayField("")}
+  />
+)}
+
+{displayField === DisplayFieldType.IncorrectUsernamePassword && (
+  <Field
+    type={status}
+    message={FieldMessages.IncorrectUsernamePassword}
+    caseType={DisplayFieldType.IncorrectUsernamePassword}
+    onClose={() => setDisplayField("")}
+  />
+)}
+
+{displayField === DisplayFieldType.FormatEmail && (
+  <Field
+    type={status}
+    message={FieldMessages.FormatEmail}
+    caseType={DisplayFieldType.FormatEmail}
+    onClose={() => setDisplayField("")}
+  />
+)}
+
+{displayField === DisplayFieldType.NotExistEmailInSystem && (
+  <Field
+    type={status}
+    message={FieldMessages.NotExistEmailInSystem}
+    caseType={DisplayFieldType.NotExistEmailInSystem}
+    onClose={() => {}}
+  />
+)}
+
+{displayField === DisplayFieldType.SendEmailSuccess && (
+  <Field
+    type={status}
+    message={FieldMessages.SendEmailSuccess}
+    caseType={DisplayFieldType.SendEmailSuccess}
+    onClose={() => setDisplayField("")}
+  />
+)}
 
 
-    {!(displayField === "Login_Success") ? (
-      <div className="flex xl:justify-around items-center justify-center m-auto">
+
+    {!(displayField ===DisplayFieldType.LoginSuccess) ? (
+      <div className="flex xl:justify-center 
+      items-center justify-center m-auto 
+      overscroll-y-none  
+      fixed inset-0       
+      w-screen h-screen     
+      overflow-hidden        
+      bg-white
+      z-60">
         <div className="hidden xl:block">
           <Image
             src={LogoPageLogin}
@@ -139,14 +213,14 @@ const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) 
                 alt="logoCHXHCN"
                 className="w-[146px] h-[148px]"
               />
-              <h2 className="font-roboto font-bold text-[20px]">DTI digital conversion system</h2>
+              <h2 className="font-roboto font-bold text-[20px] w-[394px] text-wrap">Phần mềm quản lý - tạo lập cơ sở dữ liệu an toàn vệ sinh lao động</h2>
             </div>
 
             <div className="w-[487px] h-[360px] flex flex-col items-start">
               <h2 className="font-roboto font-semibold text-[16px] text-[var(--color-primary)] ml-[20px]">
                 ĐĂNG NHẬP
               </h2>
-              <div className="m-4">
+              {/* <div className="m-4">
                 <Input
                   type="select"
                   multiple
@@ -163,7 +237,7 @@ const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) 
                   }}
                   required
                 />
-              </div>
+              </div> */}
               <div className="m-4">
                 <Input
                   type="text"
@@ -220,9 +294,10 @@ const Login: React.FC<FieldProps> = ({ setStep,displayField, setDisplayField }) 
         </div>
       </div>
     ):(
-      <div className="fixed inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.4)]  z-60"> Login Success</div>
+// <LoginSuccess/>
+ <DepartmentPage/> 
         )
-}
+}   
     </div>
   );
 };

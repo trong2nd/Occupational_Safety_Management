@@ -41,15 +41,7 @@ const Input: React.FC<InputProps> = ({
   const [internalShow, setInternalShow] = React.useState(false);
   const show = showPassword ?? internalShow;
   const toggleShow = () => setInternalShow(prev => !prev);
-
-  // Determine value for select: scalar if single, array if multiple
-  // const selectValue =
-  //   type === 'select'
-  //     ? multiple
-  //       ? (value as readonly string[] | undefined) ?? []
-  //       : ((value as string | number) ?? '')
-  //     : undefined;
-
+  const selectedOption = option[0];
   return (
     <div className={`flex flex-col space-y-1 ${className}`}>      
       <label
@@ -63,15 +55,16 @@ const Input: React.FC<InputProps> = ({
         <select
           id={name}
           name={name}
-          // value={selectValue}
+          defaultValue={selectedOption?.value}
           onChange={e => onChange(e)}
           className="w-[447px] h-[40px] border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary text-[16px] leading-6"
         >
           <option value="" disabled hidden>
             {placeholder}
           </option>
-          {option.map(opt => (
-            <option key={opt.value} value={opt.value}>
+          {option.map((opt) => (
+            <option
+            key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
