@@ -20,11 +20,11 @@ import {
   Paper,
   TablePagination,
 } from "@mui/material";
+
 import PublishIcon from "@mui/icons-material/Publish";
-import { Add, Delete, Edit, Visibility } from "@mui/icons-material";
-import { JSX } from "@emotion/react/jsx-runtime";
+import { Add, Edit, Visibility } from "@mui/icons-material";
 import LogoBG from "@images/lgo_trongdong.jpg";
-import { IoMdClose } from "react-icons/io";
+import PopUp from "../Form/Popup/PopUp";
 
 // Define TypeScript types for company data
 interface Company {
@@ -38,7 +38,13 @@ interface Company {
   status: boolean;
 }
 
-export default function CompanyListPage(): JSX.Element {
+interface CompanyListPageProps {
+  setStep: React.Dispatch<
+    React.SetStateAction<"manage" | "add" | "edit" | "info" | "login">
+  >;
+}
+
+const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
   const [page, setPage] = React.useState<number>(2);
   const [rowsPerPage, setRowsPerPage] = React.useState<number>(10);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -201,117 +207,171 @@ export default function CompanyListPage(): JSX.Element {
     marginTop: "10px",
   };
 
+  const boxSxMain = {
+    backgroundImage: `url(${LogoBG.src})`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+  };
+
+  const boxHeaderSxOut = {
+    width: "100%",
+    overflow: "hidden",
+    backgroundColor: "var(--text-primary)",
+    borderRadius: "8px",
+    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+    p: 2,
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    mb: 2,
+    flexWrap: "wrap",
+  };
+
+  const boxHeaderSxIn = {
+    textTransform: "none",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
+    marginRight: 2,
+  };
+
+  const typographyHeaderSx = {
+    fontSize: "18px",
+    fontWeight: "bold",
+    lineHeight: "28px",
+    color: "#212B36",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    mb: 2,
+    marginLeft: 2,
+  };
+
+  const buttonExportListSx = {
+    fontSize: "14px",
+    fontWeight: "bold",
+    lineHeight: "24px",
+    color: "var(--color-primary)",
+    textTransform: "none",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  };
+
+  const buttonAddFromFileSx = {
+    height: "37px",
+    fontSize: "14px",
+    fontWeight: "bold",
+    lineHeight: "24px",
+    color: "var(--color-primary)",
+    border: "1px solid var(--color-primary)",
+    borderRadius: "8px",
+    textTransform: "none",
+    flexShrink: 1,
+    minWidth: 0,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  };
+
+  const buttonNewAddSx = {
+    height: "37px",
+    fontSize: "14px",
+    fontWeight: "bold",
+    lineHeight: "24px",
+    borderRadius: "8px",
+    textTransform: "none",
+    backgroundColor: "var(--color-primary)",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  };
+
+  const boxSeacrhSx = {
+    width: "100%",
+    maxWidth: "100%",
+    backgroundColor: "#F4F6F8",
+    display: "flex",
+    alignItems: "flex-start", // để label phía trên input
+    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+    padding: 2,
+    gap: 2,
+    overflow: "hidden",
+  };
+
+  const boxInputLabbelSx = {
+    display: "grid",
+    gridTemplateColumns: "40px repeat(8, 1fr)",
+    backgroundColor: "#F4F6F8",
+    padding: 1,
+    gap: 2,
+    alignItems: "center",
+  };
+
+  const boxTableSx = {
+    width: "100%",
+    height: "h-full",
+    backgroundColor: "var(--text-primary)",
+    borderBottomLeftRadius: "8px",
+    borderBottomRightRadius: "8px",
+    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+    mb: "20px",
+  };
+
+  const boxPagination = {
+    backgroundColor: "var(--text-primary)",
+    borderRadius: "8px",
+    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+  };
+
+  const tableBodySx = {
+    display: "grid",
+    gridTemplateColumns: "50px repeat(8, 1fr)",
+    width: "100%",
+    padding: "8px 16px",
+    "&:hover": {
+      backgroundColor: "#F4F6F9",
+    },
+  };
+
   return (
-    <Box
-      p={2}
-      width="100vw"
-      height="100vh"
-      overflow="auto"
-      sx={{
-        backgroundImage: `url(${LogoBG.src})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
+    <Box p={2} width="100vw" height="100vh" overflow="auto" sx={boxSxMain}>
       {/* Header */}
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-        flexWrap="wrap"
-        sx={{
-          width: "100%",
+      <Box sx={boxHeaderSxOut}>
+        <Typography sx={typographyHeaderSx}>Danh sách doanh nghiệp</Typography>
 
-          overflow: "hidden",
-
-          backgroundColor: "var(--text-primary)",
-          borderRadius: "8px",
-          boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-          p: 2,
-        }}
-      >
-        <Typography
-          display={"flex"}
-          justifyContent={"center"}
-          alignItems={"center"}
-          variant="h6"
-          mb={2}
-          marginLeft={2}
-          sx={{
-            fontSize: "18px",
-            fontWeight: "bold",
-            lineHeight: "28px",
-            color: "#212B36",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          Danh sách doanh nghiệp
-        </Typography>
-
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          gap={1}
-          marginRight={2}
-          sx={{ textTransform: "none" }}
-        >
-          <Button
-            sx={{
-              fontSize: "14px",
-              fontWeight: "bold",
-              lineHeight: "24px",
-              color: "var(--color-primary)",
-              textTransform: "none",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-          >
-            Xuất danh sách
-          </Button>
+        <Box sx={boxHeaderSxIn}>
+          <Button sx={buttonExportListSx}>Xuất danh sách</Button>
 
           <Button
             variant="outlined"
             startIcon={<PublishIcon />}
-            sx={{
-              height: "37px",
-              fontSize: "14px",
-              fontWeight: "bold",
-              lineHeight: "24px",
-              color: "var(--color-primary)",
-              border: "1px solid var(--color-primary)",
-              borderRadius: "8px",
-              textTransform: "none",
-              flexShrink: 1,
-              minWidth: 0,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
+            sx={buttonAddFromFileSx}
           >
             Thêm từ file
+            <input
+              type="file"
+              hidden /* Hide the default file input */
+              multiple
+              // onChange={handleFileChange}
+            />
           </Button>
 
           <Button
+            onClick={() => {
+              setStep("add");
+            }}
             variant="contained"
             startIcon={<Add />}
-            sx={{
-              height: "37px",
-              fontSize: "14px",
-              fontWeight: "bold",
-              lineHeight: "24px",
-              borderRadius: "8px",
-              textTransform: "none",
-              backgroundColor: "var(--color-primary)",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
+            sx={buttonNewAddSx}
           >
             Thêm mới
           </Button>
@@ -319,49 +379,29 @@ export default function CompanyListPage(): JSX.Element {
       </Box>
 
       {/* Search */}
-      <Box
-        sx={{
-          width: "100%",
-          maxWidth: "100%",
-          backgroundColor: "#F4F6F8",
-          display: "flex",
-          alignItems: "flex-start", // để label phía trên input
-          boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-          padding: 2,
-          gap: 2,
-          overflow: "hidden",
-        }}
-      >
+      <Box sx={boxSeacrhSx}>
         {/* Inputs with labels */}
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: "30px repeat(8, 1fr)",
-            backgroundColor: "#F4F6F8",
-            padding: 1,
-            gap: 2,
-            alignItems: "center",
-          }}
-        >
+        <Box sx={boxInputLabbelSx}>
           {/* Checbox */}
-          <Box sx={{ width: "50px" }}>
+          <Box>
             <Checkbox
+              checked={selectedIds.length === 0 ? false : true}
               onChange={handleSelectAll}
-              sx={{ width: "24px", height: "24px" }}
+              sx={{ width: "30x", height: "30px" }}
             />
-            <TextField sx={{ display: "none" }} size="small" fullWidth />
+            <Checkbox sx={{ visibility: "hidden" }} />
           </Box>
 
           {/* Tên doanh nghiệp */}
           <Box>
             <Typography sx={typographySx}>Tên doanh nghiệp</Typography>
-            <TextField sx={inputSx} size="small" fullWidth disabled />
+            <TextField sx={inputSx} size="small" fullWidth />
           </Box>
 
           {/* Mã số thuế */}
           <Box>
             <Typography sx={typographySx}>Mã số thuế</Typography>
-            <TextField sx={inputSx} size="small" fullWidth disabled />
+            <TextField sx={inputSx} size="small" fullWidth />
           </Box>
 
           {/* Loại hình kinh doanh */}
@@ -409,28 +449,18 @@ export default function CompanyListPage(): JSX.Element {
           {/* Trạng thái */}
           <Box>
             <Typography sx={typographySx}>Trạng thái</Typography>
-            <TextField sx={{ display: "none" }} size="small" fullWidth />
+            <TextField sx={{ visibility: "hidden" }} size="small" fullWidth />
           </Box>
 
           {/* Thao tác */}
           <Box>
             <Typography sx={typographySx}>Thao tác</Typography>
-            <TextField sx={{ display: "none" }} size="small" fullWidth />
+            <TextField sx={{ visibility: "hidden" }} size="small" fullWidth />
           </Box>
         </Box>
       </Box>
 
-      <Box
-        sx={{
-          width: "100%",
-          height: "h-full",
-          backgroundColor: "var(--text-primary)",
-          borderBottomLeftRadius: "8px",
-          borderBottomRightRadius: "8px",
-          boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-          mb: "20px",
-        }}
-      >
+      <Box sx={boxTableSx}>
         <TableContainer
           component={Paper}
           sx={{ width: "100%", height: "630px" }}
@@ -438,18 +468,7 @@ export default function CompanyListPage(): JSX.Element {
           <Table>
             <TableBody>
               {data.map((row) => (
-                <TableRow
-                  key={row.id}
-                  sx={{
-                    display: "grid",
-                    gridTemplateColumns: "50px repeat(8, 1fr)",
-                    width: "100%",
-                    padding: "8px 16px",
-                    "&:hover": {
-                      backgroundColor: "#F4F6F9",
-                    },
-                  }}
-                >
+                <TableRow key={row.id} sx={tableBodySx}>
                   <TableCell>
                     <Checkbox
                       sx={{ width: "24px", height: "24px" }}
@@ -470,10 +489,18 @@ export default function CompanyListPage(): JSX.Element {
                     />
                   </TableCell>
                   <TableCell>
-                    <IconButton>
+                    <IconButton
+                      onClick={() => {
+                        setStep("edit");
+                      }}
+                    >
                       <Visibility />
                     </IconButton>
-                    <IconButton>
+                    <IconButton
+                      onClick={() => {
+                        setStep("edit");
+                      }}
+                    >
                       <Edit />
                     </IconButton>
                   </TableCell>
@@ -483,16 +510,7 @@ export default function CompanyListPage(): JSX.Element {
           </Table>
         </TableContainer>
 
-        <Box
-          display="flex"
-          alignItems={"flex-end"}
-          justifyContent="flex-end"
-          sx={{
-            backgroundColor: "var(--text-primary)",
-            borderRadius: "8px",
-            boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-          }}
-        >
+        <Box sx={boxPagination}>
           <TablePagination
             component="div"
             count={100}
@@ -503,56 +521,8 @@ export default function CompanyListPage(): JSX.Element {
           />
         </Box>
       </Box>
-
-      {selectedIds.length > 0 && (
-        <Box
-          sx={{
-            margin: "0 auto",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 2,
-            backgroundColor: "var(--text-primary)",
-            width: "330px",
-            height: "37px",
-            borderRadius: "4px",
-          }}
-        >
-          <Typography
-            sx={{
-              width: "40px",
-              height: "37px",
-              backgroundColor: "var(--primary)",
-              borderTopLeftRadius: "4px",
-              borderBottomLeftRadius: "4px",
-              boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--text-primary)",
-            }}
-          >
-            {selectedIds.length}
-          </Typography>
-          <Typography
-            sx={{ display: "flex", alignItems: "center", fontSize: "14px" }}
-          >
-            dữ liệu được chọn
-          </Typography>
-          <Button
-            sx={{
-              width: "63px",
-              height: "31px",
-            }}
-            variant="contained"
-            color="error"
-            startIcon={<Delete />}
-          >
-            Xoá{" "}
-          </Button>
-          <IoMdClose className="w-[24px] h-[24px] flex items-center justify-center cursor-pointer hover:text-gray-500" />
-        </Box>
-      )}
+      <PopUp setSelectedIds={setSelectedIds} selectedIds={selectedIds} />
     </Box>
   );
-}
+};
+export default CompanyListPage;

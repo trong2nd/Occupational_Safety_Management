@@ -13,63 +13,92 @@ import { Grid } from "@mui/material";
 import AttachedFile from "../../AttachedFile/AttachedFile";
 import HeaderDepartment from "../../Header/HeaderDepartment";
 import FooterDepartment from "../../FooterDepartment/FooterDepartment";
-
-const BusinessFormAdd = () => {
+export interface BusinessForm_Add_EditProps {
+  setStep: React.Dispatch<
+    React.SetStateAction<"manage" | "add" | "edit" | "info" | "login">
+  >;
+}
+const BusinessForm_Add_Edit: React.FC<BusinessForm_Add_EditProps> = ({
+  setStep,
+}) => {
   // const [confirm, setConfirm] = useState(false);
+  const paperSx = {
+    p: 3,
+    border: "1px solid #cce4ff",
+    height: "100%",
+    display: "flex",
+    flexDirection: "column",
+  };
+
+  const boxMainSx = {
+    flexGrow: 1,
+    overflowY: "auto",
+    pr: 1, // Add right padding to account for scrollbar width if needed
+    "&::-webkit-scrollbar": {
+      // Custom scrollbar for Webkit browsers
+      width: "8px",
+    },
+    "&::-webkit-scrollbar-thumb": {
+      backgroundColor: "#bdbdbd",
+      borderRadius: "4px",
+    },
+    "&::-webkit-scrollbar-track": {
+      backgroundColor: "#f1f1f1",
+    },
+  };
+
+  const boxBusSx = {
+    backgroundColor: "#ffffff",
+    border: "1px solid #ffffff",
+    boxShadow:
+      "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
+    borderRadius: "8px",
+    p: 2,
+    mb: 2,
+  };
+
+  const typograpgyAddBussinessSx = {
+    mb: 2,
+    fontWeight: "bold",
+    lineHeight: "28px",
+    color: "#000000",
+    fontSize: "18px",
+  };
+
+  const boxInfoSx = {
+    backgroundColor: "#ffffff",
+    border: "1px solid #ffffff",
+    boxShadow:
+      "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
+    borderRadius: "8px",
+    p: 2,
+    mb: 2,
+  };
+  const typographyInfoSx = {
+    mb: 2,
+    fontWeight: "bold",
+    lineHeight: "28px",
+    color: "#000000",
+    fontSize: "18px",
+  };
+
+  const typographyAttachedFileSx = {
+    mb: 1,
+    fontWeight: "bold",
+    fontSize: "18px",
+    lineHeight: "28px",
+  };
+
   return (
-    <Paper
-      sx={{
-        p: 3,
-        border: "1px solid #cce4ff",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
+    <Paper sx={paperSx}>
       {/* Stepper Content (1 - Divider - 2) - This will be visually centered */}
-      <HeaderDepartment confirm={false} />
+      <HeaderDepartment setStep={setStep} confirm={false} />
 
       {/* Main content area that should scroll if needed */}
-      <Box
-        sx={{
-          flexGrow: 1,
-          overflowY: "auto",
-          pr: 1, // Add right padding to account for scrollbar width if needed
-          "&::-webkit-scrollbar": {
-            // Custom scrollbar for Webkit browsers
-            width: "8px",
-          },
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: "#bdbdbd",
-            borderRadius: "4px",
-          },
-          "&::-webkit-scrollbar-track": {
-            backgroundColor: "#f1f1f1",
-          },
-        }}
-      >
+      <Box sx={boxMainSx}>
         {/* Thêm mới doanh nghiệp */}
-        <Box
-          sx={{
-            backgroundColor: "#ffffff",
-            border: "1px solid #ffffff",
-            boxShadow:
-              "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
-            borderRadius: "8px",
-            p: 2,
-            mb: 2,
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              mb: 2,
-              fontWeight: "bold",
-              lineHeight: "28px",
-              color: "#000000",
-              fontSize: "18px",
-            }}
-          >
+        <Box sx={boxBusSx}>
+          <Typography variant="h6" sx={typograpgyAddBussinessSx}>
             Thêm mới doanh nghiệp
           </Typography>
 
@@ -164,27 +193,8 @@ const BusinessFormAdd = () => {
         </Box>
 
         {/* Thống tin liên hệ */}
-        <Box
-          sx={{
-            backgroundColor: "#ffffff",
-            border: "1px solid #ffffff",
-            boxShadow:
-              "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
-            borderRadius: "8px",
-            p: 2,
-            mb: 2,
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              mb: 2,
-              fontWeight: "bold",
-              lineHeight: "28px",
-              color: "#000000",
-              fontSize: "18px",
-            }}
-          >
+        <Box sx={boxInfoSx}>
+          <Typography variant="h6" sx={typographyInfoSx}>
             Thông tin liên hệ
           </Typography>
           <Grid container spacing={2}>
@@ -230,16 +240,9 @@ const BusinessFormAdd = () => {
           </Grid>
 
           {/* File đinh kem */}
+
           <Box sx={{ mt: 2 }}>
-            <Typography
-              variant="h6"
-              sx={{
-                mb: 1,
-                fontWeight: "bold",
-                fontSize: "18px",
-                lineHeight: "28px",
-              }}
-            >
+            <Typography variant="h6" sx={typographyAttachedFileSx}>
               File đính kèm
             </Typography>
 
@@ -249,9 +252,9 @@ const BusinessFormAdd = () => {
       </Box>
 
       {/* Footer buttons, fixed at the bottom */}
-      <FooterDepartment confirm={false} />
+      <FooterDepartment setStep={setStep} confirm={false} />
     </Paper>
   );
 };
 
-export default BusinessFormAdd;
+export default BusinessForm_Add_Edit;

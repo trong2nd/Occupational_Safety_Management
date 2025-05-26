@@ -1,0 +1,73 @@
+"use client";
+import { Delete } from "@mui/icons-material";
+import { Box, Button, Typography } from "@mui/material";
+import React, { useRef } from "react";
+import { IoMdClose } from "react-icons/io";
+import Draggable from "react-draggable";
+
+interface PopUpProps {
+  selectedIds: number[];
+  setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
+}
+
+const PopUp: React.FC<PopUpProps> = ({ selectedIds, setSelectedIds }) => {
+  const boxSx = {
+    position: "absolute",
+    top: "calc(96%)",
+    left: "calc(50%)",
+    zIndex: 1300,
+    cursor: "move",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 2,
+    backgroundColor: "var(--text-primary)",
+    borderRadius: 1,
+    boxShadow: 3,
+    userSelect: "none", // tránh chọn text khi kéo
+  };
+
+  const typographySx = {
+    width: "40px",
+    height: "37px",
+    backgroundColor: "var(--primary)",
+    borderTopLeftRadius: "4px",
+    borderBottomLeftRadius: "4px",
+    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "var(--text-primary)",
+  };
+
+  const nodeRef = useRef<HTMLElement>(null); // CHỈ 1 ref duy nhất
+
+  if (selectedIds.length === 0) return null;
+
+  return (
+    <Draggable nodeRef={nodeRef} bounds="body">
+      <Box ref={nodeRef as React.Ref<HTMLDivElement>} sx={boxSx}>
+        <Typography sx={typographySx}>{selectedIds.length}</Typography>
+        <Typography
+          sx={{ display: "flex", alignItems: "center", fontSize: "14px" }}
+        >
+          dữ liệu được chọn
+        </Typography>
+        <Button
+          sx={{ width: "63px", height: "31px" }}
+          variant="contained"
+          color="error"
+          startIcon={<Delete />}
+        >
+          Xoá
+        </Button>
+        <IoMdClose
+          onClick={() => setSelectedIds([])}
+          className="w-[24px] h-[24px] flex items-center justify-center cursor-pointer hover:text-gray-500"
+        />
+      </Box>
+    </Draggable>
+  );
+};
+
+export default PopUp;

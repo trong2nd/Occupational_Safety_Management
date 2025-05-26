@@ -5,9 +5,14 @@ import { IoMdClose } from "react-icons/io"; // Assuming you have react-icons ins
 
 export interface HeaderDepartmentProps {
   confirm: boolean;
+  setStep: React.Dispatch<
+    React.SetStateAction<"manage" | "add" | "edit" | "info" | "login">
+  >;
 }
-
-const HeaderDepartment: React.FC<HeaderDepartmentProps> = ({ confirm }) => {
+const HeaderDepartment: React.FC<HeaderDepartmentProps> = ({
+  confirm,
+  setStep,
+}) => {
   const closeIconWidth = 24; // Assuming 24px for the icon itself, adjust if needed
   return (
     <Box
@@ -112,7 +117,10 @@ const HeaderDepartment: React.FC<HeaderDepartmentProps> = ({ confirm }) => {
       </Box>
 
       {/* Close Icon on the far right */}
-      <Box sx={{ display: "flex", alignItems: "center" }}>
+      <Box
+        onClick={() => setStep("manage")}
+        sx={{ display: "flex", alignItems: "center" }}
+      >
         <IconButton
           sx={{
             color: "grey.700",
