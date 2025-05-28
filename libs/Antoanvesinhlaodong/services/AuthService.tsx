@@ -1,10 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { ForgotPasswordModel } from "../../shared/core/models/forgot-pw.model";
-import { LoginModel } from "@libs/shared/core/models/login.model";
+import { ForgotPasswordModel } from "@libs/shared/core/models/auth/forgot-pw.model";
+import { LoginModel } from "@libs/shared/core/models/auth/login.model";
 
 const API_BASE_URL =
   process.env.REACT_APP_API_BASE_URL ||
-  "https://be-sample-b2z3.onrender.com/api";
+  "https://be-sample-b2z3.onrender.com/api/";
 
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -13,9 +13,7 @@ const axiosInstance: AxiosInstance = axios.create({
 });
 
 export const AuthService = {
-  forgotPassword: async (
-    payload: ForgotPasswordModel
-  ): Promise<void> => {
+  forgotPassword: async (payload: ForgotPasswordModel): Promise<void> => {
     try {
       // Sử dụng void thay vì empty object type
       await axiosInstance.post<void>("/auth/forgot-password", payload);
@@ -23,7 +21,7 @@ export const AuthService = {
       // chỉ throw hoặc xử lý Error phù hợp
       if (axios.isAxiosError(error) && error.response) {
         throw new Error(
-          typeof error.response.data === 'string'
+          typeof error.response.data === "string"
             ? error.response.data
             : JSON.stringify(error.response.data)
         );
@@ -33,13 +31,15 @@ export const AuthService = {
     }
   },
   login: async (data: LoginModel) => {
+    // console.log(data);
     try {
-      const response = await axios.post("/auth/login", data);
+      const response = await axios.post(API_BASE_URL + "auth/login", data);
+
+      // console.log(response.data);
       return response.data;
     } catch (error) {
-      throw error;
+      console.error(error);
+      return false;
     }
-  }
+  },
 };
-
-

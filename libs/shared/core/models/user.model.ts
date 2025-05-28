@@ -1,5 +1,3 @@
-
-
 export class UserModel {
   id: string;
   account: string;
@@ -41,5 +39,6 @@ export class UserModel {
     this.departmentId = departmentId;
     this.active = active;
   }
+
 
 }

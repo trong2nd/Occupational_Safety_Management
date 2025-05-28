@@ -11,7 +11,8 @@ export type FieldCase =
   | "SendEmailSuccess"
   | "NotExistEmailInSystem"
   | "FormatEmail"
-  | "Successful_declaration";
+  | "Successful_declaration"
+  | "Update_Success";
 
 // Map từ case → className width
 const widthMap: Record<FieldCase, string> = {
@@ -21,6 +22,7 @@ const widthMap: Record<FieldCase, string> = {
   NotExistEmailInSystem: "w-[624px]",
   FormatEmail: "w-[621px]",
   Successful_declaration: "w-[500px]",
+  Update_Success: "w-[500px]",
 };
 
 const colorTextMap: Record<FieldCase, string> = {
@@ -30,6 +32,7 @@ const colorTextMap: Record<FieldCase, string> = {
   NotExistEmailInSystem: "var(--color-fail-text)",
   FormatEmail: "var(--color-fail-text)",
   Successful_declaration: "var(--color-success-text)",
+  Update_Success: "var(--color-success-text)",
 };
 
 // Định nghĩa loại Field
@@ -41,6 +44,7 @@ export const DisplayFieldType = {
   SendEmailSuccess: "SendEmailSuccess",
   SuccessfulDeclaration: "Successful_declaration",
   LoginSuccess: "Login_Success",
+  UpdateSuccess: "Update_Success",
 } as const;
 
 export type DisplayFieldTypeKey = keyof typeof DisplayFieldType;
@@ -57,6 +61,7 @@ export const FieldMessages = {
     "Email chưa đăng ký trong hệ thống. Xin vui lòng thử lại sau",
   SuccessfulDeclaration: "Khai báo thành công",
   SendEmailSuccess: "Gửi email thành công",
+  UpdateSuccess: "Cập nhật thành công",
 };
 
 // Map icon theo từng loại Field
@@ -94,13 +99,18 @@ const Field: React.FC<FieldProps> = ({ type, caseType, message, onClose }) => {
   return (
     <>
       <div
-        className={`${width} h-[50px] rounded-[8px] gap-[12px] pr-[12px] pl-[16px] bg-[${background}] flex items-center justify-between m-2 shadow-2xl absolute top-1/2 right-0 transform -translate-y-100 transition duration-300 ease-in-out  z-50`}
+        className={`${width} h-[50px] rounded-[8px] 
+    gap-[12px] pr-[12px] pl-[16px] 
+    flex items-center justify-between m-2 shadow-2xl absolute
+    top-1/2 right-0 transform -translate-y-[-70px] transition duration-300 
+    ease-in-out z-[1000]`}
+        style={{ background }}
       >
         <div className="flex items-center justify-between">
           <div className="w-[24px] h-[24px] flex items-center justify-center mr-1">
             {iconMap[type]}
           </div>
-          <span className={`text-[${colorText}]`}>{message}</span>
+          <span style={{ color: colorText }}>{message}</span>
         </div>
 
         <button
@@ -108,7 +118,10 @@ const Field: React.FC<FieldProps> = ({ type, caseType, message, onClose }) => {
           aria-label="Name"
           className="w-[24px] h-[24px] flex items-center justify-center cursor-pointer hover:text-gray-500"
         >
-          <IoMdClose className={`w-[20px] h-[20px] text-[${colorText}]`} />
+          <IoMdClose
+            className="w-[20px] h-[20px]"
+            style={{ color: colorText }}
+          />
         </button>
       </div>
     </>

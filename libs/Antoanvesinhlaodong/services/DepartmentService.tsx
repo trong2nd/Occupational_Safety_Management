@@ -1,51 +1,249 @@
-import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
-import { DepartmentModel } from "../../shared/core/models/department.model";
+import axios from "axios";
+import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
+import { CreateDepartmentModel } from "@libs/shared/core/models/department/create-department.model";
+import { DepartmentFilterModel } from "@libs/shared/core/models/department/department-filter.model";
+import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
+import { UpdateDepartmentModel } from "@libs/shared/core/models/department/update-department.model";
+import { FileModel } from "@libs/shared/core/models/file/file.model";
+import { FileResponseModel } from "@libs/shared/core/models/file/file-response.model";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const proxy = "https://be-sample-b2z3.onrender.com/";
-const url = "api/departments";
-
-// const apiSeacrh = `search`;
-
-const axiosInstance: AxiosInstance = axios.create({
-  baseURL: `${proxy}`,
-  headers: {
-    "Content-Type": "application/json",
-  },
-  withCredentials: true,
-});
-async function request<T>(
-  config: AxiosRequestConfig
-): Promise<T> {
-  try {
-    const response = await axiosInstance.request<T>(config);
-    return response.data;
-  } catch (error: unknown) {
-    let message: string;
-    if (axios.isAxiosError(error)) {
-      const data = error.response?.data;
-      if (
-        data &&
-        typeof data === "object" &&
-        "message" in data &&
-        typeof (data as { message: unknown }).message === "string"
-      ) {
-        message = (data as { message: string }).message;
-      } else {
-        message = error.message;
-      }
-    } else if (error instanceof Error) {
-      message = error.message;
-    } else {
-      message = "API request failed";
-    }
-    throw new Error(message);
-  }
-}
 export const DepartmentService = {
-  getAll:():Promise<DepartmentModel[]> =>
-    request<DepartmentModel[]>({
-      url: url,
-      method: "GET",
-    }),
-}
+  getAll: async (): Promise<DepartmentModel[] | null> => {
+    try {
+      const response = await axios.get(`${API_URL}/api/departments`);
+
+      const departments: DepartmentModel[] = response.data;
+      return departments;
+    } catch (error) {
+      console.error("Failed to fetch departments:", error);
+      return null;
+    }
+  },
+  delete: async (selectedIds: string[]): Promise<boolean> => {
+    try {
+      await axios.delete(`${API_URL}/api/departments`, {
+        data: { ids: selectedIds },
+      });
+
+      return true;
+    } catch (error) {
+      console.error("Failed to delete department:", error);
+      return false;
+    }
+  },
+  create: async (
+    data: CreateDepartmentModel
+  ): Promise<CreateDepartmentModel | null> => {
+    try {
+      const response = await axios.post(`${API_URL}/api/departments`, data);
+      return response.data;
+    } catch (error) {
+      console.error("Failed to create department:", error);
+      return null;
+    }
+  },
+  update: async (id: string, data: UpdateDepartmentModel): Promise<boolean> => {
+    try {
+      console.log(JSON.stringify(data));
+      await axios.put(`${API_URL}/api/departments/${id}`, data);
+      return true;
+    } catch (error) {
+      console.error(`Failed to update department with id ${id}:`, error);
+      return false;
+    }
+  },
+
+  import: async (file: File): Promise<boolean> => {
+    try {
+      // Create a new FormData object to send the file
+      const formData = new FormData();
+      // Append the file to the FormData object.
+      // The key 'file' should match what your backend expects for the file upload.
+      formData.append("file", file);
+
+      // Make a POST request to the import API endpoint
+      const response = await axios.post(
+        `${API_URL}/api/departments/import/excel`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      // Check if the response indicates success (e.g., status 200, 201)
+      // You might want to add more specific checks based on your backend's response structure.
+      if (response.status === 200 || response.status === 201) {
+        console.log("File imported successfully:", response.data);
+        return true;
+      } else {
+        console.error(
+          "File import failed with status:",
+          response.status,
+          response.data
+        );
+        return false;
+      }
+    } catch (error) {
+      console.error("Failed to import file:", error);
+      return false;
+    }
+  },
+
+  exportExcel: async (selectedIds: string[]): Promise<void> => {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/departments/export/excel`,
+        {
+          params: { ids: selectedIds }, // gửi danh sách id như query string
+          paramsSerializer: (params) => {
+            // Tùy backend, nếu nó nhận kiểu: ?ids=1&ids=2&ids=3
+            return params.ids.map((id: string) => `ids=${id}`).join("&");
+          },
+          responseType: "blob",
+        }
+      );
+
+      const blob = new Blob([response.data], {
+        type: response.headers["content-type"],
+      });
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+
+      const contentDisposition = response.headers["content-disposition"];
+      const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
+      const fileName = fileNameMatch?.[1] || "departments.xlsx";
+
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Failed to export Excel file:", error);
+      alert("Xuất Excel thất bại!");
+    }
+  },
+
+  activate: async (id: string): Promise<boolean> => {
+    try {
+      await axios.put(`${API_URL}/api/departments/${id}/active`);
+      return true;
+    } catch (error) {
+      console.error(`Failed to activate department with id ${id}:`, error);
+      return false;
+    }
+  },
+  search: async (
+    filters: DepartmentFilterModel
+  ): Promise<PageResponse<DepartmentModel>> => {
+    try {
+      // Lấy page từ filters, nếu undefined thì mặc định 1
+      const pageFromUI = filters.page ?? 1;
+      // Chuyển 1-based → 0-based
+      const pageIndex = pageFromUI > 1 ? pageFromUI - 1 : 1;
+
+      // Tạo params, loại bỏ undefined
+      const paramsCleaned = Object.fromEntries(
+        Object.entries({
+          ...filters,
+          page: pageIndex,
+        }).filter(([v]) => v !== undefined)
+      );
+
+      const response = await axios.get<PageResponse<DepartmentModel>>(
+        `${API_URL}/api/departments/search`,
+        { params: paramsCleaned }
+      );
+
+      const departments: DepartmentModel[] = response.data.items;
+
+      const pageResponse: PageResponse<DepartmentModel> = {
+        items: departments,
+        page: pageIndex + 1,
+        limit: response.data.limit,
+        totalPages: response.data.totalPages,
+        totalItems: response.data.totalItems,
+      };
+
+      return pageResponse;
+    } catch (error) {
+      console.error("Failed to search departments:", error);
+      return {
+        items: [],
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        totalItems: 0,
+      };
+    }
+  },
+
+  getById: async (id: string): Promise<DepartmentModel | null> => {
+    try {
+      const response = await axios.get(`${API_URL}/api/departments/${id}`);
+
+      const departmentModel: DepartmentModel = response.data;
+      return departmentModel;
+    } catch (error) {
+      console.error(`Failed to get department with id ${id}:`, error);
+      return null;
+    }
+  },
+  checkTaxCode: async (taxCode: string): Promise<boolean> => {
+    try {
+      const response = await axios.post(
+        `${API_URL}/api/departments/check-tax-form`,
+        { taxForm: taxCode }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Failed to check tax code:", error);
+      return false;
+    }
+  },
+  checkEmail: async (email: string): Promise<boolean> => {
+    try {
+      const response = await axios.post(
+        `${API_URL}/api/departments/check-email`,
+        { email: email }
+      );
+      // console.log(response.data);
+
+      return response.data;
+    } catch (error) {
+      console.error("Failed to check email:", error);
+      return false;
+    }
+  },
+  uploadFile: async (file: FileModel): Promise<FileResponseModel> => {
+    const formData = new FormData();
+
+    const blob = new Blob([file.url], { type: "application/octet-stream" });
+    formData.append("file", blob, file.name);
+
+    try {
+      const response = await axios.post<FileResponseModel>(
+        `${API_URL}/api/storage/upload`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return new FileResponseModel(response.data.name, response.data.url);
+    } catch (error) {
+      console.error("📦 File upload failed:", error);
+      return new FileResponseModel("", "");
+    }
+  },
+};

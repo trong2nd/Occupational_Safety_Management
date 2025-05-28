@@ -13,20 +13,16 @@ import Checkbox from "@libs/core/components/Checkbox/CheckBox";
 import LogoPageLogin from "@images/logo_pageLogin .png";
 import LogoCHXNCN from "@images/logo_CHXHCNVN.png";
 
-import { DepartmentService } from "../../services/DepartmentService";
-import { DepartmentModel } from "../../../shared/core/models/department.model";
-
 import { AuthService } from "@libs/Antoanvesinhlaodong/services/AuthService";
-import { LoginModel } from "@libs/shared/core/models/login.model";
+import { LoginModel } from "@libs/shared/core/models/auth/login.model";
 
 import { FieldType } from "@libs/core/components/Field/Field";
+import { step } from "@app/login/page";
+
+import { useRouter } from "next/navigation";
 
 interface FieldProps {
-  setStep: React.Dispatch<
-    React.SetStateAction<
-      "login" | "auth" | "forgot" | "otp" | "verify" | "generate"
-    >
-  >;
+  setStep: React.Dispatch<React.SetStateAction<step>>;
   displayField: string;
   setDisplayField: React.Dispatch<React.SetStateAction<string>>;
 }
@@ -38,84 +34,52 @@ const Login: React.FC<FieldProps> = ({
 }) => {
   const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [departments, setDepartments] = useState<DepartmentModel[]>([]);
-  const [selectedDepartments, setSelectedDepartments] = useState<
-    DepartmentModel[]
-  >([]);
   const [remember, setRemember] = useState<boolean>(false);
+
+  const router = useRouter();
 
   useEffect(() => {
     if (displayField && displayField !== DisplayFieldType.LoginSuccess) {
       const timer = setTimeout(() => {
         setDisplayField("");
       }, 3000);
-
       return () => clearTimeout(timer);
     }
   }, [displayField]);
 
-  useEffect(() => {
-    // setDisplayField("");
-    DepartmentService.getAll()
-      .then((res: DepartmentModel[]) => {
-        setDepartments(res);
-      })
-      .catch((error: Error) => console.error(error));
-  }, []);
-
   const handleLogin = async () => {
-    if (selectedDepartments.length === 0) {
-      selectedDepartments.push(departments[0]);
-    }
-
-    if (!username || !password || selectedDepartments.length === 0) {
-      setDisplayField("Miss_Username_Password");
+    if (!username || !password) {
+      setDisplayField(DisplayFieldType.MissUsernamePassword);
       return;
     }
 
     try {
-      const data = new LoginModel(
-        username,
-        password,
-        selectedDepartments[0].id
-      );
+      const data = new LoginModel(username, password);
 
       const res = await AuthService.login(data);
 
-      if (res.status === 400) {
-        setDisplayField("Incorect_Username_Password");
+      if (!res) {
+        setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
         setUsername("");
         setPassword("");
-        setSelectedDepartments([]);
 
         return;
       }
 
-      if (!res.ok) {
-        setDisplayField("Incorect_Username_Password");
-        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-      }
+      localStorage.setItem("token", res.access_token);
+      router.push("/department");
 
-      if (res.ok) {
-        console.log("Login success");
-        const json = await res.json();
-        localStorage.setItem("token", json.access_token);
-        localStorage.setItem("username", username);
-        localStorage.setItem(
-          "department",
-          selectedDepartments.map((d) => d.name).join(",")
-        );
-        setDisplayField("Login_Success");
-      }
+      setDisplayField(DisplayFieldType.LoginSuccess);
     } catch (error) {
       console.error(error);
-      setDisplayField("Incorect_Username_Password");
+      setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
     } finally {
       setUsername("");
       setPassword("");
-      setSelectedDepartments([]);
     }
   };
+  const styleLogin =
+    "flex xl:justify-center items-center justify-center m-auto verscroll-y-none fixed inset-0 w-screen h-screen overflow-hidden bg-white z-60";
 
   const status: FieldType =
     displayField === DisplayFieldType.LoginSuccess ? "success" : "error";
@@ -123,12 +87,14 @@ const Login: React.FC<FieldProps> = ({
   return (
     <div className="w-full relative">
       {displayField === DisplayFieldType.MissUsernamePassword && (
-        <Field
-          type={status}
-          message={FieldMessages.MissUsernamePassword}
-          caseType={DisplayFieldType.MissUsernamePassword}
-          onClose={() => setDisplayField("")}
-        />
+        <>
+          <Field
+            type={status}
+            message={FieldMessages.MissUsernamePassword}
+            caseType={DisplayFieldType.MissUsernamePassword}
+            onClose={() => setDisplayField("")}
+          />
+        </>
       )}
 
       {displayField === DisplayFieldType.IncorrectUsernamePassword && (
@@ -160,7 +126,7 @@ const Login: React.FC<FieldProps> = ({
 
       {displayField === DisplayFieldType.SendEmailSuccess && (
         <Field
-          type={status}
+          type={"success"}
           message={FieldMessages.SendEmailSuccess}
           caseType={DisplayFieldType.SendEmailSuccess}
           onClose={() => setDisplayField("")}
@@ -168,16 +134,7 @@ const Login: React.FC<FieldProps> = ({
       )}
 
       {!(displayField === DisplayFieldType.LoginSuccess) && (
-        <div
-          className="flex xl:justify-center 
-      items-center justify-center m-auto 
-      overscroll-y-none  
-      fixed inset-0       
-      w-screen h-screen     
-      overflow-hidden        
-      bg-white
-      z-60"
-        >
+        <div className={styleLogin}>
           <div className="hidden xl:block">
             <Image
               src={LogoPageLogin}
@@ -261,8 +218,10 @@ const Login: React.FC<FieldProps> = ({
                     label="Ghi nhớ tài khoản"
                   />
                   <span
-                    onClick={() => setStep("auth")}
-                    className="font-publicsans font-semibold text-[14px] text-[var(--color-primary)] cursor-pointer"
+                    onClick={() => {
+                      setStep("auth");
+                    }}
+                    className="font-publicsans font-semibold text-[14px] text-[var(--color-primary)] cursor-pointer "
                   >
                     Quên mật khẩu
                   </span>
