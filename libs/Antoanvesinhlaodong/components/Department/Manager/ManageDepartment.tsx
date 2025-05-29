@@ -49,16 +49,16 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
   const [businessType, setBusinessType] = useState<BusinessType>();
 
   const fetchData = async () => {
-    const res = await DepartmentService.getAll();
+    const res = await DepartmentService.search();
     // console.log(res);
     if (res) {
-      setData(res || []);
+      setData(res.items || []);
       setPage(0);
     }
   };
 
   useEffect(() => {
-    router.push("/department");
+    router.push("/dashboard/department");
     fetchData();
   }, []);
 

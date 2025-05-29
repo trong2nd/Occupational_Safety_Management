@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 
-import Sibar from "@libs/Antoanvesinhlaodong/components/Sidebar/Sidebar";
 import ManageDepartment from "@libs/Antoanvesinhlaodong/components/Department/Manager/ManageDepartment";
 import Field, {
   DisplayFieldType,
@@ -36,7 +35,7 @@ const Department = () => {
     }
   }, [displayField]);
   return (
-    <div className="flex justify-between items-start">
+    <>
       {displayField === DisplayFieldType.SuccessfulDeclaration && (
         <Box sx={{ position: "absolute", top: 0, right: 0, width: "100%" }}>
           <Field
@@ -57,7 +56,6 @@ const Department = () => {
           />
         </Box>
       )}
-      <Sibar />
       {step === "manage" && <ManageDepartment setStep={setStep} />}
 
       {step === "container" && (
@@ -67,7 +65,7 @@ const Department = () => {
           setDisplayField={setDisplayField}
         />
       )}
-    </div>
+    </>
   );
 };
 

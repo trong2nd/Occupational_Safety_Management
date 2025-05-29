@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import {
   List,
@@ -16,8 +18,40 @@ import {
   AccountCircle,
   Report,
 } from "@mui/icons-material";
+import { useRouter, usePathname } from "next/navigation";
+
+const menuItems = [
+  {
+    label: "Quản lý Doanh nghiệp",
+    icon: <Business />,
+    path: "/dashboard/department",
+  },
+  {
+    label: "Phân quyền",
+    icon: <Security />,
+    path: "/dashboard/permission",
+  },
+  {
+    label: "Vai trò",
+    icon: <People />,
+    path: "/dashboard/roles",
+  },
+  {
+    label: "Tài khoản",
+    icon: <AccountCircle />,
+    path: "/dashboard/accounts",
+  },
+  {
+    label: "Báo cáo ATVSLĐ",
+    icon: <Report />,
+    path: "/dashboard/reports",
+  },
+];
+
 const Departmentbar = () => {
   const [open, setOpen] = React.useState(true);
+  const router = useRouter();
+  const pathname = usePathname();
 
   const toggleSubMenu = () => {
     setOpen(!open);
@@ -35,38 +69,25 @@ const Departmentbar = () => {
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
-          <ListItemButton
-            sx={{ backgroundColor: "var(--color-primary)", pl: 4 }}
-          >
-            <ListItemIcon sx={{ color: "white" }}>
-              <Business />
-            </ListItemIcon>
-            <ListItemText primary="Quản lý Doanh nghiệp" />
-          </ListItemButton>
-          <ListItemButton sx={{ pl: 4 }}>
-            <ListItemIcon sx={{ color: "white" }}>
-              <Security />
-            </ListItemIcon>
-            <ListItemText primary="Phân quyền" />
-          </ListItemButton>
-          <ListItemButton sx={{ pl: 4 }}>
-            <ListItemIcon sx={{ color: "white" }}>
-              <People />
-            </ListItemIcon>
-            <ListItemText primary="Vai trò" />
-          </ListItemButton>
-          <ListItemButton sx={{ pl: 4 }}>
-            <ListItemIcon sx={{ color: "white" }}>
-              <AccountCircle />
-            </ListItemIcon>
-            <ListItemText primary="Tài khoản" />
-          </ListItemButton>
-          <ListItemButton sx={{ pl: 4 }}>
-            <ListItemIcon sx={{ color: "white" }}>
-              <Report />
-            </ListItemIcon>
-            <ListItemText primary="Báo cáo ATVSLĐ" />
-          </ListItemButton>
+          {menuItems.map((item) => {
+            const isActive = pathname === item.path;
+
+            return (
+              <ListItemButton
+                key={item.path}
+                sx={{
+                  pl: 4,
+                  bgcolor: isActive ? "rgba(255,255,255,0.2)" : "inherit",
+                  color: "white",
+                  "&:hover": { bgcolor: "rgba(255,255,255,0.1)" },
+                }}
+                onClick={() => router.push(item.path)}
+              >
+                <ListItemIcon sx={{ color: "white" }}>{item.icon}</ListItemIcon>
+                <ListItemText primary={item.label} />
+              </ListItemButton>
+            );
+          })}
         </List>
       </Collapse>
     </List>

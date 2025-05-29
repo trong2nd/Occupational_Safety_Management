@@ -12,7 +12,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 export const DepartmentService = {
   getAll: async (): Promise<DepartmentModel[] | null> => {
     try {
-      const response = await axios.get(`${API_URL}/api/departments`);
+      const response = await axios.get(`${API_URL}/api/departments/search`);
 
       const departments: DepartmentModel[] = response.data;
       return departments;
@@ -141,7 +141,7 @@ export const DepartmentService = {
     }
   },
   search: async (
-    filters: DepartmentFilterModel
+    filters: DepartmentFilterModel = new DepartmentFilterModel(1, 10)
   ): Promise<PageResponse<DepartmentModel>> => {
     try {
       // Lấy page từ filters, nếu undefined thì mặc định 1

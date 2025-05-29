@@ -16,6 +16,24 @@ interface ConfirmfileProps {
 }
 
 const Confirmfile: React.FC<ConfirmfileProps> = ({ file }) => {
+  // const searchParams = useSearchParams();
+  // const id = searchParams.get("id");
+
+  // useEffect(() => {
+  //   const fetchFile = async () => {
+  //     if (id) {
+  //       const departmentModel: DepartmentModel | null =
+  //         await DepartmentService.getById(id);
+
+  //       file[0] = (departmentModel?.files ?? [])[0] || undefined;
+  //       file[1] = (departmentModel?.files ?? [])[1] || undefined;
+
+  //       console.log(file);
+  //     }
+  //   };
+
+  //   fetchFile();
+  // }, [id]);
   // 4. Hàm xem file
   const handleViewFile = (fileUrl: string) => {
     if (fileUrl) {
@@ -63,6 +81,8 @@ const Confirmfile: React.FC<ConfirmfileProps> = ({ file }) => {
   //       alert("Lỗi khi tải file: " + (error as Error).message);
   //     }
   //   };
+
+  console.log("comfirm file");
 
   return (
     <Table size="small" sx={{ borderRadius: "8px" }}>

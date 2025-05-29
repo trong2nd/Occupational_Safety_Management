@@ -28,9 +28,9 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
   const [fileGiayTo, setFileGiayTo] = React.useState<FileModel | null>(null);
 
   const searchParams = useSearchParams();
+  const id = searchParams.get("id");
   const pageType = searchParams.get("view"); // kiểm tra xem "view" có trong URL không
   const isView = pageType !== null;
-  const id = searchParams.get("id");
 
   // 2. Hàm xử lý khi file được chọn
   // const handleFileChangeGPKD = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,6 +86,10 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
       const uploaded = await DepartmentService.uploadFile(fileModel);
 
       setFile(new FileModel(uploaded.name, uploaded.url));
+      setAttachedFiles((prevFiles) => [
+        ...(prevFiles ?? []),
+        new FileModel(uploaded.name, uploaded.url),
+      ]);
     } catch (error) {
       console.error("Upload failed:", error);
       setFile(null);
@@ -204,6 +208,7 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
               // disabled={isView}
               onClick={() => {
                 handleViewFile(fileGiayTo?.url || "");
+                console.log(fileGiayTo?.url);
               }}
             >
               <Visibility fontSize="small" />
