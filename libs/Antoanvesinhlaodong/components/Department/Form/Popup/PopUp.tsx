@@ -1,11 +1,12 @@
 "use client";
-import { Delete } from "@mui/icons-material";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import React, { useRef } from "react";
 import { IoMdClose } from "react-icons/io";
 import Draggable from "react-draggable";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import DeleteDialogs from "@libs/Antoanvesinhlaodong/components/Department/Form/Popup/DeleteDialogs";
+import { useParams } from "next/navigation";
+import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 interface PopUpProps {
   selectedIds: string[];
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -47,12 +48,23 @@ const PopUp: React.FC<PopUpProps> = ({
   };
 
   const nodeRef = useRef<HTMLElement>(null); // CHỈ 1 ref duy nhất
+  const pageType = useParams();
+
+  const isRole = pageType?.page === "roles";
+  const isDepartment = pageType?.page === "department";
 
   const handleDelete = async (idsToDelete: string[]) => {
     try {
       console.log("Deleting:", JSON.stringify(idsToDelete));
 
-      const res = await DepartmentService.delete(idsToDelete);
+      let res;
+      if (isDepartment) {
+        res = await DepartmentService.delete(idsToDelete);
+      }
+
+      if (isRole) {
+        res = await RoleService.delete(idsToDelete);
+      }
 
       if (res) {
         // Xóa thành công: cập nhật lại danh sách selectedIds
@@ -61,9 +73,6 @@ const PopUp: React.FC<PopUpProps> = ({
         );
 
         onDeleted();
-      } else {
-        // Nếu res falsy, hiển thị lỗi
-        alert("Xóa thất bại!");
       }
     } catch (error) {
       console.error("Lỗi khi xóa:", error);
@@ -82,18 +91,6 @@ const PopUp: React.FC<PopUpProps> = ({
         >
           dữ liệu được chọn
         </Typography>
-
-        {/* <Button
-          onClick={() => {
-            handleDelete(selectedIds);
-          }}
-          sx={{ width: "63px", height: "31px" }}
-          variant="contained"
-          color="error"
-          startIcon={<Delete />}
-        >
-          Xoá
-        </Button> */}
 
         <DeleteDialogs handelDelete={() => handleDelete(selectedIds)} />
         <IoMdClose

@@ -1,0 +1,81 @@
+import { Add } from "@mui/icons-material";
+import { Box, Button, Typography } from "@mui/material";
+import React, { useState } from "react";
+import AddRoleDialog from "../RoleDialog/AddDialog";
+const boxHeaderSxOut = {
+  width: "98%",
+  overflow: "hidden",
+  backgroundColor: "var(--text-primary)",
+  borderRadius: "8px",
+  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+  p: 2,
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  mb: 2,
+  flexWrap: "wrap",
+};
+
+const typographyHeaderSx = {
+  fontSize: "18px",
+  fontWeight: "bold",
+  lineHeight: "28px",
+  color: "#212B36",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  mb: 2,
+  marginLeft: 2,
+};
+
+const boxHeaderSxIn = {
+  textTransform: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 1,
+  marginRight: 2,
+};
+const buttonNewAddSx = {
+  height: "37px",
+  fontSize: "14px",
+  fontWeight: "bold",
+  lineHeight: "24px",
+  borderRadius: "8px",
+  textTransform: "none",
+  backgroundColor: "var(--color-primary)",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+};
+
+const Header = () => {
+  const [openDialog, setOpenDialog] = useState(false);
+  return (
+    <>
+      <Box sx={boxHeaderSxOut}>
+        <Typography sx={typographyHeaderSx}>Danh sách doanh nghiệp</Typography>
+
+        <Box sx={boxHeaderSxIn}>
+          <Button
+            onClick={() => {
+              setOpenDialog(true);
+            }}
+            variant="contained"
+            startIcon={<Add />}
+            sx={buttonNewAddSx}
+          >
+            Thêm mới
+          </Button>
+        </Box>
+      </Box>
+
+      <AddRoleDialog open={openDialog} onClose={() => setOpenDialog(false)} />
+    </>
+  );
+};
+
+export default Header;

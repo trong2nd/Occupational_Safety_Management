@@ -8,23 +8,57 @@ import {
   TableBody,
   TableContainer,
   Collapse,
-  IconButton,
   TextField,
   TablePagination,
-  List,
-  ListItemButton,
-  ListItemIcon,
+  Box,
 } from "@mui/material";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 import React, { useEffect, useState } from "react";
-// import { PermissionItem } from "./types";
+import RomanNumerals from "roman-numerals";
 import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
 import PermissionService from "@libs/Antoanvesinhlaodong/services/PermissionService";
+const boxSx = {
+  borderRadius: "8px",
+  width: "98%",
+  height: "100vh", // hoặc 100% nếu cha đã cố định chiều cao
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "space-between", // Đẩy pagination xuống cuối
+};
 
-interface Props {
-  data: string[];
-}
+const tableCellHeadSx = {
+  fontSize: "14px",
+  fontWeight: "bold",
+  color: "#212B36",
+  lineheight: "20px",
+};
+const tableCellSx = {
+  fontSize: "14px",
+  fontWeight: "400",
+  color: "#212B36",
+  lineheight: "20px",
+};
 
+const fieldSx = {
+  height: "40px",
+  borderRadius: "4px",
+  border: "1px solid #919EAB52",
+};
+
+const arrowSx = {
+  width: "24px",
+  height: "24px",
+  color: "#000000",
+  border: "2px",
+};
+
+const columnWidths = {
+  icon: 73,
+  stt: 157,
+  type: 157,
+  code: "auto",
+  name: "auto",
+};
 const Content = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -36,14 +70,14 @@ const Content = () => {
     try {
       const response = await PermissionService.getAll();
 
-      console.log(response);
+      // console.log(response);
       setPermissions(response || []);
     } catch (error) {
       console.error("Failed to fetch permissions:", error);
     }
   };
   useEffect(() => {
-    // fetchPermissions();
+    fetchPermissions();
   }, []);
 
   const togglebarHandler = (index: number) => {
@@ -53,148 +87,161 @@ const Content = () => {
     }));
   };
 
-  const tableCellSx = {
-    fontSize: "14px",
-    fontWeight: "bold",
-    color: "#212B36",
-    lineheight: "20px",
-  };
-
-  const fieldSx = {
-    height: "40px",
-    borderRadius: "4px",
-    border: "1px solid #919EAB52",
-  };
-
-  const arrowSx = {
-    width: "24px",
-    height: "24px",
-    color: "#000000",
-    border: "2px",
-  };
-
-  const dataFake = [
-    {
-      id: "I",
-      code: "code",
-      name: "name",
-      sub: [
-        {
-          id: "I",
-          code: "code",
-          name: "name",
-        },
-        {
-          id: "II",
-          code: "code",
-          name: "name",
-        },
-      ],
-    },
-  ];
-
   return (
     <>
-      <TableContainer sx={{ borderRadius: "8px", width: "98%" }}>
-        <Table>
-          <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
-            <TableRow>
-              <TableCell sx={tableCellSx} width={73}></TableCell>
-              <TableCell sx={tableCellSx} width={157}>
-                STT
-              </TableCell>
-              <TableCell sx={tableCellSx} width={157}>
-                Type
-              </TableCell>
-              <TableCell sx={tableCellSx}>Permission Code</TableCell>
-              <TableCell sx={tableCellSx}>Permission Name</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>
-                <TextField sx={fieldSx} size="small" fullWidth hidden />
-              </TableCell>
-              <TableCell>
-                <TextField hidden size="small" fullWidth />
-              </TableCell>
-              <TableCell>
-                <TextField
-                  sx={{ backgroundColor: "#919EAB52" }}
-                  size="small"
-                  fullWidth
-                  disabled
-                />
-              </TableCell>
-              <TableCell>
-                <TextField sx={fieldSx} size="small" fullWidth />
-              </TableCell>
-              <TableCell>
-                <TextField sx={fieldSx} size="small" fullWidth />
-              </TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {dataFake.map((row, index) => {
-              const isOpen = open[index] || false;
-              return (
-                <TableRow key={row.id}>
-                  <List component="nav">
-                    <TableCell
-                      onClick={() => {
-                        togglebarHandler(index);
-                      }}
-                      sx={{ color: "white" }}
-                    >
-                      {isOpen ? (
-                        <KeyboardArrowUp sx={arrowSx} />
-                      ) : (
-                        <KeyboardArrowDown sx={arrowSx} />
-                      )}
-                    </TableCell>
-
-                    <TableCell>{row.id}</TableCell>
-                    <TableCell>{row.name}</TableCell>
-                    <TableCell>
-                      {/* {row.code.map((item, index) => (
-                          <div key={index}>{item.name}</div>
-                        ))} */}
-                      {row.code}
-                    </TableCell>
-                    <TableCell>{row.code}</TableCell>
-
-                    <Collapse in={isOpen} timeout="auto" unmountOnExit>
-                      {dataFake[index].sub.map((item, index) => (
-                        <TableRow key={index}>
-                          <TableCell sx={{ visibility: "hidden" }}>
-                            {item.id}
-                          </TableCell>
-                          <TableCell>{item.id}</TableCell>
-                          <TableCell>{item.name}</TableCell>
-                          <TableCell>{item.code}</TableCell>
-                          <TableCell>{item.name}</TableCell>
-                        </TableRow>
-                      ))}
-                    </Collapse>
-                  </List>
+      <Box sx={boxSx}>
+        <Box>
+          <TableContainer>
+            <Table sx={{ tableLayout: "fixed" }}>
+              <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+                <TableRow>
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={columnWidths.icon}
+                  ></TableCell>
+                  <TableCell sx={tableCellHeadSx} width={columnWidths.stt}>
+                    STT
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={columnWidths.type}>
+                    Type
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={columnWidths.code}>
+                    Permission Code
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={columnWidths.name}>
+                    Permission Name
+                  </TableCell>
                 </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </TableContainer>
 
-      <TablePagination
-        component="div"
-        count={10}
-        page={page}
-        onPageChange={(e, newPage) => setPage(newPage)}
-        rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={(e) => {
-          setRowsPerPage(parseInt(e.target.value, 10));
-          setPage(0);
-        }}
-        rowsPerPageOptions={[10, 25, 50]}
-      />
+                <TableRow>
+                  <TableCell width={columnWidths.icon}>
+                    <TextField hidden size="small" fullWidth />
+                  </TableCell>
+                  <TableCell width={columnWidths.stt}>
+                    <TextField hidden size="small" fullWidth />
+                  </TableCell>
+                  <TableCell width={columnWidths.type}>
+                    <TextField
+                      sx={{ backgroundColor: "#919EAB52" }}
+                      size="small"
+                      fullWidth
+                      disabled
+                    />
+                  </TableCell>
+                  <TableCell width={columnWidths.code}>
+                    <TextField sx={fieldSx} size="small" fullWidth />
+                  </TableCell>
+                  <TableCell width={columnWidths.name}>
+                    <TextField sx={fieldSx} size="small" fullWidth />
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {permissions?.map((row, index) => {
+                  const isOpen = open[index] || false;
+                  return (
+                    <React.Fragment key={row.id}>
+                      <TableRow>
+                        <TableCell
+                          onClick={() => togglebarHandler(index)}
+                          sx={{ cursor: "pointer" }}
+                          width={columnWidths.icon}
+                        >
+                          {isOpen ? (
+                            <KeyboardArrowUp sx={arrowSx} />
+                          ) : (
+                            <KeyboardArrowDown sx={arrowSx} />
+                          )}
+                        </TableCell>
+                        <TableCell width={columnWidths.stt} sx={tableCellSx}>
+                          {RomanNumerals.toRoman(index + 1)}
+                        </TableCell>
+
+                        <TableCell sx={tableCellSx} width={columnWidths.type}>
+                          Group
+                        </TableCell>
+
+                        <TableCell
+                          sx={{ ...tableCellSx }}
+                          width={columnWidths.code}
+                        >
+                          {row.code}
+                        </TableCell>
+
+                        <TableCell sx={tableCellSx} width={columnWidths.name}>
+                          {row.name}
+                        </TableCell>
+                      </TableRow>
+
+                      <TableRow>
+                        <TableCell colSpan={5} sx={{ padding: 0 }}>
+                          <Collapse in={isOpen} timeout="auto" unmountOnExit>
+                            <Box component="div">
+                              <Table sx={{ tableLayout: "fixed" }}>
+                                <TableBody>
+                                  {row.subPermissions?.map((item, subIndex) => (
+                                    <TableRow key={subIndex}>
+                                      <TableCell
+                                        width={columnWidths.icon}
+                                      ></TableCell>
+
+                                      <TableCell width={columnWidths.stt}>
+                                        {subIndex + 1}
+                                      </TableCell>
+
+                                      <TableCell width={columnWidths.type}>
+                                        Component
+                                      </TableCell>
+
+                                      <TableCell
+                                        width={columnWidths.code}
+                                        sx={{ paddingLeft: "35px" }}
+                                      >
+                                        {item.code}
+                                      </TableCell>
+
+                                      <TableCell width={columnWidths.name}>
+                                        {item.name}
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </Box>
+                          </Collapse>
+                        </TableCell>
+                      </TableRow>
+                    </React.Fragment>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+          }}
+        >
+          <TablePagination
+            component="div"
+            count={10}
+            page={page}
+            onPageChange={(e, newPage) => setPage(newPage)}
+            rowsPerPage={rowsPerPage}
+            labelRowsPerPage="Số hàng mỗi trang"
+            onRowsPerPageChange={(e) => {
+              setRowsPerPage(parseInt(e.target.value, 10));
+              setPage(0);
+            }}
+            rowsPerPageOptions={[10, 25, 50]}
+          />
+        </Box>
+      </Box>
     </>
   );
 };

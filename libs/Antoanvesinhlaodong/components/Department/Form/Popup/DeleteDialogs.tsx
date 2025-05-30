@@ -8,18 +8,31 @@ import {
   Button,
   Typography,
 } from "@mui/material";
+import { useParams } from "next/navigation";
+
 interface DeleteDialogsProps {
   handelDelete: () => Promise<void>;
 }
+
 const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openSuccess, setOpenSuccess] = useState(false);
+  const [openError, setOpenError] = useState(false); // 👈 Thêm dialog lỗi
 
-  const handleDeletefunc = () => {
+  const handleDeletefunc = async () => {
     setOpenConfirm(false);
-    handelDelete();
-    setOpenSuccess(true);
+    try {
+      await handelDelete(); // gọi API xóa
+      setOpenSuccess(true); // nếu thành công
+    } catch (error) {
+      console.error("Delete failed:", error);
+      setOpenError(true); // nếu thất bại
+    }
   };
+
+  const pageType = useParams();
+  const isRole = pageType?.page === "roles";
+  // const isDepartment = pageType?.page === "department";
 
   return (
     <div>
@@ -35,7 +48,9 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
       <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
         <DialogTitle>Xác nhận xóa </DialogTitle>
         <DialogContent>
-          <Typography>Bạn muốn xóa doanh nghiệp này?</Typography>
+          <Typography>
+            Bạn muốn xóa {isRole ? "vai trò" : "doanh nghiệp"}?
+          </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenConfirm(false)}>Hủy</Button>
@@ -49,7 +64,9 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
       <Dialog open={openSuccess} onClose={() => setOpenSuccess(false)}>
         <DialogTitle>Xóa thành công</DialogTitle>
         <DialogContent>
-          <Typography>Doanh nghiệp này đã được xóa</Typography>
+          <Typography>
+            {isRole ? "Vai trò" : "Doanh nghiệp"} này đã được xóa
+          </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenSuccess(false)} autoFocus>
@@ -57,7 +74,24 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* ❌ Error Dialog */}
+      <Dialog open={openError} onClose={() => setOpenError(false)}>
+        <DialogTitle>Lỗi xóa</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Đã xảy ra lỗi khi xóa {isRole ? "vai trò" : "doanh nghiệp"}. Vui
+            lòng thử lại.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenError(false)} autoFocus>
+            Đóng
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
+
 export default DeleteDialogs;

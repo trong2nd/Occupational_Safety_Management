@@ -379,6 +379,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
           </Button>
         </Box>
       </Box>
+
       {/* Search */}
       <Box sx={boxSeacrhSx}>
         {/* Inputs with labels */}
