@@ -21,7 +21,63 @@ import { useEffect } from "react";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import { useSearchParams } from "next/navigation";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
+const boxMainSx = {
+  flexGrow: 1,
+  overflowY: "auto",
+  pr: 1,
+  "&::-webkit-scrollbar": {
+    width: "8px",
+  },
+  "&::-webkit-scrollbar-thumb": {
+    backgroundColor: "#bdbdbd",
+    borderRadius: "4px",
+  },
+  "&::-webkit-scrollbar-track": {
+    backgroundColor: "#f1f1f1",
+  },
+};
 
+const boxBusSx = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #ffffff",
+  boxShadow:
+    "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
+  borderRadius: "8px",
+  p: 2,
+  mb: 2,
+};
+
+const typograpgyAddBussinessSx = {
+  mb: 2,
+  fontWeight: "bold",
+  lineHeight: "28px",
+  color: "#000000",
+  fontSize: "18px",
+};
+
+const boxInfoSx = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #ffffff",
+  boxShadow:
+    "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
+  borderRadius: "8px",
+  p: 2,
+  mb: 2,
+};
+const typographyInfoSx = {
+  mb: 2,
+  fontWeight: "bold",
+  lineHeight: "28px",
+  color: "#000000",
+  fontSize: "18px",
+};
+
+const typographyAttachedFileSx = {
+  mb: 1,
+  fontWeight: "bold",
+  fontSize: "18px",
+  lineHeight: "28px",
+};
 interface BusinessForm_ChangeProps {
   setStep: React.Dispatch<
     React.SetStateAction<"manage" | "container" | "confirm" | "edit">
@@ -114,64 +170,6 @@ const BusinessFormChange: React.FC<BusinessForm_ChangeProps> = ({
   const searchParams = useSearchParams();
   const pageType = searchParams.get("view"); // kiểm tra xem "view" có trong URL không
   const isView = pageType !== null;
-
-  const boxMainSx = {
-    flexGrow: 1,
-    overflowY: "auto",
-    pr: 1,
-    "&::-webkit-scrollbar": {
-      width: "8px",
-    },
-    "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "#bdbdbd",
-      borderRadius: "4px",
-    },
-    "&::-webkit-scrollbar-track": {
-      backgroundColor: "#f1f1f1",
-    },
-  };
-
-  const boxBusSx = {
-    backgroundColor: "#ffffff",
-    border: "1px solid #ffffff",
-    boxShadow:
-      "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
-    borderRadius: "8px",
-    p: 2,
-    mb: 2,
-  };
-
-  const typograpgyAddBussinessSx = {
-    mb: 2,
-    fontWeight: "bold",
-    lineHeight: "28px",
-    color: "#000000",
-    fontSize: "18px",
-  };
-
-  const boxInfoSx = {
-    backgroundColor: "#ffffff",
-    border: "1px solid #ffffff",
-    boxShadow:
-      "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
-    borderRadius: "8px",
-    p: 2,
-    mb: 2,
-  };
-  const typographyInfoSx = {
-    mb: 2,
-    fontWeight: "bold",
-    lineHeight: "28px",
-    color: "#000000",
-    fontSize: "18px",
-  };
-
-  const typographyAttachedFileSx = {
-    mb: 1,
-    fontWeight: "bold",
-    fontSize: "18px",
-    lineHeight: "28px",
-  };
 
   const id = searchParams.get("id");
 

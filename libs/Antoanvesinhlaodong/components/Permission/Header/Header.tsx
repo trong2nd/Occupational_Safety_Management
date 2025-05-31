@@ -5,7 +5,6 @@ import React from "react";
 const Header = () => {
   const boxHeaderSxOut = {
     width: "98%",
-    overflow: "hidden",
     backgroundColor: "var(--text-primary)",
     borderRadius: "8px",
     boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",

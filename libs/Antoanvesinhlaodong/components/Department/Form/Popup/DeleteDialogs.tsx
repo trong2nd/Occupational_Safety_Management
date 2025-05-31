@@ -17,7 +17,7 @@ interface DeleteDialogsProps {
 const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openSuccess, setOpenSuccess] = useState(false);
-  const [openError, setOpenError] = useState(false); // 👈 Thêm dialog lỗi
+  const [openError, setOpenError] = useState(false);
 
   const handleDeletefunc = async () => {
     setOpenConfirm(false);
@@ -26,6 +26,7 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
       setOpenSuccess(true); // nếu thành công
     } catch (error) {
       console.error("Delete failed:", error);
+
       setOpenError(true); // nếu thất bại
     }
   };
@@ -75,7 +76,6 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
         </DialogActions>
       </Dialog>
 
-      {/* ❌ Error Dialog */}
       <Dialog open={openError} onClose={() => setOpenError(false)}>
         <DialogTitle>Lỗi xóa</DialogTitle>
         <DialogContent>

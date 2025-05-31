@@ -1,7 +1,10 @@
+"use client";
+
 import PermissionService from "@libs/Antoanvesinhlaodong/services/PermissionService";
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
-import { RoleModel } from "@libs/shared/core/models/role/role.model";
+import { SubPermissionModel } from "@libs/shared/core/models/permission/sub-permission.model";
+import { CreateRoleModel } from "@libs/shared/core/models/role/create-role.model";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 import {
   Dialog,
@@ -10,7 +13,6 @@ import {
   DialogActions,
   Button,
   TextField,
-  Typography,
   Box,
   TablePagination,
   Table,
@@ -21,14 +23,13 @@ import {
   TableContainer,
   Collapse,
   Checkbox,
+  CircularProgress,
 } from "@mui/material";
-import { set } from "lodash";
+import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-
-interface AddRoleDialogProps {
-  open: boolean;
-  onClose: () => void;
-}
+import StatusDialog from "../../Dialog/StatusDialog";
+import { RoleModel } from "@libs/shared/core/models/role/role.model";
+import { UpdateRoleModel } from "@libs/shared/core/models/role/update-role.model";
 
 const titleSx = {
   fontWeight: 700,
@@ -48,20 +49,22 @@ const boxtitleSx = {
 };
 
 const boxSx = {
+  // Applies to the Box containing Role Code/Name TextFields
   width: "100%",
-  overflow: "auto",
-  display: "flex",
+  display: "flex", // Keeps TextFields side-by-side if space allows
   alignItems: "center",
-  justifyContent: "space-between",
+  justifyContent: "space-between", // Adjust as needed, 'flex-start' or 'space-around' might be better
+  gap: "16px", // Adds space between TextFields
   margin: "5px",
   marginBottom: "10px",
 };
 
 const textFiledSx = {
-  width: "360px",
+  // width: "360px", // Allow TextField to be more flexible with flexbox
+  flex: 1, // Allows TextFields to share space
   margin: "5px",
   fontweight: 400,
-  marginBottom: "1 0px",
+  marginBottom: "10px",
 };
 
 const tableCellHeadSx = {
@@ -78,54 +81,143 @@ const tableCellSx = {
   lineheight: "20px",
 };
 
-const fieldSx = {
-  height: "40px",
-  borderRadius: "4px",
-  border: "1px solid #919EAB52",
-  backgroundColor: "#FFFFFF",
-};
+// const fieldSx = {
+//   // For TextField filters in table head (if re-added)
+//   height: "40px",
+//   borderRadius: "4px",
+//   border: "1px solid #919EAB52",
+//   backgroundColor: "#FFFFFF",
+// };
 
 const arrowSx = {
   width: "24px",
   height: "24px",
   color: "#000000",
-  border: "2px",
 };
 
 const columnWidths = {
   icon: 73,
-  checkbox: 157,
-  code: 300,
-  name: 300,
+  checkbox: 150,
+  code: "auto",
+  name: "auto",
 };
 
-const AddRoleDialog: React.FC<AddRoleDialogProps> = ({ open, onClose }) => {
+interface AddRoleDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onCreateSuccess: (newRole: RoleModel) => void;
+}
+
+const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
+  open,
+  onClose,
+  onCreateSuccess,
+}) => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [permissions, setPermissions] = useState<PermissionModel[] | []>([]);
+  const [permissions, setPermissions] = useState<PermissionModel[]>([]);
   const [openTable, setOpen] = React.useState<{ [key: number]: boolean }>({});
   const [checkedPermissions, setCheckedPermissions] = useState<{
     [key: string]: boolean;
   }>({});
 
-  const [roleCode, setRoleCode] = useState("");
-  const [roleName, setRoleName] = useState("");
+  const [roleCode, setRoleCode] = useState<string>("");
+  const [roleName, setRoleName] = useState<string>("");
+
+  const [roleEdit, setRoleEdit] = useState<RoleModel | null>(null);
   const [errors, setErrors] = useState<{ code?: string; name?: string }>({});
 
-  const fetchPermissions = async () => {
-    try {
-      const response = await PermissionService.getAll();
+  const [openSuccess, setOpenSuccess] = useState(false);
+  const [openError, setOpenError] = useState(false);
 
-      // console.log(response);
-      setPermissions(response || []);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const searchParams = useSearchParams();
+
+  const isCreate = searchParams.get("add") !== null;
+  const isEdit = searchParams.get("edit") !== null;
+
+  const fetchRole = async (id: string) => {
+    // This is used after an update
+    try {
+      setLoading(true);
+      const response = await RoleService.getById(id);
+      setRoleEdit(response);
+      setRoleName(response?.name || "");
+      setRoleCode(response?.code || "");
+      // Re-populating checkedPermissions after fetching role might be needed if UI should reflect immediate update
     } catch (error) {
-      console.error("Failed to fetch permissions:", error);
+      console.error("Failed to fetch role:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchPermissions();
-  }, []);
+    const fetchDataAndSetupDialog = async () => {
+      if (!open) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setRoleName("");
+      setRoleCode("");
+      setRoleEdit(null);
+      setCheckedPermissions({});
+      setErrors({});
+      setOpen({}); // Reset collapsible table state
+
+      const currentIsEdit = searchParams.get("edit") !== null;
+      const currentId = searchParams.get("id");
+
+      try {
+        const allPermissionsResponse = await PermissionService.getAll();
+        const freshPermissions = allPermissionsResponse || [];
+        setPermissions(freshPermissions);
+
+        if (currentIsEdit && currentId) {
+          const role = await RoleService.getById(currentId);
+          setRoleEdit(role);
+          setRoleName(role?.name || "");
+          setRoleCode(role?.code || "");
+
+          if (role && freshPermissions.length > 0) {
+            const checked: { [key: string]: boolean } = {};
+            freshPermissions.forEach((permission) => {
+              permission.subPermissions?.forEach((sub) => {
+                const matched = role?.subPermissions?.find(
+                  (r) => r.code === sub.code
+                );
+                if (matched) {
+                  checked[sub.code] = true;
+                }
+              });
+              const allSubChecked =
+                permission.subPermissions?.length &&
+                permission.subPermissions.every((sub) => !!checked[sub.code]);
+              if (allSubChecked) {
+                checked[permission.code] = true;
+              } else if (
+                (!permission.subPermissions ||
+                  permission.subPermissions.length === 0) &&
+                role?.subPermissions?.some((r) => r.code === permission.code)
+              ) {
+                checked[permission.code] = true;
+              }
+            });
+            setCheckedPermissions(checked);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading data for dialog:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDataAndSetupDialog();
+  }, [open, searchParams]);
 
   const togglebarHandler = (index: number) => {
     setOpen((prev) => ({
@@ -136,288 +228,409 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({ open, onClose }) => {
 
   const handleParentCheckboxChange = (
     parentCode: string,
-    subPermissions: PermissionModel["subPermissions"] = []
+    subPermissionsList: PermissionModel["subPermissions"] = []
   ) => {
-    const allChecked = subPermissions.every(
+    const isCurrentlyFullyCheckedOrIndeterminate = subPermissionsList.some(
       (sp) => !!checkedPermissions[sp.code]
     );
-    const updated: { [key: string]: boolean } = {
-      [parentCode]: !allChecked, // toggle parent
-    };
+    const newCheckedStateForAll =
+      !isCurrentlyFullyCheckedOrIndeterminate ||
+      !subPermissionsList.every((sp) => !!checkedPermissions[sp.code]);
 
-    subPermissions.forEach((sp) => {
-      updated[sp.code] = !allChecked; // set all sub-permissions to same
+    setCheckedPermissions((prev) => {
+      const updated = { ...prev, [parentCode]: newCheckedStateForAll };
+      subPermissionsList.forEach((sp) => {
+        updated[sp.code] = newCheckedStateForAll;
+      });
+      return updated;
     });
-
-    setCheckedPermissions((prev) => ({
-      ...prev,
-      ...updated,
-    }));
   };
 
-  const handleCheckboxChange = (code: string) => {
-    setCheckedPermissions((prev) => ({
-      ...prev,
-      [code]: !prev[code],
-    }));
+  const handleCheckboxChange = (code: string, parentCode?: string) => {
+    setCheckedPermissions((prev) => {
+      const newCheckedState = !prev[code];
+      const updated = { ...prev, [code]: newCheckedState };
+
+      if (parentCode) {
+        const parentPermission = permissions.find((p) => p.code === parentCode);
+        if (parentPermission?.subPermissions) {
+          const allSubChecked = parentPermission.subPermissions.every((sp) =>
+            sp.code === code ? newCheckedState : !!updated[sp.code]
+          );
+          updated[parentCode] = allSubChecked;
+        }
+      }
+      return updated;
+    });
   };
 
   const handleSave = async () => {
     const newErrors: { code?: string; name?: string } = {};
-
     if (!roleCode.trim()) newErrors.code = "Vui lòng nhập mã vai trò";
     if (!roleName.trim()) newErrors.name = "Vui lòng nhập tên vai trò";
 
-    // Nếu rỗng, dừng lại
     if (Object.keys(newErrors).length > 0) {
       setErrors((prev) => ({ ...prev, ...newErrors }));
       return;
     }
 
-    // Kiểm tra lại trùng (phòng khi nhập xong vẫn trùng)
-    const res = await RoleService.search({
-      page: 1,
-      limit: 10,
-      code: roleCode,
-      name: roleName,
-    });
+    const currentIsCreate = searchParams.get("add") !== null;
 
-    const codeExists = res.items.some((r) => r.code === roleCode);
-    const nameExists = res.items.some((r) => r.name === roleName);
-
-    if (codeExists || nameExists) {
-      setErrors((prev) => ({
-        ...prev,
-        code: codeExists ? "Mã vai trò đã tồn tại" : prev.code,
-        name: nameExists ? "Tên vai trò đã tồn tại" : prev.name,
-      }));
-      return;
+    if (currentIsCreate) {
+      const res = await RoleService.checkCode(roleCode);
+      if (res) {
+        setErrors((prev) => ({ ...prev, code: "Mã vai trò đã tồn tại" }));
+        return;
+      }
     }
 
-    // ✅ Lưu thành công
-    console.log("Lưu role:", { roleCode, roleName });
+    const selectedSubPermissions: SubPermissionModel[] = [];
+    permissions.forEach((parentPerm) => {
+      if (
+        checkedPermissions[parentPerm.code] &&
+        (!parentPerm.subPermissions || parentPerm.subPermissions.length === 0)
+      ) {
+        // Add parent if it's checked and has no children (or if it's a direct permission)
+        if (!selectedSubPermissions.find((sp) => sp.code === parentPerm.code)) {
+          selectedSubPermissions.push(
+            new SubPermissionModel(
+              parentPerm.id,
+              parentPerm.name,
+              parentPerm.code
+            )
+          );
+        }
+      }
+      parentPerm.subPermissions?.forEach((sub) => {
+        if (checkedPermissions[sub.code]) {
+          if (!selectedSubPermissions.find((sp) => sp.code === sub.code)) {
+            selectedSubPermissions.push(
+              new SubPermissionModel(sub.id, sub.name, sub.code)
+            );
+          }
+        }
+      });
+    });
 
-    setRoleCode("");
-    setRoleName("");
-    setErrors({});
-    onClose();
+    const payload = currentIsCreate
+      ? new CreateRoleModel(roleCode, roleName, selectedSubPermissions)
+      : new UpdateRoleModel(roleName, selectedSubPermissions);
+
+    setLoading(true);
+    try {
+      let response: RoleModel | null = null;
+      if (currentIsCreate) {
+        response = await RoleService.create(payload as CreateRoleModel);
+      } else if (roleEdit?.id) {
+        response = await RoleService.update(
+          roleEdit.id,
+          payload as UpdateRoleModel
+        );
+        if (response) await fetchRole(response.id); // Refetch to show updated data if needed (name/code won't change here)
+      }
+
+      if (response) {
+        onCreateSuccess(response);
+        setOpenSuccess(true);
+        onClose(); // Close dialog on success
+      } else {
+        throw new Error("Operation failed to return a valid response.");
+      }
+    } catch (error) {
+      console.error("Failed to save role:", error);
+      setOpenError(true);
+    } finally {
+      setLoading(false);
+      // No need to reset roleCode, roleName here if onClose handles it or useEffect does on reopen
+    }
   };
 
   const checkRoleCodeExists = async (code: string) => {
-    const res = await RoleService.search({ page: 1, limit: 10, code });
-    const exists = res.items.some((r) => r.code === code);
-    setErrors((prev) => ({
-      ...prev,
-      code: exists ? "Mã vai trò đã tồn tại" : undefined,
-    }));
-  };
-
-  const checkRoleNameExists = async (name: string) => {
-    const res = await RoleService.search({ page: 1, limit: 10, name });
-    const exists = res.items.some((r) => r.name === name);
-    setErrors((prev) => ({
-      ...prev,
-      name: exists ? "Tên vai trò đã tồn tại" : undefined,
-    }));
+    if (searchParams.get("add") !== null && code.trim()) {
+      const res = await RoleService.search({ page: 1, limit: 1, code });
+      const exists = res.items.some(
+        (r) => r.code === code && (!roleEdit || r.id !== roleEdit.id)
+      ); // Ensure not checking against self in edit
+      setErrors((prev) => ({
+        ...prev,
+        code: exists ? "Mã vai trò đã tồn tại" : undefined,
+      }));
+    } else if (searchParams.get("add") !== null) {
+      setErrors((prev) => ({ ...prev, code: undefined }));
+    }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <Box sx={boxtitleSx}>
-        <DialogTitle sx={titleSx}>Thêm mới vai trò</DialogTitle>
-      </Box>
-
-      <DialogContent>
-        <Box sx={boxSx}>
-          <TextField
-            sx={textFiledSx}
-            label="Role Code"
-            required
-            value={roleCode}
-            onChange={(e) => {
-              const value = e.target.value;
-              setRoleCode(value);
-              checkRoleCodeExists(value); // Check khi gõ
-            }}
-            error={Boolean(errors.code)}
-            helperText={errors.code}
-          />
-
-          <TextField
-            sx={textFiledSx}
-            label="Role Name"
-            required
-            value={roleName}
-            onChange={(e) => {
-              const value = e.target.value;
-              setRoleName(value);
-              checkRoleNameExists(value); // Check khi gõ
-            }}
-            error={Boolean(errors.name)}
-            helperText={errors.name}
-          />
+    <>
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+        <Box sx={boxtitleSx}>
+          <DialogTitle sx={titleSx}>
+            {isCreate ? "Tạo mã vai trò" : "Sửa mã vai trò"}
+          </DialogTitle>
         </Box>
 
-        <Box sx={boxSx}>
-          <Box>
-            <TableContainer>
-              <Table sx={{ tableLayout: "fixed" }}>
-                <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
-                  <TableRow>
-                    <TableCell
-                      sx={tableCellHeadSx}
-                      width={columnWidths.icon}
-                    ></TableCell>
-                    <TableCell
-                      sx={tableCellHeadSx}
-                      width={columnWidths.checkbox}
-                    ></TableCell>
-
-                    <TableCell sx={tableCellHeadSx} width={columnWidths.code}>
-                      Permission Code
-                    </TableCell>
-                    <TableCell sx={tableCellHeadSx} width={columnWidths.name}>
-                      Permission Name
-                    </TableCell>
-                  </TableRow>
-
-                  <TableRow>
-                    <TableCell>
-                      <TextField hidden size="small" fullWidth />
-                    </TableCell>
-                    <TableCell>
-                      <TextField hidden size="small" fullWidth />
-                    </TableCell>
-
-                    <TableCell>
-                      <TextField sx={fieldSx} size="small" fullWidth />
-                    </TableCell>
-                    <TableCell>
-                      <TextField sx={fieldSx} size="small" fullWidth />
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-
-                <TableBody>
-                  {permissions?.map((row, index) => {
-                    const isOpen = openTable[index] || false;
-                    return (
-                      <React.Fragment key={row.id}>
-                        <TableRow>
-                          <TableCell
-                            onClick={() => togglebarHandler(index)}
-                            sx={{ cursor: "pointer" }}
-                            width={columnWidths.icon}
-                          >
-                            {isOpen ? (
-                              <KeyboardArrowUp sx={arrowSx} />
-                            ) : (
-                              <KeyboardArrowDown sx={arrowSx} />
-                            )}
-                          </TableCell>
-                          <TableCell width={columnWidths.checkbox}>
-                            <Checkbox
-                              checked={
-                                !!checkedPermissions[row.code] &&
-                                row.subPermissions?.every(
-                                  (sp) => checkedPermissions[sp.code]
-                                )
-                              }
-                              indeterminate={
-                                row.subPermissions?.some(
-                                  (sp) => checkedPermissions[sp.code]
-                                ) &&
-                                !row.subPermissions?.every(
-                                  (sp) => checkedPermissions[sp.code]
-                                )
-                              }
-                              onChange={() =>
-                                handleParentCheckboxChange(
-                                  row.code,
-                                  row.subPermissions
-                                )
-                              }
-                              sx={{
-                                width: "24px",
-                                height: "24px",
-                                color: "#1890FF",
-                              }}
-                            />
-                          </TableCell>
-
-                          <TableCell sx={tableCellSx} width={columnWidths.code}>
-                            {row.code}
-                          </TableCell>
-                          <TableCell sx={tableCellSx} width={columnWidths.name}>
-                            {row.name}
-                          </TableCell>
-                        </TableRow>
-
-                        <TableRow>
-                          <TableCell colSpan={4} sx={{ padding: 0 }}>
-                            <Collapse in={isOpen} timeout="auto" unmountOnExit>
-                              <Box component="div">
-                                <Table>
-                                  <TableBody>
-                                    {row.subPermissions?.map(
-                                      (item, subIndex) => (
-                                        <TableRow key={subIndex}>
-                                          <TableCell
-                                            width={columnWidths.icon}
-                                          ></TableCell>
-
-                                          <TableCell
-                                            width={columnWidths.checkbox}
-                                          >
-                                            <Checkbox
-                                              checked={
-                                                !!checkedPermissions[item.code]
-                                              }
-                                              onChange={() =>
-                                                handleCheckboxChange(item.code)
-                                              }
-                                              sx={{
-                                                width: "24px",
-                                                height: "24px",
-                                                color: "#1890FF",
-                                              }}
-                                            />
-                                          </TableCell>
-
-                                          <TableCell
-                                            width={columnWidths.code}
-                                            sx={{ paddingLeft: "35px" }}
-                                          >
-                                            {item.code}
-                                          </TableCell>
-
-                                          <TableCell width={columnWidths.name}>
-                                            {item.name}
-                                          </TableCell>
-                                        </TableRow>
-                                      )
-                                    )}
-                                  </TableBody>
-                                </Table>
-                              </Box>
-                            </Collapse>
-                          </TableCell>
-                        </TableRow>
-                      </React.Fragment>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+        <DialogContent
+          sx={{
+            minHeight: loading
+              ? "350px"
+              : undefined /* Ensure DialogContent has min height during load */,
+          }}
+        >
+          {loading ? (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                width: "100%",
+                minHeight: "300px", // Keep spinner area substantial
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : (
+            <>
+              {" "}
+              {/* Removed the nested DialogContent here */}
+              <Box sx={boxSx}>
+                <TextField
+                  sx={textFiledSx}
+                  label="Role Code"
+                  required
+                  value={roleCode}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setRoleCode(value);
+                    if (isCreate) checkRoleCodeExists(value);
+                  }}
+                  onBlur={(e) => {
+                    if (isCreate) checkRoleCodeExists(e.target.value);
+                  }}
+                  error={Boolean(errors.code)}
+                  helperText={errors.code}
+                  disabled={isEdit || loading}
+                />
+                <TextField
+                  sx={textFiledSx}
+                  label="Role Name"
+                  required
+                  value={roleName}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setRoleName(value);
+                    if (!value.trim())
+                      setErrors((prev) => ({
+                        ...prev,
+                        name: "Vui lòng nhập tên vai trò",
+                      }));
+                    else setErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
+                  error={Boolean(errors.name)}
+                  helperText={errors.name}
+                  disabled={loading}
+                />
+              </Box>
+              {/* Permissions Table Section */}
               <Box
                 sx={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  alignItems: "center",
+                  width: "100%",
+                  marginTop: "20px" /* Add some top margin */,
                 }}
               >
+                <TableContainer
+                  sx={{
+                    maxHeight: 350 /* Consistent height for the table scroll area */,
+                  }}
+                >
+                  <Table stickyHeader sx={{ tableLayout: "fixed" }}>
+                    <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+                      <TableRow>
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.icon}
+                        ></TableCell>
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.checkbox}
+                        ></TableCell>
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.code}
+                        >
+                          Permission Code
+                        </TableCell>
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.name}
+                        >
+                          Permission Name
+                        </TableCell>
+                      </TableRow>
+                      {/* Filter row was removed in previous step, can be re-added if needed */}
+                    </TableHead>
+                    <TableBody>
+                      {permissions
+                        .slice(
+                          page * rowsPerPage,
+                          page * rowsPerPage + rowsPerPage
+                        )
+                        .map((row, mapIndex) => {
+                          const actualIndex = page * rowsPerPage + mapIndex;
+                          const isOpen = openTable[actualIndex] || false;
+
+                          const parentIsChecked =
+                            !!checkedPermissions[row.code];
+                          const parentIsIndeterminate =
+                            !parentIsChecked &&
+                            !!row.subPermissions?.some(
+                              (sp) => !!checkedPermissions[sp.code]
+                            );
+
+                          return (
+                            <React.Fragment key={row.id}>
+                              <TableRow hover>
+                                <TableCell
+                                  onClick={
+                                    row.subPermissions &&
+                                    row.subPermissions.length > 0
+                                      ? () => togglebarHandler(actualIndex)
+                                      : undefined
+                                  }
+                                  sx={{
+                                    cursor:
+                                      row.subPermissions &&
+                                      row.subPermissions.length > 0
+                                        ? "pointer"
+                                        : "default",
+                                  }}
+                                >
+                                  {row.subPermissions &&
+                                  row.subPermissions.length > 0 ? (
+                                    isOpen ? (
+                                      <KeyboardArrowUp sx={arrowSx} />
+                                    ) : (
+                                      <KeyboardArrowDown sx={arrowSx} />
+                                    )
+                                  ) : null}
+                                </TableCell>
+                                <TableCell>
+                                  <Checkbox
+                                    checked={parentIsChecked}
+                                    indeterminate={parentIsIndeterminate}
+                                    onChange={() =>
+                                      handleParentCheckboxChange(
+                                        row.code,
+                                        row.subPermissions
+                                      )
+                                    }
+                                    disabled={loading}
+                                    sx={{
+                                      width: "24px",
+                                      height: "24px",
+                                      color: "#1890FF",
+                                    }}
+                                  />
+                                </TableCell>
+                                <TableCell sx={tableCellSx}>
+                                  {row.code}
+                                </TableCell>
+                                <TableCell sx={tableCellSx}>
+                                  {row.name}
+                                </TableCell>
+                              </TableRow>
+                              {row.subPermissions &&
+                                row.subPermissions.length > 0 && (
+                                  <TableRow>
+                                    <TableCell
+                                      colSpan={4}
+                                      sx={{ padding: 0, borderBottom: "none" }}
+                                    >
+                                      <Collapse
+                                        in={isOpen}
+                                        timeout="auto"
+                                        unmountOnExit
+                                      >
+                                        <Box
+                                          sx={{
+                                            margin: 1,
+                                            backgroundColor: "#FAFAFA",
+                                            padding: "8px",
+                                          }}
+                                        >
+                                          <Table size="small">
+                                            <TableBody>
+                                              {row.subPermissions.map(
+                                                (item, subIndex) => (
+                                                  <TableRow
+                                                    key={item.id || subIndex}
+                                                    hover
+                                                  >
+                                                    <TableCell
+                                                      width={columnWidths.icon}
+                                                      sx={{ border: "none" }}
+                                                    ></TableCell>
+                                                    <TableCell
+                                                      width={
+                                                        columnWidths.checkbox
+                                                      }
+                                                      sx={{ border: "none" }}
+                                                    >
+                                                      <Checkbox
+                                                        checked={
+                                                          !!checkedPermissions[
+                                                            item.code
+                                                          ]
+                                                        }
+                                                        onChange={() =>
+                                                          handleCheckboxChange(
+                                                            item.code,
+                                                            row.code
+                                                          )
+                                                        }
+                                                        disabled={loading}
+                                                        sx={{
+                                                          width: "24px",
+                                                          height: "24px",
+                                                          color: "#1890FF",
+                                                        }}
+                                                      />
+                                                    </TableCell>
+                                                    <TableCell
+                                                      sx={{
+                                                        ...tableCellSx,
+                                                        paddingLeft: "35px",
+                                                        border: "none",
+                                                      }}
+                                                    >
+                                                      {item.code}
+                                                    </TableCell>
+                                                    <TableCell
+                                                      sx={{
+                                                        ...tableCellSx,
+                                                        border: "none",
+                                                      }}
+                                                    >
+                                                      {item.name}
+                                                    </TableCell>
+                                                  </TableRow>
+                                                )
+                                              )}
+                                            </TableBody>
+                                          </Table>
+                                        </Box>
+                                      </Collapse>
+                                    </TableCell>
+                                  </TableRow>
+                                )}
+                            </React.Fragment>
+                          );
+                        })}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
                 <TablePagination
                   component="div"
-                  count={10}
+                  count={permissions.length} // Corrected count
                   page={page}
                   onPageChange={(e, newPage) => setPage(newPage)}
                   rowsPerPage={rowsPerPage}
@@ -429,23 +642,58 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({ open, onClose }) => {
                   rowsPerPageOptions={[10, 25, 50]}
                 />
               </Box>
-            </TableContainer>
-          </Box>
-        </Box>
-      </DialogContent>
+            </>
+          )}
+        </DialogContent>
 
-      <DialogActions>
-        <Button onClick={onClose}>Hủy</Button>
-        <Button
-          variant="contained"
-          onClick={() => {
-            handleSave();
-          }}
-        >
-          Lưu
-        </Button>
-      </DialogActions>
-    </Dialog>
+        {!loading && (
+          <DialogActions>
+            <Button
+              onClick={() => {
+                onClose();
+                // Resetting state here is good practice, though useEffect also resets on open
+                setRoleCode("");
+                setRoleName("");
+                setErrors({});
+                setCheckedPermissions({});
+                setOpen({});
+              }}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleSave}
+              disabled={Object.values(errors).some((err) => !!err) || loading}
+            >
+              Lưu
+            </Button>
+          </DialogActions>
+        )}
+      </Dialog>
+
+      {/* Status Popups */}
+      <StatusDialog
+        open={openSuccess}
+        onClose={() => setOpenSuccess(false)}
+        title="Thành công"
+        message={
+          isCreate ? "Thêm vai trò thành công." : "Cập nhật vai trò thành công."
+        }
+        severity="success"
+      />
+      <StatusDialog
+        open={openError}
+        onClose={() => setOpenError(false)}
+        title="Lỗi"
+        message={
+          isCreate
+            ? "Thêm vai trò không thành công."
+            : "Cập nhật vai trò không thành công."
+        }
+        severity="error"
+      />
+    </>
   );
 };
 

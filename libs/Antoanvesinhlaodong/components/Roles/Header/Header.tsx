@@ -2,9 +2,11 @@ import { Add } from "@mui/icons-material";
 import { Box, Button, Typography } from "@mui/material";
 import React, { useState } from "react";
 import AddRoleDialog from "../RoleDialog/AddDialog";
+import { useRouter } from "next/navigation";
+import { RoleModel } from "@libs/shared/core/models/role/role.model";
 const boxHeaderSxOut = {
   width: "98%",
-  overflow: "hidden",
+  // overflow: "hidden",
   backgroundColor: "var(--text-primary)",
   borderRadius: "8px",
   boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
@@ -51,8 +53,11 @@ const buttonNewAddSx = {
   overflow: "hidden",
   textOverflow: "ellipsis",
 };
-
-const Header = () => {
+interface HeaderProps {
+  onCreateSuccess: (newRole: RoleModel) => void;
+}
+const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
+  const router = useRouter();
   const [openDialog, setOpenDialog] = useState(false);
   return (
     <>
@@ -62,6 +67,7 @@ const Header = () => {
         <Box sx={boxHeaderSxIn}>
           <Button
             onClick={() => {
+              router.push("/dashboard/roles?add");
               setOpenDialog(true);
             }}
             variant="contained"
@@ -73,7 +79,14 @@ const Header = () => {
         </Box>
       </Box>
 
-      <AddRoleDialog open={openDialog} onClose={() => setOpenDialog(false)} />
+      <AddRoleDialog
+        open={openDialog}
+        onClose={() => {
+          setOpenDialog(false);
+          router.push("/dashboard/roles");
+        }}
+        onCreateSuccess={onCreateSuccess}
+      />
     </>
   );
 };
