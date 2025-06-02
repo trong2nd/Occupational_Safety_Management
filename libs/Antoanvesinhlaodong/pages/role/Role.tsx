@@ -6,10 +6,9 @@ import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
-const boxSx = {
+export const boxSx = {
   width: "100%",
   height: "100vh",
-  // overflow: "auto",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",

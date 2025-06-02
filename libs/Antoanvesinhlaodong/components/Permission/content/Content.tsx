@@ -17,6 +17,8 @@ import React, { useEffect, useState } from "react";
 import RomanNumerals from "roman-numerals";
 import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
 import PermissionService from "@libs/Antoanvesinhlaodong/services/PermissionService";
+import { PermissionFilterModel } from "@libs/shared/core/models/permission/permission-filter.model";
+import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 const boxSx = {
   borderRadius: "8px",
   width: "98%",
@@ -62,7 +64,14 @@ const columnWidths = {
 const Content = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [permissionPage, setPermissionPage] = useState<
+    PageResponse<PermissionModel>
+  >({ items: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 });
+
   const [permissions, setPermissions] = useState<PermissionModel[] | []>([]);
+
+  const [permisionCode, setPermisionCode] = useState<string>("");
+  const [permisionName, setPermisionName] = useState<string>("");
 
   const [open, setOpen] = React.useState<{ [key: number]: boolean }>({});
 
@@ -79,6 +88,32 @@ const Content = () => {
   useEffect(() => {
     fetchPermissions();
   }, []);
+
+  useEffect(() => {
+    // console.log(permisionCode, permisionName);
+    const filter = new PermissionFilterModel(
+      page + 1,
+      rowsPerPage,
+      permisionCode,
+      permisionName
+    );
+    const search = async () => {
+      try {
+        const response = await PermissionService.search(filter);
+
+        console.log(response);
+        setPermissions(response.items || []);
+
+        setPermissionPage(response);
+
+        setPage(response.page - 1);
+        setRowsPerPage(response.limit);
+      } catch (error) {
+        console.error("Failed to fetch permissions:", error);
+      }
+    };
+    search();
+  }, [permisionCode, permisionName]);
 
   const togglebarHandler = (index: number) => {
     setOpen((prev) => ({
@@ -105,7 +140,10 @@ const Content = () => {
                   <TableCell sx={tableCellHeadSx} width={columnWidths.type}>
                     Type
                   </TableCell>
-                  <TableCell sx={tableCellHeadSx} width={columnWidths.code}>
+                  <TableCell
+                    sx={{ ...tableCellHeadSx }}
+                    width={columnWidths.code}
+                  >
                     Permission Code
                   </TableCell>
                   <TableCell sx={tableCellHeadSx} width={columnWidths.name}>
@@ -129,10 +167,22 @@ const Content = () => {
                     />
                   </TableCell>
                   <TableCell width={columnWidths.code}>
-                    <TextField sx={fieldSx} size="small" fullWidth />
+                    <TextField
+                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
+                      size="small"
+                      fullWidth
+                      onChange={(e) => setPermisionCode(e.target.value)}
+                      value={permisionCode}
+                    />
                   </TableCell>
                   <TableCell width={columnWidths.name}>
-                    <TextField sx={fieldSx} size="small" fullWidth />
+                    <TextField
+                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
+                      size="small"
+                      fullWidth
+                      onChange={(e) => setPermisionName(e.target.value)}
+                      value={permisionName}
+                    />
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -229,7 +279,7 @@ const Content = () => {
         >
           <TablePagination
             component="div"
-            count={10}
+            count={permissionPage.totalItems}
             page={page}
             onPageChange={(e, newPage) => setPage(newPage)}
             rowsPerPage={rowsPerPage}

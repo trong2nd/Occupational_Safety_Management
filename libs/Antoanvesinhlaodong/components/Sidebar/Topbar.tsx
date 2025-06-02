@@ -9,33 +9,33 @@ import { Menu } from "@mui/icons-material";
 import Departmentbar from "@libs/components/Sidebar/Departmentbar";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 
+const boxInfoSx = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-around",
+  gap: 1,
+  borderTop: "1px solid #ccc",
+  borderBottom: "1px solid #ccc",
+  padding: "10px 0",
+};
+
+const drawerSx = {
+  width: 290,
+  flexShrink: 0,
+  "& .MuiDrawer-paper": {
+    boxSizing: "border-box",
+    backgroundColor: "var(--secondary)",
+    color: "white",
+  },
+};
+
+const typographySx = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+};
 export default function Topbar() {
   // const [role, setRole] = React.useState("user");
-  const boxInfoSx = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-around",
-    gap: 1,
-    borderTop: "1px solid #ccc",
-    borderBottom: "1px solid #ccc",
-    padding: "10px 0",
-  };
-
-  const drawerSx = {
-    width: 290,
-    flexShrink: 0,
-    "& .MuiDrawer-paper": {
-      boxSizing: "border-box",
-      backgroundColor: "var(--secondary)",
-      color: "white",
-    },
-  };
-
-  const typographySx = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-  };
 
   return (
     <Drawer variant="permanent" anchor="left" sx={drawerSx}>

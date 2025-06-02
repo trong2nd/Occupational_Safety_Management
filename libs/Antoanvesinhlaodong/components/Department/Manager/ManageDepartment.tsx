@@ -20,6 +20,7 @@ import {
   Paper,
   TablePagination,
   Autocomplete,
+  AlertColor,
 } from "@mui/material";
 import { useRouter } from "next/navigation"; // hoặc 'next/router' nếu dùng App Router cũ
 import PublishIcon from "@mui/icons-material/Publish";
@@ -31,8 +32,158 @@ import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/Department
 import { BusinessType } from "@libs/shared/core/enums/business-type,enum";
 import { hcmDistricts, hcmWards } from "@address/address";
 import { DepartmentFilterModel } from "@libs/shared/core/models/department/department-filter.model";
+import NotificationDialog from "@libs/components/Dialog/ImportExportDialog";
 
 // Define TypeScript types for company data
+const typographySx = {
+  fontSize: "14px",
+  fontWeight: "600",
+  color: "#637381",
+  lineHeight: "20px",
+};
+
+const inputSx = {
+  width: "154px",
+  height: "40px",
+  borderRadius: "4px",
+  backgroundColor: "#FFFFFF",
+  marginTop: "10px",
+};
+
+const boxSxMain = {
+  backgroundImage: `url(${LogoBG.src})`,
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  backgroundRepeat: "no-repeat",
+};
+
+const boxHeaderSxOut = {
+  width: "100%",
+  overflow: "hidden",
+  backgroundColor: "var(--text-primary)",
+  borderRadius: "8px",
+  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+  p: 2,
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  mb: 2,
+  flexWrap: "wrap",
+};
+
+const boxHeaderSxIn = {
+  textTransform: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 1,
+  marginRight: 2,
+};
+
+const typographyHeaderSx = {
+  fontSize: "18px",
+  fontWeight: "bold",
+  lineHeight: "28px",
+  color: "#212B36",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  mb: 2,
+  marginLeft: 2,
+};
+
+const buttonExportListSx = {
+  fontSize: "14px",
+  fontWeight: "bold",
+  lineHeight: "24px",
+  color: "var(--color-primary)",
+  textTransform: "none",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+};
+
+const buttonAddFromFileSx = {
+  height: "37px",
+  fontSize: "14px",
+  fontWeight: "bold",
+  lineHeight: "24px",
+  color: "var(--color-primary)",
+  border: "1px solid var(--color-primary)",
+  borderRadius: "8px",
+  textTransform: "none",
+  flexShrink: 1,
+  minWidth: 0,
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+};
+
+const buttonNewAddSx = {
+  height: "37px",
+  fontSize: "14px",
+  fontWeight: "bold",
+  lineHeight: "24px",
+  borderRadius: "8px",
+  textTransform: "none",
+  backgroundColor: "var(--color-primary)",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+};
+
+const boxSeacrhSx = {
+  width: "100%",
+  maxWidth: "100%",
+  backgroundColor: "#F4F6F8",
+  display: "flex",
+  alignItems: "flex-start", // để label phía trên input
+  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+  padding: 2,
+  gap: 2,
+  overflow: "hidden",
+};
+
+const boxInputLabbelSx = {
+  display: "grid",
+  gridTemplateColumns: "40px repeat(8, 1fr)",
+  backgroundColor: "#F4F6F8",
+  padding: 1,
+  gap: 2,
+  alignItems: "center",
+};
+
+const boxTableSx = {
+  width: "100%",
+  height: "h-full",
+  backgroundColor: "var(--text-primary)",
+  borderBottomLeftRadius: "8px",
+  borderBottomRightRadius: "8px",
+  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+  mb: "20px",
+};
+
+const boxPagination = {
+  backgroundColor: "var(--text-primary)",
+  borderRadius: "8px",
+  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+  display: "flex",
+  alignItems: "flex-end",
+  justifyContent: "flex-end",
+};
+
+const tableBodySx = {
+  display: "grid",
+  gridTemplateColumns: "50px repeat(8, 1fr)",
+  width: "100%",
+  padding: "8px 16px",
+  "&:hover": {
+    backgroundColor: "#F4F6F9",
+  },
+};
 
 interface CompanyListPageProps {
   setStep: React.Dispatch<
@@ -47,6 +198,43 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
   const [data, setData] = useState<DepartmentModel[]>([]);
   const [page, setPage] = React.useState<number>(0);
   const [businessType, setBusinessType] = useState<BusinessType>();
+
+  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
+  const [selectedWard, setSelectedWard] = useState<string | null>(null);
+  const [selectedBussinessName, setSelectedBussinessName] =
+    useState<string>("");
+  const [selectBussinessTaxCode, setSelectBussinessTaxCode] =
+    useState<string>("");
+  const [businessField, setBusinessField] = useState<string>("");
+  // Lấy ra mảng phường/xã nếu đã chọn quận, ngược lại mảng rỗng
+  const wardOptions: string[] =
+    selectedDistrict && hcmWards[selectedDistrict]
+      ? hcmWards[selectedDistrict]
+      : [];
+
+  const [title, setTitle] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
+  const [severity, setSeverity] = useState<string>("info");
+
+  const contentTitle = "Thông báo";
+
+  const messages = {
+    importSuccess: "Nhập file thành công",
+    importError: "Nhập file thất bại",
+    exportSuccess: "Xuất file thông báo",
+    exportError: "Xuất file thất bại",
+  };
+
+  const severityType = {
+    success: "success",
+    error: "error",
+    info: "info",
+    warning: "warning",
+  };
+
+  const [open, setOpen] = React.useState(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
   const fetchData = async () => {
     const res = await DepartmentService.search();
@@ -128,184 +316,39 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
       const res = await DepartmentService.import(file);
 
       if (res) {
-        alert("Nhập file thành công");
+        console.log(res);
+
+        setTitle(contentTitle);
+        setMessage(res ? messages.importSuccess : messages.importError);
+        setSeverity(res ? severityType.success : severityType.error);
+        handleOpen();
+
         fetchData();
       } else {
-        alert("Nhập file thất bại");
+        setTitle(contentTitle);
+        setMessage(messages.importError);
+        setSeverity(severityType.error);
+        handleOpen();
       }
     }
   };
 
-  const typographySx = {
-    fontSize: "14px",
-    fontWeight: "600",
-    color: "#637381",
-    lineHeight: "20px",
-  };
-
-  const inputSx = {
-    width: "154px",
-    height: "40px",
-    borderRadius: "4px",
-    backgroundColor: "#FFFFFF",
-    marginTop: "10px",
-  };
-
-  const boxSxMain = {
-    backgroundImage: `url(${LogoBG.src})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat",
-  };
-
-  const boxHeaderSxOut = {
-    width: "100%",
-    overflow: "hidden",
-    backgroundColor: "var(--text-primary)",
-    borderRadius: "8px",
-    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-    p: 2,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    mb: 2,
-    flexWrap: "wrap",
-  };
-
-  const boxHeaderSxIn = {
-    textTransform: "none",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 1,
-    marginRight: 2,
-  };
-
-  const typographyHeaderSx = {
-    fontSize: "18px",
-    fontWeight: "bold",
-    lineHeight: "28px",
-    color: "#212B36",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    mb: 2,
-    marginLeft: 2,
-  };
-
-  const buttonExportListSx = {
-    fontSize: "14px",
-    fontWeight: "bold",
-    lineHeight: "24px",
-    color: "var(--color-primary)",
-    textTransform: "none",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  };
-
-  const buttonAddFromFileSx = {
-    height: "37px",
-    fontSize: "14px",
-    fontWeight: "bold",
-    lineHeight: "24px",
-    color: "var(--color-primary)",
-    border: "1px solid var(--color-primary)",
-    borderRadius: "8px",
-    textTransform: "none",
-    flexShrink: 1,
-    minWidth: 0,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  };
-
-  const buttonNewAddSx = {
-    height: "37px",
-    fontSize: "14px",
-    fontWeight: "bold",
-    lineHeight: "24px",
-    borderRadius: "8px",
-    textTransform: "none",
-    backgroundColor: "var(--color-primary)",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  };
-
-  const boxSeacrhSx = {
-    width: "100%",
-    maxWidth: "100%",
-    backgroundColor: "#F4F6F8",
-    display: "flex",
-    alignItems: "flex-start", // để label phía trên input
-    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-    padding: 2,
-    gap: 2,
-    overflow: "hidden",
-  };
-
-  const boxInputLabbelSx = {
-    display: "grid",
-    gridTemplateColumns: "40px repeat(8, 1fr)",
-    backgroundColor: "#F4F6F8",
-    padding: 1,
-    gap: 2,
-    alignItems: "center",
-  };
-
-  const boxTableSx = {
-    width: "100%",
-    height: "h-full",
-    backgroundColor: "var(--text-primary)",
-    borderBottomLeftRadius: "8px",
-    borderBottomRightRadius: "8px",
-    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-    mb: "20px",
-  };
-
-  const boxPagination = {
-    backgroundColor: "var(--text-primary)",
-    borderRadius: "8px",
-    boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-    display: "flex",
-    alignItems: "flex-end",
-    justifyContent: "flex-end",
-  };
-
-  const tableBodySx = {
-    display: "grid",
-    gridTemplateColumns: "50px repeat(8, 1fr)",
-    width: "100%",
-    padding: "8px 16px",
-    "&:hover": {
-      backgroundColor: "#F4F6F9",
-    },
-  };
   const handleExportList = async () => {
     try {
       await DepartmentService.exportExcel(selectedIds);
+
+      setTitle(contentTitle);
+      setMessage(messages.exportSuccess);
+      setSeverity(severityType.success);
+      handleOpen();
     } catch (error) {
       console.error("Export failed:", error);
-      alert("Xuất danh sách thất bại!");
+      setTitle(contentTitle);
+      setMessage(messages.exportError);
+      setSeverity(severityType.error);
+      handleOpen();
     }
   };
-
-  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
-  const [selectedWard, setSelectedWard] = useState<string | null>(null);
-  const [selectedBussinessName, setSelectedBussinessName] =
-    useState<string>("");
-  const [selectBussinessTaxCode, setSelectBussinessTaxCode] =
-    useState<string>("");
-  const [businessField, setBusinessField] = useState<string>("");
-  // Lấy ra mảng phường/xã nếu đã chọn quận, ngược lại mảng rỗng
-  const wardOptions: string[] =
-    selectedDistrict && hcmWards[selectedDistrict]
-      ? hcmWards[selectedDistrict]
-      : [];
 
   useEffect(() => {
     const isAllFilterEmpty =
@@ -368,7 +411,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
 
           <Button
             onClick={() => {
-              router.push(`/department?add`);
+              router.push(`/dashboard/department?add`);
               setStep("container");
             }}
             variant="contained"
@@ -529,7 +572,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
                   <TableCell>
                     <IconButton
                       onClick={() => {
-                        router.push(`/department?view&id=${row.id}`);
+                        router.push(`/dashboard/department?view&id=${row.id}`);
                         setStep("container");
                       }}
                     >
@@ -537,7 +580,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
                     </IconButton>
                     <IconButton
                       onClick={() => {
-                        router.push(`/department?edit&id=${row.id}`);
+                        router.push(`/dashboard/department?edit&id=${row.id}`);
                         setStep("container");
                       }}
                     >
@@ -585,6 +628,14 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
         setSelectedIds={setSelectedIds}
         selectedIds={selectedIds}
         onDeleted={() => fetchData()}
+      />
+
+      <NotificationDialog
+        open={open}
+        onClose={handleClose}
+        title={title}
+        message={message}
+        severity={severity as AlertColor}
       />
     </Box>
   );

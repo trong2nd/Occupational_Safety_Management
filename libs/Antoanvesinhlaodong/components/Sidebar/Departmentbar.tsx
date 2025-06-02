@@ -39,7 +39,7 @@ const menuItems = [
   {
     label: "Tài khoản",
     icon: <AccountCircle />,
-    path: "/dashboard/accounts",
+    path: "/dashboard/users",
   },
   {
     label: "Báo cáo ATVSLĐ",

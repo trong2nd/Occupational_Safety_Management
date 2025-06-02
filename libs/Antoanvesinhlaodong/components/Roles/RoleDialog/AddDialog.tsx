@@ -30,6 +30,8 @@ import React, { useEffect, useState } from "react";
 import StatusDialog from "../../Dialog/StatusDialog";
 import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { UpdateRoleModel } from "@libs/shared/core/models/role/update-role.model";
+import { PermissionFilterModel } from "@libs/shared/core/models/permission/permission-filter.model";
+import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 
 const titleSx = {
   fontWeight: 700,
@@ -81,14 +83,6 @@ const tableCellSx = {
   lineheight: "20px",
 };
 
-// const fieldSx = {
-//   // For TextField filters in table head (if re-added)
-//   height: "40px",
-//   borderRadius: "4px",
-//   border: "1px solid #919EAB52",
-//   backgroundColor: "#FFFFFF",
-// };
-
 const arrowSx = {
   width: "24px",
   height: "24px",
@@ -115,7 +109,13 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 }) => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+
   const [permissions, setPermissions] = useState<PermissionModel[]>([]);
+
+  const [permissionPage, setPermissionPage] = useState<
+    PageResponse<PermissionModel>
+  >({ items: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 });
+
   const [openTable, setOpen] = React.useState<{ [key: number]: boolean }>({});
   const [checkedPermissions, setCheckedPermissions] = useState<{
     [key: string]: boolean;
@@ -123,6 +123,9 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
   const [roleCode, setRoleCode] = useState<string>("");
   const [roleName, setRoleName] = useState<string>("");
+
+  const [permisionCode, setPermisionCode] = useState<string>("");
+  const [permisionName, setPermisionName] = useState<string>("");
 
   const [roleEdit, setRoleEdit] = useState<RoleModel | null>(null);
   const [errors, setErrors] = useState<{ code?: string; name?: string }>({});
@@ -152,6 +155,36 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // console.log(permisionCode, permisionName);
+    console.log("code changed", permisionCode);
+    console.log("name changed", permisionName);
+    const filter = new PermissionFilterModel(
+      page + 1,
+      rowsPerPage,
+      permisionCode,
+      permisionName
+    );
+
+    // console.log(filter);
+    const search = async () => {
+      try {
+        const response = await PermissionService.search(filter);
+
+        // console.log(response);
+        setPermissions(response.items || []);
+
+        setPermissionPage(response);
+
+        setPage(response.page - 1);
+        setRowsPerPage(response.limit);
+      } catch (error) {
+        console.error("Failed to fetch permissions:", error);
+      }
+    };
+    search();
+  }, [permisionCode, permisionName]);
 
   useEffect(() => {
     const fetchDataAndSetupDialog = async () => {
@@ -453,6 +486,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
                           sx={tableCellHeadSx}
                           width={columnWidths.checkbox}
                         ></TableCell>
+
                         <TableCell
                           sx={tableCellHeadSx}
                           width={columnWidths.code}
@@ -466,8 +500,49 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
                           Permission Name
                         </TableCell>
                       </TableRow>
-                      {/* Filter row was removed in previous step, can be re-added if needed */}
+
+                      <TableRow>
+                        <TableCell width={columnWidths.icon}>
+                          <TextField hidden size="small" fullWidth />
+                        </TableCell>
+
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.checkbox}
+                        >
+                          <TextField hidden size="small" fullWidth />
+                        </TableCell>
+
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.code}
+                        >
+                          <TextField
+                            sx={{ backgroundColor: "#ffffff" }}
+                            size="small"
+                            fullWidth
+                            onChange={(e) => {
+                              setPermisionCode(e.target.value);
+                            }}
+                          />
+                        </TableCell>
+
+                        <TableCell
+                          sx={tableCellHeadSx}
+                          width={columnWidths.name}
+                        >
+                          <TextField
+                            sx={{ backgroundColor: "#ffffff" }}
+                            size="small"
+                            fullWidth
+                            onChange={(e) => {
+                              setPermisionName(e.target.value);
+                            }}
+                          />
+                        </TableCell>
+                      </TableRow>
                     </TableHead>
+
                     <TableBody>
                       {permissions
                         .slice(
@@ -628,9 +703,10 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
                     </TableBody>
                   </Table>
                 </TableContainer>
+
                 <TablePagination
                   component="div"
-                  count={permissions.length} // Corrected count
+                  count={permissionPage.totalItems} // Corrected count
                   page={page}
                   onPageChange={(e, newPage) => setPage(newPage)}
                   rowsPerPage={rowsPerPage}

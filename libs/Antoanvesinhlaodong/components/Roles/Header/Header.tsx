@@ -82,8 +82,8 @@ const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
       <AddRoleDialog
         open={openDialog}
         onClose={() => {
-          setOpenDialog(false);
           router.push("/dashboard/roles");
+          setOpenDialog(false);
         }}
         onCreateSuccess={onCreateSuccess}
       />

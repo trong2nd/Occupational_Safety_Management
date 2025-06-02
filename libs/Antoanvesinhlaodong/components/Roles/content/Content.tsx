@@ -20,32 +20,42 @@ import CreateIcon from "@mui/icons-material/Create";
 import PopUp from "../../Department/Form/Popup/PopUp";
 import { useRouter } from "next/navigation";
 import AddRoleDialog from "../RoleDialog/AddDialog";
+import { RoleFilterModel } from "@libs/shared/core/models/role/role-filter.model";
 
-const tableCellHeadSx = {
+export const tableCellHeadSx = {
   fontSize: "14px",
   fontWeight: "bold",
   color: "#212B36",
   lineheight: "20px",
 };
-const tableCellSx = {
+export const tableCellSx = {
   fontSize: "14px",
   fontWeight: 400,
   color: "#212B36",
   lineheight: "20px",
 };
-const fieldSx = {
+export const fieldSx = {
   height: "40px",
   borderRadius: "4px",
   border: "1px solid #919EAB52",
   backgroundColor: "#fff",
 };
 
+export const boxSx = {
+  borderRadius: 2,
+  width: "98%",
+  height: "100vh",
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "space-between",
+};
+
 interface ContentProps {
   roles: RoleModel[];
   setRoles: React.Dispatch<React.SetStateAction<RoleModel[]>>;
   refreshFlag: boolean;
-  page: number; // 🆕 thêm
-  setPage: React.Dispatch<React.SetStateAction<number>>; // 🆕 thêm
+  page: number;
+  setPage: React.Dispatch<React.SetStateAction<number>>;
 }
 
 const Content: React.FC<ContentProps> = ({
@@ -58,6 +68,10 @@ const Content: React.FC<ContentProps> = ({
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [openDialog, setOpenDialog] = useState(false);
+
+  const [roleName, setRoleName] = useState<string>("");
+  const [roleCode, setRoleCode] = useState<string>("");
+
   const router = useRouter();
 
   const [rolePage, setRolePage] = useState<PageResponse<RoleModel>>({
@@ -68,19 +82,27 @@ const Content: React.FC<ContentProps> = ({
     totalItems: 0,
   });
 
-  const fetchRoles = async (p: number, limit: number) => {
-    const res = await RoleService.search({ page: p + 1, limit });
-    if (res) {
-      setRolePage(res);
-      setPage(res.page - 1);
-      setRowsPerPage(res.limit);
-      setRoles(res.items);
-    }
+  const search = async (filter: RoleFilterModel) => {
+    const response = await RoleService.search(filter);
+
+    console.log(response);
+    setRoles(response.items || []);
+    setRolePage(response);
+
+    setPage(response.page - 1);
+    setRowsPerPage(response.limit);
   };
 
   useEffect(() => {
-    fetchRoles(page, rowsPerPage);
-  }, [page, rowsPerPage, refreshFlag]);
+    const filter = new RoleFilterModel(
+      page + 1,
+      rowsPerPage,
+      roleCode,
+      roleName
+    );
+
+    search(filter);
+  }, [roleName, roleCode, page, rowsPerPage, refreshFlag]);
 
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedIds(
@@ -90,16 +112,7 @@ const Content: React.FC<ContentProps> = ({
 
   return (
     <>
-      <Box
-        sx={{
-          borderRadius: 2,
-          width: "98%",
-          height: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-      >
+      <Box sx={boxSx}>
         <TableContainer>
           <Table>
             <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
@@ -126,10 +139,20 @@ const Content: React.FC<ContentProps> = ({
                 </TableCell>
                 <TableCell></TableCell>
                 <TableCell>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                    onChange={(e) => setRoleCode(e.target.value)}
+                  />
                 </TableCell>
                 <TableCell>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                    onChange={(e) => setRoleName(e.target.value)}
+                  />
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -202,7 +225,7 @@ const Content: React.FC<ContentProps> = ({
         <PopUp
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
-          onDeleted={() => fetchRoles(page, rowsPerPage)}
+          onDeleted={() => search(new RoleFilterModel(page + 1, rowsPerPage))}
         />
       </Box>
 
