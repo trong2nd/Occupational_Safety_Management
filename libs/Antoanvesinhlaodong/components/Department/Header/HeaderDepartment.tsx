@@ -120,7 +120,7 @@ const HeaderDepartment: React.FC<HeaderDepartmentProps> = ({
       {/* Close Icon on the far right */}
       <Box
         onClick={() => setStep("manage")}
-        sx={{ display: "flex", alignItems: "center" }}
+        sx={{ display: "flex", alignItems: "center", visibility: "hidden" }}
       >
         <IconButton
           sx={{

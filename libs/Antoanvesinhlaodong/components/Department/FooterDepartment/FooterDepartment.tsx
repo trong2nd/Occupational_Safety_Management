@@ -71,9 +71,22 @@ const FooterDepartment: React.FC<FooterDepartmentProps> = ({
       return;
     }
 
-    const fileModels = data.files.map(
-      (file) => new FileModel(file.name, file.url)
-    );
+    const fileModels = (() => {
+      const files = data.files.map(
+        (file) => new FileModel(file?.name, file?.url)
+      );
+      if (
+        files[0]?.name === "" ||
+        files[0]?.url === "" ||
+        files[0]?.name === undefined ||
+        files[0]?.url === undefined
+      )
+        return [];
+      return files;
+    })();
+
+    console.log(fileModels);
+
     const address = `${data.province}, ${data.district}, ${data.ward}, ${data.address}`;
 
     const departmentDetail: DepartmentDetailModel = new DepartmentDetailModel(
@@ -127,86 +140,6 @@ const FooterDepartment: React.FC<FooterDepartmentProps> = ({
       );
     }
   };
-
-  // const handleConfirm = async () => {
-  //   if (confirm) {
-  //     const fileModels: FileModel[] = data.files.map(
-  //       (file) => new FileModel(file.name, file.url)
-  //     );
-  //     const address =
-  //       data.province +
-  //       ", " +
-  //       data.district +
-  //       ", " +
-  //       data.ward +
-  //       ", " +
-  //       data.address;
-
-  //     const DepartmentDetail: DepartmentDetailModel = new DepartmentDetailModel(
-  //       data.foreignName,
-  //       data.email,
-  //       data.phone,
-  //       data.businessProvince,
-  //       data.businessDistrict,
-  //       data.businessWard,
-  //       data.businessAddress,
-  //       data.leaderName
-  //     );
-
-  //     const departmentModel: CreateDepartmentModel = new CreateDepartmentModel(
-  //       data.name,
-  //       data.taxForm,
-  //       data.businessType,
-  //       data.businessMain,
-  //       data.licenseDate,
-  //       data.province,
-  //       data.district,
-  //       data.ward,
-  //       address,
-  //       DepartmentDetail,
-  //       fileModels
-  //     );
-
-  //     const updateDepartmentModel: UpdateDepartmentModel =
-  //       new UpdateDepartmentModel(
-  //         data.name,
-  //         data.businessType,
-  //         data.businessMain,
-  //         data.licenseDate,
-  //         data.province,
-  //         data.district,
-  //         data.ward,
-  //         address,
-  //         DepartmentDetail,
-  //         fileModels
-  //       );
-
-  //     if (!id) {
-  //       const result = await DepartmentService.create(departmentModel);
-  //       if (result) {
-  //         alert("Thêm đơn vị vào hệ thống thành công");
-  //         setStep("manage");
-  //       }
-  //     }
-
-  //     if (id) {
-  //       const result = await DepartmentService.update(
-  //         id,
-  //         updateDepartmentModel
-  //       );
-  //       if (result) {
-  //         alert("Update successfully");
-  //         setStep("manage");
-  //       }
-  //     }
-
-  //     return;
-  //   }
-
-  //   handleNextStep();
-
-  //   confirm = true;
-  // };
 
   return (
     <Box

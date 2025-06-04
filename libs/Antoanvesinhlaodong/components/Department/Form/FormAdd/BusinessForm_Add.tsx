@@ -23,6 +23,67 @@ import { useEffect, useState, useCallback } from "react";
 import debounce from "lodash/debounce";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import { useSearchParams } from "next/navigation";
+const boxMainSx = {
+  flexGrow: 1,
+  overflowY: "auto",
+  width: "100%",
+  height: "100%",
+  pr: 1,
+  "&::-webkit-scrollbar": {
+    width: "8px",
+  },
+  "&::-webkit-scrollbar-thumb": {
+    backgroundColor: "#bdbdbd",
+    borderRadius: "4px",
+  },
+  "&::-webkit-scrollbar-track": {
+    backgroundColor: "#f1f1f1",
+  },
+};
+
+const boxBusSx = {
+  width: "100%",
+  height: "100%",
+  backgroundColor: "#ffffff",
+  border: "1px solid #ffffff",
+  boxShadow:
+    "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
+  borderRadius: "8px",
+  p: 2,
+  mb: 2,
+};
+
+const typograpgyAddBussinessSx = {
+  mb: 2,
+  fontWeight: "bold",
+  lineHeight: "28px",
+  color: "#000000",
+  fontSize: "18px",
+};
+
+const boxInfoSx = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #ffffff",
+  boxShadow:
+    "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
+  borderRadius: "8px",
+  p: 2,
+  mb: 2,
+};
+const typographyInfoSx = {
+  mb: 2,
+  fontWeight: "bold",
+  lineHeight: "28px",
+  color: "#000000",
+  fontSize: "18px",
+};
+
+const typographyAttachedFileSx = {
+  mb: 1,
+  fontWeight: "bold",
+  fontSize: "18px",
+  lineHeight: "28px",
+};
 
 interface BusinessForm_AddProps {
   setStep: React.Dispatch<
@@ -114,73 +175,18 @@ const BusinessForm_Add: React.FC<BusinessForm_AddProps> = ({
   errors,
 }) => {
   const searchParams = useSearchParams();
+
   const pageType = searchParams.get("view"); // kiểm tra xem "view" có trong URL không
+
   const isView = pageType !== null;
-  console.log(isView);
+
+  // console.log(isView);
 
   // const isCreate = pageType?.page === "add";
   // const isEdit = pageType?.page === "edit";
 
-  console.log(pageType);
+  // console.log(pageType);
   console.log("add page");
-
-  const boxMainSx = {
-    flexGrow: 1,
-    overflowY: "auto",
-    pr: 1,
-    "&::-webkit-scrollbar": {
-      width: "8px",
-    },
-    "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "#bdbdbd",
-      borderRadius: "4px",
-    },
-    "&::-webkit-scrollbar-track": {
-      backgroundColor: "#f1f1f1",
-    },
-  };
-
-  const boxBusSx = {
-    backgroundColor: "#ffffff",
-    border: "1px solid #ffffff",
-    boxShadow:
-      "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
-    borderRadius: "8px",
-    p: 2,
-    mb: 2,
-  };
-
-  const typograpgyAddBussinessSx = {
-    mb: 2,
-    fontWeight: "bold",
-    lineHeight: "28px",
-    color: "#000000",
-    fontSize: "18px",
-  };
-
-  const boxInfoSx = {
-    backgroundColor: "#ffffff",
-    border: "1px solid #ffffff",
-    boxShadow:
-      "0px 4px 8px rgba(0, 0, 0, 0.1), 4px 0px 8px rgba(0, 0, 0, 0.1), -4px 0px 8px rgba(0, 0, 0, 0.1)",
-    borderRadius: "8px",
-    p: 2,
-    mb: 2,
-  };
-  const typographyInfoSx = {
-    mb: 2,
-    fontWeight: "bold",
-    lineHeight: "28px",
-    color: "#000000",
-    fontSize: "18px",
-  };
-
-  const typographyAttachedFileSx = {
-    mb: 1,
-    fontWeight: "bold",
-    fontSize: "18px",
-    lineHeight: "28px",
-  };
 
   const [errorsTax, setErrorsTax] = useState({ taxForm: false });
   const [errorsEmail, setErrorsEmail] = useState({ email: false });
@@ -212,7 +218,7 @@ const BusinessForm_Add: React.FC<BusinessForm_AddProps> = ({
   }, [taxForm, email]);
 
   return (
-    <Box sx={boxMainSx}>
+    <Box sx={boxMainSx} width="100%" height="100vh">
       <Box sx={boxBusSx}>
         <Typography variant="h6" sx={typograpgyAddBussinessSx}>
           Thêm mới doanh nghiệp
@@ -367,8 +373,8 @@ const BusinessForm_Add: React.FC<BusinessForm_AddProps> = ({
               ))}
             </TextField>
           </Grid>
-          {/* </Grid> */}
 
+          {/* </Grid> */}
           <Grid size={4}>
             <TextField
               fullWidth

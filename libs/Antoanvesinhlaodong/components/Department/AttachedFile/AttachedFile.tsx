@@ -101,10 +101,21 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
   // 3. Hàm xử lý file đẻ xóa
   const handleDeleteFileGPKD = () => {
     setFileGPKD(null);
+    setAttachedFiles((prev) => {
+      const updated = [...(prev ?? [])];
+      updated[0] = null as unknown as FileModel;
+      return updated;
+    });
   };
 
   const handleDeleteFileGiayto = () => {
     setFileGiayTo(null);
+
+    setAttachedFiles((prev) => {
+      const updated = [...(prev ?? [])];
+      updated[1] = null as unknown as FileModel;
+      return updated;
+    });
   };
 
   // 4. Hàm xem file

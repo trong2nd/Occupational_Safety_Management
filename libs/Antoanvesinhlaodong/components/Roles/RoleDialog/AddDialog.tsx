@@ -52,6 +52,7 @@ const boxtitleSx = {
 
 const boxSx = {
   // Applies to the Box containing Role Code/Name TextFields
+  height: "100%",
   width: "100%",
   display: "flex", // Keeps TextFields side-by-side if space allows
   alignItems: "center",
@@ -158,8 +159,8 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
   useEffect(() => {
     // console.log(permisionCode, permisionName);
-    console.log("code changed", permisionCode);
-    console.log("name changed", permisionName);
+    // console.log("code changed", permisionCode);
+    // console.log("name changed", permisionName);
     const filter = new PermissionFilterModel(
       page + 1,
       rowsPerPage,
@@ -184,7 +185,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
       }
     };
     search();
-  }, [permisionCode, permisionName]);
+  }, [permisionCode, permisionName, rowsPerPage, page]);
 
   useEffect(() => {
     const fetchDataAndSetupDialog = async () => {
@@ -352,6 +353,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
     setLoading(true);
     try {
       let response: RoleModel | null = null;
+
       if (currentIsCreate) {
         response = await RoleService.create(payload as CreateRoleModel);
       } else if (roleEdit?.id) {
@@ -410,15 +412,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
           }}
         >
           {loading ? (
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                width: "100%",
-                minHeight: "300px", // Keep spinner area substantial
-              }}
-            >
+            <Box sx={boxSx}>
               <CircularProgress />
             </Box>
           ) : (
@@ -739,7 +733,9 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
             </Button>
             <Button
               variant="contained"
-              onClick={handleSave}
+              onClick={() => {
+                handleSave();
+              }}
               disabled={Object.values(errors).some((err) => !!err) || loading}
             >
               Lưu

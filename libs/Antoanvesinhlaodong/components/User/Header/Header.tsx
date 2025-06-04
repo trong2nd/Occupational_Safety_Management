@@ -1,9 +1,10 @@
 "use client";
 import { Box, Button, Typography } from "@mui/material";
-import React from "react";
+import React, { useState } from "react";
 import PublishIcon from "@mui/icons-material/Publish";
 import { Add } from "@mui/icons-material";
 import { UserModel } from "@libs/shared/core/models/user/user.model";
+import AddUserDialog from "@libs/components/User/UserDialog/UserDiaLog";
 const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -75,6 +76,7 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({}) => {
+  const [openDialog, setOpenDialog] = useState(false);
   return (
     <>
       <Box sx={boxHeaderSxOut}>
@@ -95,6 +97,7 @@ const Header: React.FC<HeaderProps> = ({}) => {
             onClick={() => {
               //   router.push(`/department?add`);
               //   setStep("container");
+              setOpenDialog(true);
             }}
             variant="contained"
             startIcon={<Add />}
@@ -104,6 +107,8 @@ const Header: React.FC<HeaderProps> = ({}) => {
           </Button>
         </Box>
       </Box>
+
+      <AddUserDialog open={openDialog} onClose={() => setOpenDialog(false)} />
     </>
   );
 };

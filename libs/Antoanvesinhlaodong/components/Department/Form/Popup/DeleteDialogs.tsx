@@ -10,6 +10,8 @@ import {
 } from "@mui/material";
 import { useParams } from "next/navigation";
 
+// import { useRouter } from "next/router";
+
 interface DeleteDialogsProps {
   handelDelete: () => Promise<void>;
 }
@@ -31,9 +33,12 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
     }
   };
 
-  const pageType = useParams();
-  const isRole = pageType?.page === "roles";
-  // const isDepartment = pageType?.page === "department";
+  // const searchParams = useSearchParams();
+
+  const params = useParams();
+  const isRole = params.pageType === "roles";
+  // console.log(params.pageType);
+  // const router = useRouter();
 
   return (
     <div>

@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -21,6 +20,7 @@ import {
   TablePagination,
   Autocomplete,
   AlertColor,
+  TableHead,
 } from "@mui/material";
 import { useRouter } from "next/navigation"; // hoặc 'next/router' nếu dùng App Router cũ
 import PublishIcon from "@mui/icons-material/Publish";
@@ -33,6 +33,8 @@ import { BusinessType } from "@libs/shared/core/enums/business-type,enum";
 import { hcmDistricts, hcmWards } from "@address/address";
 import { DepartmentFilterModel } from "@libs/shared/core/models/department/department-filter.model";
 import NotificationDialog from "@libs/components/Dialog/ImportExportDialog";
+import { tableCellHeadSx } from "../../Roles/content/Content";
+import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 
 // Define TypeScript types for company data
 const typographySx = {
@@ -135,26 +137,24 @@ const buttonNewAddSx = {
   textOverflow: "ellipsis",
 };
 
-const boxSeacrhSx = {
-  width: "100%",
-  maxWidth: "100%",
-  backgroundColor: "#F4F6F8",
-  display: "flex",
-  alignItems: "flex-start", // để label phía trên input
-  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-  padding: 2,
-  gap: 2,
-  overflow: "hidden",
-};
+// const boxSeacrhSx = {
+//   width: "100%",
+//   maxWidth: "100%",
+//   backgroundColor: "#F4F6F8",
+//   display: "flex",
+//   alignItems: "flex-start", // để label phía trên input
+//   boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
+//   padding: 2,
+//   gap: 2,
+//   overflow: "hidden",
+// };
 
-const boxInputLabbelSx = {
-  display: "grid",
-  gridTemplateColumns: "40px repeat(8, 1fr)",
-  backgroundColor: "#F4F6F8",
-  padding: 1,
-  gap: 2,
-  alignItems: "center",
-};
+// const boxInputLabbelSx = {
+//   backgroundColor: "#F4F6F8",
+//   padding: 1,
+//   gap: 2,
+//   alignItems: "center",
+// };
 
 const boxTableSx = {
   width: "100%",
@@ -176,13 +176,17 @@ const boxPagination = {
 };
 
 const tableBodySx = {
-  display: "grid",
-  gridTemplateColumns: "50px repeat(8, 1fr)",
   width: "100%",
   padding: "8px 16px",
   "&:hover": {
     backgroundColor: "#F4F6F9",
   },
+};
+
+const tableWidthSx = {
+  checkBox: 44,
+  name: 150,
+  status: 94,
 };
 
 interface CompanyListPageProps {
@@ -195,8 +199,20 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
   const router = useRouter();
   const [rowsPerPage, setRowsPerPage] = React.useState<number>(10);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
   const [data, setData] = useState<DepartmentModel[]>([]);
   const [page, setPage] = React.useState<number>(0);
+
+  const [departmentPage, setDepartmentPage] = useState<
+    PageResponse<DepartmentModel>
+  >({
+    items: [],
+    page: 1,
+    limit: 10,
+    totalPages: 0,
+    totalItems: 0,
+  });
+
   const [businessType, setBusinessType] = useState<BusinessType>();
 
   const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
@@ -241,7 +257,10 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
     // console.log(res);
     if (res) {
       setData(res.items || []);
+
       setPage(0);
+
+      setDepartmentPage(res);
     }
   };
 
@@ -262,6 +281,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
     newPage: number
   ) => {
     setPage(newPage);
+    // setDepartmentPage((prev) => ({ ...prev, page: newPage }));
 
     const start = newPage * rowsPerPage;
     const end = start + rowsPerPage;
@@ -275,7 +295,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0); // Reset to first page when rows per page changes
+    setPage(0);
   };
 
   // Function to handle checkbox selection
@@ -376,11 +396,14 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
         const res = await DepartmentService.search(departmentfilter);
         setData(res.items || []);
         setPage(0);
+        setDepartmentPage(res);
       }
     };
 
     loadData();
   }, [
+    page,
+    rowsPerPage,
     selectedDistrict,
     selectedWard,
     selectedBussinessName,
@@ -390,7 +413,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
   ]);
 
   return (
-    <Box p={2} width="100vw" height="100vh" overflow="auto" sx={boxSxMain}>
+    <Box p={2} width="100%" height="100vh" overflow="auto" sx={boxSxMain}>
       <Box sx={boxHeaderSxOut}>
         <Typography sx={typographyHeaderSx}>Danh sách doanh nghiệp</Typography>
 
@@ -424,152 +447,186 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
       </Box>
 
       {/* Search */}
-      <Box sx={boxSeacrhSx}>
-        {/* Inputs with labels */}
-        <Box sx={boxInputLabbelSx}>
-          {/* Checbox */}
-          <Box>
-            <Checkbox
-              checked={selectedIds.length === 0 ? false : true}
-              onChange={handleSelectAll}
-              sx={{ width: "30x", height: "30px" }}
-            />
-            <Checkbox sx={{ visibility: "hidden" }} />
-          </Box>
 
-          {/* Tên doanh nghiệp */}
-          <Box>
-            <Typography sx={typographySx}>Tên doanh nghiệp</Typography>
-            <TextField
-              onChange={(e) => setSelectedBussinessName(e.target.value)}
-              sx={inputSx}
-              size="small"
-              fullWidth
-            />
-          </Box>
-
-          {/* Mã số thuế */}
-          <Box>
-            <Typography sx={typographySx}>Mã số thuế</Typography>
-            <TextField
-              sx={inputSx}
-              size="small"
-              fullWidth
-              onChange={(e) => setSelectBussinessTaxCode(e.target.value)}
-            />
-          </Box>
-
-          {/* Loại hình kinh doanh */}
-          <Box>
-            <Typography sx={typographySx}>Loại hình kinh doanh</Typography>
-            <FormControl sx={inputSx} size="small" fullWidth>
-              <Select
-                value={businessType ?? ""}
-                onChange={(e) =>
-                  setBusinessType(e.target.value as BusinessType)
-                }
-              >
-                {Object.entries(BusinessType).map(([key, value]) => (
-                  <MenuItem key={key} value={value}>
-                    {value}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Box>
-
-          {/* Ngành nghề kinh doanh */}
-          <Box>
-            <Typography sx={typographySx}>Ngành nghề kinh doanh</Typography>
-            <TextField
-              sx={inputSx}
-              size="small"
-              fullWidth
-              onChange={(e) => setBusinessField(e.target.value)}
-            />
-          </Box>
-
-          <Box>
-            <Typography sx={typographySx}>Quận/ huyện</Typography>
-            <FormControl sx={inputSx} fullWidth>
-              <Autocomplete
-                size="small"
-                options={hcmDistricts}
-                value={selectedDistrict || ""}
-                onChange={(_, value) => {
-                  setSelectedDistrict(value);
-                  setSelectedWard(null); // reset phường khi đổi quận
-                }}
-                onInputChange={(_, inputValue) => {
-                  setSelectedDistrict(inputValue);
-                }}
-                renderInput={(params) => (
-                  <TextField {...params} placeholder="Chọn quận/huyện" />
-                )}
-              />
-            </FormControl>
-          </Box>
-
-          <Box>
-            <Typography sx={typographySx}>Phường/ xã</Typography>
-            <FormControl sx={inputSx} fullWidth>
-              <Autocomplete
-                size="small"
-                options={wardOptions}
-                value={selectedWard || ""}
-                onChange={(_, value) => setSelectedWard(value)}
-                onInputChange={(_, inputValue) => setSelectedWard(inputValue)}
-                disabled={!selectedDistrict}
-                renderInput={(params) => (
-                  <TextField {...params} placeholder="Chọn phường/xã" />
-                )}
-              />
-            </FormControl>
-          </Box>
-
-          {/* Trạng thái */}
-          <Box>
-            <Typography sx={typographySx}>Trạng thái</Typography>
-            <TextField sx={{ visibility: "hidden" }} size="small" fullWidth />
-          </Box>
-
-          {/* Thao tác */}
-          <Box>
-            <Typography sx={typographySx}>Thao tác</Typography>
-            <TextField sx={{ visibility: "hidden" }} size="small" fullWidth />
-          </Box>
-        </Box>
-      </Box>
       <Box sx={boxTableSx}>
         <TableContainer
           component={Paper}
           sx={{ width: "100%", height: "630px" }}
         >
           <Table>
+            <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+              <TableRow>
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.checkBox}>
+                  <Checkbox
+                    checked={selectedIds.length === 0 ? false : true}
+                    onChange={handleSelectAll}
+                    sx={{ width: "30x", height: "30px" }}
+                  />
+                </TableCell>
+
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                  <Typography sx={typographySx}>Tên doanh nghiệp</Typography>
+                </TableCell>
+
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                  <Typography sx={typographySx}>Mã số thuế</Typography>
+                </TableCell>
+
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                  <Typography sx={typographySx}>
+                    Loại hình kinh doanh
+                  </Typography>
+                </TableCell>
+
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                  <Typography sx={typographySx}>
+                    Ngành nghề kinh doanh
+                  </Typography>
+                </TableCell>
+
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                  <Typography sx={typographySx}>Quận/ huyện</Typography>
+                </TableCell>
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                  <Typography sx={typographySx}>Phường/ xã</Typography>
+                </TableCell>
+                <TableCell sx={tableCellHeadSx} width={tableWidthSx.status}>
+                  <Typography sx={typographySx}>Trạng thái</Typography>
+                </TableCell>
+                <TableCell sx={tableCellHeadSx} width="auto">
+                  <Typography sx={typographySx}>Thao tác</Typography>
+                </TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell width={tableWidthSx.checkBox}>
+                  <TextField hidden size="small" fullWidth />
+                </TableCell>
+
+                <TableCell width={tableWidthSx.name}>
+                  <TextField
+                    onChange={(e) => setSelectedBussinessName(e.target.value)}
+                    sx={inputSx}
+                    size="small"
+                    fullWidth
+                  />
+                </TableCell>
+
+                <TableCell width={tableWidthSx.name}>
+                  <TextField
+                    sx={inputSx}
+                    size="small"
+                    fullWidth
+                    onChange={(e) => setSelectBussinessTaxCode(e.target.value)}
+                  />
+                </TableCell>
+
+                <TableCell width={tableWidthSx.name}>
+                  <FormControl sx={inputSx} size="small" fullWidth>
+                    <Select
+                      value={businessType ?? ""}
+                      onChange={(e) =>
+                        setBusinessType(e.target.value as BusinessType)
+                      }
+                    >
+                      {Object.entries(BusinessType).map(([key, value]) => (
+                        <MenuItem key={key} value={value}>
+                          {value}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </TableCell>
+
+                <TableCell width={tableWidthSx.name}>
+                  <TextField
+                    sx={inputSx}
+                    size="small"
+                    fullWidth
+                    onChange={(e) => setBusinessField(e.target.value)}
+                  />
+                </TableCell>
+
+                <TableCell width={tableWidthSx.name}>
+                  <FormControl sx={inputSx} fullWidth>
+                    <Autocomplete
+                      size="small"
+                      options={hcmDistricts}
+                      value={selectedDistrict || ""}
+                      onChange={(_, value) => {
+                        setSelectedDistrict(value);
+                        setSelectedWard(null); // reset phường khi đổi quận
+                      }}
+                      onInputChange={(_, inputValue) => {
+                        setSelectedDistrict(inputValue);
+                      }}
+                      renderInput={(params) => (
+                        <TextField {...params} placeholder="Chọn quận/huyện" />
+                      )}
+                    />
+                  </FormControl>
+                </TableCell>
+
+                <TableCell width={tableWidthSx.name}>
+                  <FormControl sx={inputSx} fullWidth>
+                    <Autocomplete
+                      size="small"
+                      options={wardOptions}
+                      value={selectedWard || ""}
+                      onChange={(_, value) => setSelectedWard(value)}
+                      onInputChange={(_, inputValue) =>
+                        setSelectedWard(inputValue)
+                      }
+                      disabled={!selectedDistrict}
+                      renderInput={(params) => (
+                        <TextField {...params} placeholder="Chọn phường/xã" />
+                      )}
+                    />
+                  </FormControl>
+                </TableCell>
+
+                <TableCell width={tableWidthSx.status}></TableCell>
+                <TableCell width="auto"></TableCell>
+              </TableRow>
+            </TableHead>
+
             <TableBody>
               {paginatedData.map((row) => (
                 <TableRow key={row.id} sx={tableBodySx}>
-                  <TableCell>
+                  <TableCell width={tableWidthSx.checkBox}>
                     <Checkbox
                       sx={{ width: "24px", height: "24px" }}
                       checked={selectedIds.includes(row.id)}
                       onChange={() => handleSelect(row.id)}
                     />
                   </TableCell>
-                  <TableCell>{row.name}</TableCell>
-                  <TableCell>{row.taxForm}</TableCell>
-                  <TableCell>{row.businessType}</TableCell>
-                  <TableCell>{row.businessMain}</TableCell>
-                  <TableCell>{row.district}</TableCell>
-                  <TableCell>{row.ward}</TableCell>
 
-                  <TableCell>
+                  <TableCell width={tableWidthSx.name}>{row.name}</TableCell>
+
+                  <TableCell width={tableWidthSx.name}>{row.taxForm}</TableCell>
+
+                  <TableCell width={tableWidthSx.name}>
+                    {row.businessType}
+                  </TableCell>
+
+                  <TableCell width={tableWidthSx.name}>
+                    {row.businessMain}
+                  </TableCell>
+
+                  <TableCell width={tableWidthSx.name}>
+                    {row.district}
+                  </TableCell>
+
+                  <TableCell width={tableWidthSx.name}>{row.ward}</TableCell>
+
+                  <TableCell width={tableWidthSx.status}>
                     <Switch
                       checked={row.active}
                       onChange={() => handleToggleStatus(row.id)}
                     />
                   </TableCell>
-                  <TableCell>
+
+                  <TableCell width={tableWidthSx.name}>
                     <IconButton
                       onClick={() => {
                         router.push(`/dashboard/department?view&id=${row.id}`);
@@ -614,7 +671,7 @@ const CompanyListPage: React.FC<CompanyListPageProps> = ({ setStep }) => {
 
           <TablePagination
             component="div"
-            count={data.length}
+            count={departmentPage.totalItems}
             page={page}
             onPageChange={handleChangePage}
             rowsPerPage={rowsPerPage}

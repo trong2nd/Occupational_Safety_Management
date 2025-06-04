@@ -9,6 +9,19 @@ import {
 import { BusinessType } from "@libs/shared/core/enums/business-type,enum";
 import Confirmfile from "../../AttachedFile/ComfirmFile";
 import { FileModel } from "@libs/shared/core/models/file/file.model";
+const typogrphyStyleRight = {
+  fontWeight: "700",
+  fontSize: "18px",
+  lineHeight: "28px",
+  color: "#000000",
+};
+
+const typogrphyStyleLeft = {
+  fontWeight: "600",
+  fontSize: "18px",
+  lineHeight: "28px",
+  color: "#000000",
+};
 
 interface BusinessInfoFormProps {
   setStep: React.Dispatch<
@@ -38,20 +51,7 @@ interface BusinessInfoFormProps {
 }
 
 const BusinessInfoForm: React.FC<BusinessInfoFormProps> = ({ data }) => {
-  const typogrphyStyleRight = {
-    fontWeight: "700",
-    fontSize: "18px",
-    lineHeight: "28px",
-    color: "#000000",
-  };
-
-  const typogrphyStyleLeft = {
-    fontWeight: "600",
-    fontSize: "18px",
-    lineHeight: "28px",
-    color: "#000000",
-  };
-
+  console.log(data.address);
   return (
     <Box sx={{ p: 3 }}>
       <Typography sx={typogrphyStyleRight} gutterBottom>
@@ -189,6 +189,7 @@ const BusinessInfoForm: React.FC<BusinessInfoFormProps> = ({ data }) => {
             Địa điểm kinh doanh :
           </Typography>
         </Grid>
+
         <Grid size={6}>
           <Typography sx={typogrphyStyleLeft} variant="body1">
             {data.businessAddress}, {data.businessWard}, {data.businessDistrict}

@@ -205,6 +205,7 @@ const BusinessFormChange: React.FC<BusinessForm_ChangeProps> = ({
 
     loadDepartment();
   }, [id]);
+
   console.log("change page", isView);
 
   return (
@@ -379,7 +380,6 @@ const BusinessFormChange: React.FC<BusinessForm_ChangeProps> = ({
               label="Tên viết bằng tiếng nước ngoài"
               value={foreignName}
               onChange={(e) => setForeignName(e.target.value)}
-              disabled
             />
           </Grid>
 

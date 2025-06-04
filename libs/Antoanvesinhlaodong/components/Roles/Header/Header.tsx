@@ -62,7 +62,7 @@ const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
   return (
     <>
       <Box sx={boxHeaderSxOut}>
-        <Typography sx={typographyHeaderSx}>Danh sách doanh nghiệp</Typography>
+        <Typography sx={typographyHeaderSx}>Danh sách vai trò</Typography>
 
         <Box sx={boxHeaderSxIn}>
           <Button

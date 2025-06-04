@@ -85,7 +85,7 @@ const Content: React.FC<ContentProps> = ({
   const search = async (filter: RoleFilterModel) => {
     const response = await RoleService.search(filter);
 
-    console.log(response);
+    // console.log(response);
     setRoles(response.items || []);
     setRolePage(response);
 
@@ -235,7 +235,9 @@ const Content: React.FC<ContentProps> = ({
           router.push("/dashboard/roles");
           setOpenDialog(false);
         }}
-        onCreateSuccess={() => {}}
+        onCreateSuccess={() => {
+          search(new RoleFilterModel(page + 1, rowsPerPage));
+        }}
       />
     </>
   );
