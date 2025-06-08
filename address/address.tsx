@@ -1,4 +1,4 @@
-export const hcmWards: Record<hcmDistricts, string[]> = {
+export const hcmWards: Record<(typeof hcmDistricts)[number], string[]> = {
   "Quận 1": [
     "Tân Định",
     "Đa Kao",

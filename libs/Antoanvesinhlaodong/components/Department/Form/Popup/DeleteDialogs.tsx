@@ -8,7 +8,7 @@ import {
   Button,
   Typography,
 } from "@mui/material";
-import { useParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 // import { useRouter } from "next/router";
 
@@ -35,11 +35,22 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
 
   // const searchParams = useSearchParams();
 
-  const params = useParams();
-  const isRole = params.pageType === "roles";
+  // const params = useParams();
+  // const isRole = params.pageType === "roles";
   // console.log(params.pageType);
   // const router = useRouter();
 
+  const pathname = usePathname(); // ví dụ "/dashboard/roles"
+
+  const isRoles =
+    pathname === "/dashboard/roles" || pathname.startsWith("/dashboard/roles/");
+
+  const isDepartments =
+    pathname === "/dashboard/department" ||
+    pathname.startsWith("/dashboard/department/");
+
+  const isUsers =
+    pathname === "/dashboard/users" || pathname.startsWith("/dashboard/users/");
   return (
     <div>
       <Button
@@ -55,7 +66,10 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
         <DialogTitle>Xác nhận xóa </DialogTitle>
         <DialogContent>
           <Typography>
-            Bạn muốn xóa {isRole ? "vai trò" : "doanh nghiệp"}?
+            Bạn muốn xóa
+            {isRoles && " vai trò"}
+            {isDepartments && " doanh nghiệp"}
+            {isUsers && " người dùng"}
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -71,7 +85,10 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
         <DialogTitle>Xóa thành công</DialogTitle>
         <DialogContent>
           <Typography>
-            {isRole ? "Vai trò" : "Doanh nghiệp"} này đã được xóa
+            {isRoles && "Vai trò"}
+            {isDepartments && "Doanh nghiệp"}
+            {isUsers && "Người dùng"}
+            này đã được xóa
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -85,8 +102,10 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
         <DialogTitle>Lỗi xóa</DialogTitle>
         <DialogContent>
           <Typography>
-            Đã xảy ra lỗi khi xóa {isRole ? "vai trò" : "doanh nghiệp"}. Vui
-            lòng thử lại.
+            Đã xảy ra lỗi khi xóa
+            {isRoles && "vai trò"}
+            {isDepartments && "doanh nghiệp"}
+            {isUsers && "người dùng"}. Vui lòng thử lại.
           </Typography>
         </DialogContent>
         <DialogActions>

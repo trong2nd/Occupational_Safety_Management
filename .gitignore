@@ -12,10 +12,15 @@
 
 # testing
 /coverage
+__tests__/
+**/*.test.ts
+**/*.spec.ts
 
 # next.js
 /.next/
 /out/
+
+
 
 # production
 /build
@@ -31,7 +36,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-# .env*
+.env*
 
 # vercel
 .vercel

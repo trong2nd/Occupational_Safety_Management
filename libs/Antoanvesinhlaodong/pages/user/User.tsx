@@ -12,18 +12,43 @@ const User = () => {
   const [page, setPage] = useState<number>(0);
   const [refreshFlag, setRefreshFlag] = useState(false);
 
-  console.log(users);
+  // console.log(users ?? "");
   return (
     <>
       <Box sx={boxSx}>
         <Header
           onCreateSuccess={(newUser) => {
-            setUsers((prev) => [newUser, ...prev]);
+            setUsers((prev) => [newUser, ...(prev || [])]);
             setPage(0);
             setRefreshFlag((f) => !f);
           }}
         />
-        <Content page={page} setPage={setPage} refreshFlag={refreshFlag} />
+        <Content
+          page={page}
+          setPage={setPage}
+          refreshFlag={refreshFlag}
+          users={users}
+          setUsers={setUsers}
+          onCreateSuccess={(newUser) => {
+            if (newUser) {
+              setUsers((prevUsers) => {
+                const existingUserIndex = prevUsers.findIndex(
+                  (user) => user.id === newUser.id
+                );
+
+                if (existingUserIndex !== -1) {
+                  const updatedUsers = [...prevUsers];
+                  updatedUsers[existingUserIndex] = newUser;
+                  return updatedUsers;
+                } else {
+                  return [newUser, ...(prevUsers || [])];
+                }
+              });
+              setPage(0);
+              setRefreshFlag((f) => !f);
+            }
+          }}
+        />
       </Box>
     </>
   );

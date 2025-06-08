@@ -18,465 +18,841 @@ import {
 import {
   Visibility,
   VisibilityOff,
-  Close as CloseIcon,
+  // Close as CloseIcon,
   CloudUpload as CloudUploadIcon,
   //   CalendarToday as CalendarTodayIcon,
 } from "@mui/icons-material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { hcmDistricts, hcmWards } from "@address/address";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
+import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
+import { FileModel } from "@libs/shared/core/models/file/file.model";
+import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
+import { CreateUserModel } from "@libs/shared/core/models/user/create-user.model";
+import { UserType } from "@libs/shared/core/enums/user-type.enum";
+import { Gender } from "@libs/shared/core/enums/gender.enum";
+import AlertDialog from "@libs/components/Dialog/AlertDialog";
+import StatusDialog from "../../Dialog/StatusDialog";
+import { useRouter, useSearchParams } from "next/navigation";
+import { UserModel } from "@libs/shared/core/models/user/user.model";
+import { UpdateUserModel } from "@libs/shared/core/models/user/update-user.model";
 
 interface AddUserDialogProps {
   open: boolean;
   onClose: () => void;
+  onCreateSuccess: (newUser: UserModel) => void;
 }
 
 const dialogTitleSx = {
-  fontWeight: 600, // Adjusted from 700 to match common MUI styles
-  fontSize: "20px", // Consistent with original request
+  fontWeight: 600,
+  fontSize: "20px",
   lineHeight: "24px",
   color: "#212B36",
   m: 0,
-  p: 2, // Standard padding for DialogTitle
+  p: 2,
 };
 
-// const initialFormData = {
-//   taiKhoan: "Vna25112020",
-//   matKhau: "Abcd1@34",
-//   hoTen: "Phan Thanh Tùng",
-//   chucDanh: "Chuyên viên",
-//   kieuNguoiDung: "", // Needs options
-//   danhSachDoanhNghiep: "", // Added field, needs options
-//   vaiTro: "employee", // Pre-filled as per image
-//   ngaySinh: "1995-06-01", // Use YYYY-MM-DD for type="date"
-//   gioiTinh: "", // Needs options
-//   tinhThanhPho: "Thành phố Hồ Chí Minh",
-//   quanHuyen: "Quận Bình Thạnh", // Pre-filled
-//   phuongXa: "Phường 13", // Pre-filled
-//   email: "",
-//   diaChi: "",
-// };
-
-export default function AddUserDialog({ open, onClose }: AddUserDialogProps) {
+export default function AddUserDialog({
+  open,
+  onClose,
+  onCreateSuccess,
+}: AddUserDialogProps) {
   const [showPassword, setShowPassword] = useState(false);
-  //   const [formData, setFormData] = useState(initialFormData);
+
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null); // For avatar preview
 
+  const [id, setId] = useState<string>("");
   const [account, setAccount] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [title, setTitle] = useState<string>("");
-  const [typeUser, setTypeUser] = useState<string>("");
-  const [departments, setDepartments] = useState<DepartmentModel>();
-  const [roles, setRoles] = useState<RoleModel>();
+  const [typeUser, setTypeUser] = useState<UserType | "">("");
+  const [department, setDepartment] = useState<string>("");
+  const [role, setRole] = useState<string>("");
   const [dateOfBirth, setDateOfBirth] = useState<Date>(new Date());
   const [gender, setGender] = useState<string>("");
   const [email, setEmail] = useState<string>("");
-
   const [province, setProvince] = useState<string>("");
   const [district, setDistrict] = useState<string>("");
   const [ward, setWard] = useState<string>("");
   const [address, setAddress] = useState<string>("");
+  const [avatar, setAvatar] = useState<FileModel | null>(null);
+
+  const [departments, setDepartments] = useState<DepartmentModel[] | null>();
+  const [roles, setRoles] = useState<RoleModel[]>();
+
+  // Dialog avatar
+  const [openDialog, setOpenDialog] = useState(false);
+  const [messageError, setMessageError] = useState<string>("");
+
+  // Dialog create
+  const [openDialogCreate, setOpenDialogCreate] = useState(false);
+  const [messageUser, setMessageUser] = useState<string>("");
+  const [severity, setSeverity] = useState<
+    "success" | "error" | "info" | "warning"
+  >("success");
+
+  const [errors, setErrors] = useState<{
+    account?: string;
+    password?: string;
+    fullName?: string;
+    title?: string;
+    typeUser?: string;
+    listDepartment?: string;
+    role?: string;
+    province?: string;
+    district?: string;
+    ward?: string;
+    email?: string;
+  }>({});
+
+  const router = useRouter();
+
+  const searchParams = useSearchParams();
+
+  const isCreate = searchParams.get("add") !== null;
+  const isEdit = searchParams.get("edit") !== null;
+
+  const fetchRole_Department = async () => {
+    try {
+      const [roles, departments] = await Promise.all([
+        RoleService.getAll(),
+        DepartmentService.getAll(),
+      ]);
+
+      setRoles(roles);
+      setDepartments(departments);
+    } catch (error) {
+      console.error("Failed to fetch Role and Department ", error);
+      setRoles([]);
+      setDepartments([]);
+    }
+  };
+
+  const fetchUser = async () => {
+    try {
+      const id = searchParams.get("id");
+
+      if (id) {
+        const user = await UserService.getById(id);
+        console.log(user);
+        if (user) {
+          setId(user.id);
+          setAccount(user.account);
+          setName(user.fullName);
+          setTitle(user.jobTitle);
+          setTypeUser(user.type as UserType);
+          setDepartment(user.departmentId);
+          const roleId =
+            roles?.find((role) => role.id === user.roleId)?.id || "";
+          setRole(roleId);
+          setDateOfBirth(new Date(user.birthday));
+          setGender(user.gender);
+          setEmail(user.email);
+          setProvince(user.province);
+          setDistrict(user.district);
+          setWard(user.ward);
+          setAddress(user.address);
+          setAvatar(new FileModel("", user.avatar));
+          setAvatarPreview(user.avatar);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch user", error);
+    }
+  };
+  useEffect(() => {
+    fetchRole_Department();
+    // const currentIsEdit = searchParams.get("edit") !== null;
+
+    if (isEdit) {
+      console.log("edit");
+      fetchUser();
+    }
+  }, [isEdit, open]);
+
+  useEffect(() => {
+    if (open) {
+      // Reset form fields when the dialog opens
+      setAccount("");
+      setPassword("");
+      setName("");
+      setTitle("");
+      setTypeUser("");
+      setDepartment("");
+      setRole("");
+      setDateOfBirth(new Date());
+      setGender("");
+      setEmail("");
+      setProvince("");
+      setDistrict("");
+      setWard("");
+      setAddress("");
+      setAvatar(null);
+      setAvatarPreview(null); // Clear avatar preview as well
+      setErrors({}); // Clear any previous errors
+    }
+  }, [open]);
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
-  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  useEffect(() => {
+    if (!account) return;
+
+    if (isCreate) {
+      const delayDebounce = setTimeout(async () => {
+        const isAccountExists = await UserService.checkAccount(account);
+
+        const notice = isAccountExists ? "Tài khoản đã tồn tại" : "";
+
+        setErrors((prev) => ({ ...prev, account: notice }));
+      }, 500); // debounce 500ms
+
+      return () => clearTimeout(delayDebounce);
+    }
+  }, [account]);
+
+  useEffect(() => {
+    if (!email) return;
+
+    if (isCreate) {
+      const delayDebounce = setTimeout(async () => {
+        const isEmailExists = await UserService.checkEmail(email);
+
+        const notice = isEmailExists ? "Email đã tồn tại" : "";
+
+        setErrors((prev) => ({ ...prev, email: notice }));
+      }, 500); // debounce 500ms
+
+      return () => clearTimeout(delayDebounce);
+    }
+  }, [email]);
+
+  const handleAvatarChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]; // Lấy đối tượng File gốc
+
     if (file) {
       const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
       if (!allowedTypes.includes(file.type)) {
-        alert("Chỉ chấp nhận file *.jpeg, *.jpg, *.png.");
+        setMessageError("Chỉ chấp nhận file *.jpeg, *.jpg, *.png.");
+        setOpenDialog(true);
         return;
       }
       if (file.size > 300 * 1024) {
         // 300KB
-        alert("Kích thước file tối đa là 300 KB.");
+        setMessageError("Chỉ chấp nhận file <= 300KB.");
+        setOpenDialog(true);
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAvatarPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+
+      const fileObjectURL = URL.createObjectURL(file);
+
+      setAvatarPreview(fileObjectURL);
+
+      try {
+        const response = await DepartmentService.uploadFileUser(file);
+
+        setAvatar(response);
+
+        console.log("Upload successful:", response);
+      } catch (error) {
+        console.error("Error uploading avatar:", error);
+        setMessageError("Đã xảy ra lỗi khi tải ảnh lên.");
+        setOpenDialog(true);
+        setAvatarPreview(null);
+      }
     }
   };
 
   const handleDialogClose = () => {
+    router.push("/dashboard/users");
     onClose();
-    // Optionally reset form and avatar on close
-    // setFormData(initialFormData);
-    // setAvatarPreview(null);
   };
 
-  const handleSave = () => {
-    // console.log("Form Data to Save:", formData);
-    console.log("Avatar Preview:", avatarPreview);
-    // Implement actual save logic here
-    handleDialogClose();
+  const handleSave = async () => {
+    const newErrors: {
+      account?: string;
+      password?: string;
+      fullName?: string;
+      title?: string;
+      typeUser?: string;
+      listDepartment?: string;
+      role?: string;
+      province?: string;
+      district?: string;
+      ward?: string;
+      email?: string;
+    } = {};
+
+    if (!account.trim() && isCreate)
+      newErrors.account = "Tài khoản không được trống";
+    if (!password.trim() && isCreate)
+      newErrors.password = "Mật khẩu không được trống";
+    if (!name.trim()) newErrors.fullName = "Họ và trên không được trống";
+    if (!title.trim()) newErrors.title = "Chức danh không được trống";
+    if (!typeUser) newErrors.typeUser = "Kiểu người dùng không được trống";
+    if (!department.trim())
+      newErrors.listDepartment = "Doanh nghiệp không được trống";
+    if (!role.trim()) newErrors.role = "Vai trò không được trống";
+    if (!province.trim())
+      newErrors.province = "Tỉnh/Thành pphố DKKD không được trống";
+    if (!district.trim())
+      newErrors.district = "Quận/huyện DKKD không được trống";
+    if (!ward.trim()) newErrors.ward = "Phường/xã DKKD không được trống";
+    if (!email.trim()) newErrors.email = "Email không được trống";
+
+    const isAccountExists = await UserService.checkAccount(account);
+
+    if (isAccountExists && isCreate) newErrors.account = "Tài khoản đã tồn tại";
+
+    const isEmailExists = await UserService.checkEmail(email);
+
+    if (isEmailExists && isCreate) newErrors.email = "Email đã tồn tại";
+
+    if (password.trim().length < 8 && isCreate)
+      newErrors.password = "Mật khẩu phải ít nhất 8 ký tự";
+
+    console.log(newErrors);
+
+    if (Object.keys(newErrors).length > 0) {
+      console.log(newErrors.account);
+      setErrors((prev) => ({ ...prev, ...newErrors }));
+      return;
+    }
+
+    // console.log(typeUser);
+
+    const user = isCreate
+      ? new CreateUserModel(
+          account,
+          password,
+          name,
+          title,
+          typeUser as UserType,
+          gender as Gender,
+          new Date(dateOfBirth),
+          avatar?.url as string,
+          email,
+          province,
+          district,
+          ward,
+          address,
+          department,
+          role
+        )
+      : new UpdateUserModel(
+          name,
+          title,
+          new Date(dateOfBirth),
+          avatar?.url as string,
+          province,
+          district,
+          ward,
+          address
+        );
+    console.log(user);
+
+    try {
+      try {
+        if (isCreate && user instanceof CreateUserModel) {
+          const response = await UserService.create(user);
+          if (response) {
+            console.log(response);
+            setSeverity("success");
+            setMessageUser("Thêm người dùng thành công");
+            setOpenDialogCreate(true);
+            onCreateSuccess(response as UserModel);
+
+            onClose();
+          } else {
+            throw new Error("Operation failed to return a valid response.");
+          }
+        } else if (!isCreate && user instanceof UpdateUserModel) {
+          const response = await UserService.update(id, user);
+          if (response) {
+            setSeverity("success");
+            setMessageUser("Sửa người dùng thành công");
+            setOpenDialogCreate(true);
+            console.table(response);
+            onCreateSuccess(response as UserModel);
+            console.table(response);
+
+            onClose();
+          } else {
+            throw new Error("Operation failed to return a valid response.");
+          }
+        } else {
+          console.error("Invalid user type");
+        }
+      } catch (error) {
+        console.error("Failed to create user:", error);
+        setSeverity("error");
+        setMessageUser(`${isCreate ? "Tạo" : "Sửa"} người dùng thất bại`);
+        setOpenDialogCreate(true);
+      } finally {
+        router.push("/dashboard/users");
+      }
+    } catch (error) {
+      console.error("Error saving user:", error);
+      setSeverity("error");
+      setMessageUser(`${isCreate ? "Tạo" : "Sửa"} người dùng thất bại`);
+      setOpenDialogCreate(true);
+    }
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleDialogClose}
-      maxWidth={false} // Disable MUI's maxWidth to use custom dimensions
-      PaperProps={{
-        sx: {
-          width: 1052,
-          height: 636,
-          maxHeight: "none", // Ensure height is not restricted by viewport
-          borderRadius: "8px", // As per visual
-        },
-      }}
-    >
-      <DialogTitle sx={dialogTitleSx}>
-        Thêm mới người dùng
-        <IconButton
-          aria-label="close"
-          onClick={handleDialogClose}
-          sx={{
-            position: "absolute",
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ display: "flex", p: 3, gap: 3 }}>
-        {/* Avatar Section */}
-        <Box
-          sx={{
-            width: 220,
-            height: 361,
-            textAlign: "center",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            flexShrink: 0,
-            border: "1px solid #E5E7EB",
-            borderRadius: "8px",
-            gap: 1,
-          }}
-        >
-          <Avatar
-            src={avatarPreview || undefined} // Show preview or nothing
-            sx={{ width: 150, height: 150, mb: 1, bgcolor: "grey.200" }}
+    <>
+      <Dialog
+        open={open}
+        onClose={handleDialogClose}
+        maxWidth={false} // Disable MUI's maxWidth to use custom dimensions
+        PaperProps={{
+          sx: {
+            width: 1052,
+            height: 636,
+            maxHeight: "none", // Ensure height is not restricted by viewport
+            borderRadius: "8px", // As per visual
+          },
+        }}
+      >
+        <DialogTitle sx={dialogTitleSx}>
+          {isEdit ? "Chỉnh sửa người dùng" : "Thêm mới người dùng"}
+          <IconButton
+            aria-label="close"
+            onClick={handleDialogClose}
+            sx={{
+              position: "absolute",
+              right: 8,
+              top: 8,
+              color: (theme) => theme.palette.grey[500],
+            }}
           >
-            {!avatarPreview && (
-              <CloudUploadIcon sx={{ fontSize: 60, color: "grey.400" }} />
-            )}
-          </Avatar>
-          <Button
-            variant="outlined"
-            component="label"
-            startIcon={<CloudUploadIcon />}
-            size="small"
-            sx={{ textTransform: "none", mb: 1 }}
+            {/* <CloseIcon /> */}
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers sx={{ display: "flex", p: 3, gap: 3 }}>
+          {/* Avatar Section */}
+          <Box
+            sx={{
+              width: 220,
+              height: 361,
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              flexShrink: 0,
+              border: "1px solid #E5E7EB",
+              borderRadius: "8px",
+              gap: 1,
+            }}
           >
-            Upload Avatar
-            <input
-              hidden
-              accept=".jpg,.jpeg,.png"
-              type="file"
-              onChange={handleAvatarChange}
-            />
-          </Button>
-          <Typography variant="caption" color="textSecondary">
-            *.jpeg, *.jpg, *.png. Tối đa 300 KB
-          </Typography>
-        </Box>
-
-        {/* Form Inputs Section */}
-        <Box
-          sx={{
-            flexGrow: 1,
-            border: "1px solid #E5E7EB",
-            borderRadius: "8px",
-            overflow: "auto",
-            gap: 5,
-            p: 2,
-          }}
-        >
-          <Grid container spacing={3}>
-            <Grid size={6}>
-              <TextField
-                name="taiKhoan"
-                label="Tài khoản"
-                fullWidth
-                required
-                value={account}
-                onChange={(e) => {
-                  setAccount(e.target.value);
-                }}
-                size="small"
-              />
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                name="matKhau"
-                label="Mật khẩu"
-                type={showPassword ? "text" : "password"}
-                fullWidth
-                required
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                }}
-                size="small"
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton onClick={togglePasswordVisibility} edge="end">
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                name="hoTen"
-                label="Họ và tên"
-                fullWidth
-                required
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                }}
-                size="small"
-              />
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                name="chucDanh"
-                label="Chức danh"
-                size="small"
-                fullWidth
-                required
-                value={title}
-                onChange={(e) => {
-                  setTitle(e.target.value);
-                }}
-              />
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                name="kieuNguoiDung"
-                label="Kiểu người dùng"
-                fullWidth
-                select
-                required
-                value={typeUser}
-                onChange={(e) => {
-                  setTypeUser(e.target.value);
-                }}
-                size="small"
-              >
-                <MenuItem value="">
-                  <em>Không chọn</em>
-                </MenuItem>
-                <MenuItem value="Manager">Quản trị viên</MenuItem>
-                <MenuItem value="Bussiness">Doanh nghiệp</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              <TextField // Added field
-                name="danhSachDoanhNghiep"
-                label="Danh sách doanh nghiệp"
-                fullWidth
-                select
-                required
-                // value={}
-                // onChange={}
-                size="small"
-              >
-                <MenuItem value="">
-                  <em>Không chọn</em>
-                </MenuItem>
-                <MenuItem value="DN_A">Doanh nghiệp A</MenuItem>
-                <MenuItem value="DN_B">Doanh nghiệp B</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                name="vaiTro"
-                label="Vai trò"
-                fullWidth
-                select
-                required
-                // value={formData.vaiTro}
-                // onChange={handleChange}
-                size="small"
-              >
-                <MenuItem value="employee">Employee</MenuItem>
-                <MenuItem value="manager">Manager</MenuItem>
-                <MenuItem value="supervisor">Supervisor</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              {dateOfBirth && (
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                  <DatePicker
-                    label="Ngày sinh"
-                    value={dateOfBirth}
-                    onChange={(newValue) => {
-                      if (newValue) setDateOfBirth(newValue);
-                    }}
-                    maxDate={new Date()}
-                    format="dd/MM/yyyy"
-                    slotProps={{
-                      textField: { fullWidth: true, size: "small" },
-                    }}
-                    //   disabled={isView}
-                  />
-                </LocalizationProvider>
+            <Avatar
+              src={avatarPreview || ""} // Show preview or nothing
+              sx={{ width: 150, height: 150, mb: 1, bgcolor: "grey.200" }}
+            >
+              {!avatarPreview && (
+                <CloudUploadIcon sx={{ fontSize: 60, color: "grey.400" }} />
               )}
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                name="gioiTinh"
-                label="Giới tính"
-                fullWidth
-                select
-                value={gender}
-                onChange={(e) => {
-                  setGender(e.target.value);
-                }}
-                size="small"
-              >
-                <MenuItem value="">
-                  <em>Không chọn</em>
-                </MenuItem>
-                <MenuItem value="Nam">Nam</MenuItem>
-                <MenuItem value="Nữ">Nữ</MenuItem>
-                <MenuItem value="Khác">Khác</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                fullWidth
-                select
-                label="Tỉnh/Thành phố DKKD"
-                value={province}
-                onChange={(e) => {
-                  setProvince(e.target.value);
-                  setDistrict(""); // reset khi đổi tỉnh
-                  setWard(""); // reset luôn phường
-                }}
-                required
-                size="small"
-              >
-                <MenuItem value="">Chọn</MenuItem>
-                <MenuItem value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</MenuItem>
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                fullWidth
-                select
-                label="Quận/huyện DKKD"
-                value={district}
-                onChange={(e) => {
-                  setDistrict(e.target.value);
-                  setWard(""); // reset phường khi đổi quận
-                }}
-                required
-                // error={errors.district}
-                disabled={province !== "TP. Hồ Chí Minh"}
-                size="small"
-              >
-                <MenuItem value="">Chọn</MenuItem>
-                {province === "TP. Hồ Chí Minh" &&
-                  hcmDistricts.map((d) => (
-                    <MenuItem key={d} value={d}>
-                      {d}
+            </Avatar>
+            <Button
+              variant="outlined"
+              component="label"
+              startIcon={<CloudUploadIcon />}
+              size="small"
+              sx={{ textTransform: "none", mb: 1 }}
+            >
+              Upload Avatar
+              <input
+                hidden
+                accept=".jpg,.jpeg,.png"
+                type="file"
+                onChange={handleAvatarChange}
+              />
+            </Button>
+            <Typography variant="caption" color="textSecondary">
+              *.jpeg, *.jpg, *.png. Tối đa 300 KB
+            </Typography>
+          </Box>
+
+          {/* Form Inputs Section */}
+          <Box
+            sx={{
+              flexGrow: 1,
+              border: "1px solid #E5E7EB",
+              borderRadius: "8px",
+              overflow: "auto",
+              gap: 5,
+              p: 2,
+            }}
+          >
+            <Grid container spacing={3}>
+              <Grid size={6}>
+                <TextField
+                  label="Tài khoản"
+                  fullWidth
+                  required
+                  value={account}
+                  onChange={(e) => {
+                    setAccount(e.target.value);
+                  }}
+                  error={Boolean(errors.account)}
+                  helperText={errors.account}
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  autoComplete="off"
+                  disabled={isEdit}
+                />
+              </Grid>
+              <Grid size={6}>
+                {isCreate && (
+                  <TextField
+                    label="Mật khẩu"
+                    type={showPassword ? "text" : "password"}
+                    fullWidth
+                    required
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                    }}
+                    autoComplete="off"
+                    error={Boolean(errors.password)}
+                    helperText={errors.password}
+                    FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                    size="small"
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                            onClick={togglePasswordVisibility}
+                            edge="end"
+                          >
+                            {showPassword ? <VisibilityOff /> : <Visibility />}
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                )}
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  name="hoTen"
+                  label="Họ và tên"
+                  fullWidth
+                  required
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                  }}
+                  error={Boolean(errors.fullName)}
+                  helperText={errors.fullName}
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  size="small"
+                />
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  name="chucDanh"
+                  label="Chức danh"
+                  size="small"
+                  fullWidth
+                  required
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                  }}
+                  error={Boolean(errors.title)}
+                  helperText={errors.title}
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                />
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  name="kieuNguoiDung"
+                  label="Kiểu người dùng"
+                  fullWidth
+                  select
+                  required
+                  value={typeUser}
+                  onChange={(e) => {
+                    setTypeUser(e.target.value as UserType);
+                  }}
+                  error={Boolean(errors.typeUser)}
+                  helperText={errors.typeUser}
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  disabled={isEdit}
+                >
+                  <MenuItem value="">
+                    <em>Không chọn</em>
+                  </MenuItem>
+
+                  {Object.entries(UserType).map(([key, value]) => (
+                    <MenuItem key={key} value={value}>
+                      {value}
                     </MenuItem>
                   ))}
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              <TextField
-                fullWidth
-                select
-                label="Phường/xã DKKD"
-                value={ward}
-                onChange={(e) => setWard(e.target.value)}
-                required
-                disabled={!district}
-                // error={errors.ward}
-                size="small"
-              >
-                <MenuItem value="">Chọn</MenuItem>
-                {(hcmWards[district] || []).map((w) => (
-                  <MenuItem key={w} value={w}>
-                    {w}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-            <Grid size={6}>
-              {" "}
-              {/* Adjusted to sm={6} to fit in one line with address if screen is wide enough or make address full width */}
-              <TextField
-                name="email"
-                label="Email"
-                type="email"
-                fullWidth
-                required
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                }}
-                size="small"
-              />
-            </Grid>
-            <Grid size={6}>
-              {" "}
-              {/* Address next to email or full width */}
-              <TextField
-                name="diaChi"
-                label="Địa chỉ"
-                fullWidth
-                value={address}
-                onChange={(e) => {
-                  setAddress(e.target.value);
-                }}
-                size="small"
-                // multiline
-                // rows={1} // Adjust if multiline
-              />
-            </Grid>
-          </Grid>
-        </Box>
-      </DialogContent>
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                <TextField // Added field
+                  name="danhSachDoanhNghiep"
+                  label="Danh sách doanh nghiệp"
+                  fullWidth
+                  select
+                  required
+                  value={department ?? ""}
+                  onChange={(e) => {
+                    setDepartment(e.target.value);
 
-      <DialogActions sx={{ p: 2 }}>
-        <Button
-          onClick={handleDialogClose}
-          sx={{ textTransform: "none", color: "var(--color-primary)" }}
-        >
-          Hủy
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handleSave}
-          sx={{
-            textTransform: "none",
-            fontWeight: 500,
-            px: 3,
-            backgroundColor: "var(--color-primary)",
-          }}
-        >
-          Lưu
-        </Button>
-      </DialogActions>
-    </Dialog>
+                    // if (e.target.value) {
+                    //   const selectedDepartment = departments?.find(
+                    //     (dp) => dp.id === e.target.value
+                    //   );
+                    //   if (selectedDepartment) {
+                    //     setEmail(selectedDepartment.detail?.email || "");
+                    //   }
+                    // }
+                  }}
+                  size="small"
+                  error={Boolean(errors.listDepartment)}
+                  helperText={errors.listDepartment}
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  disabled={isEdit}
+                >
+                  <MenuItem value="">
+                    <em>Chọn doanh nghiệp</em>
+                  </MenuItem>
+                  {departments &&
+                    departments.map((dp, index) => (
+                      <MenuItem key={dp.id || index} value={dp.id}>
+                        {dp.name}
+                      </MenuItem>
+                    ))}
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  name="vaiTro"
+                  label="Vai trò"
+                  fullWidth
+                  select
+                  required
+                  value={role}
+                  onChange={(e) => {
+                    setRole(e.target.value);
+                  }}
+                  size="small"
+                  error={Boolean(errors.role)}
+                  helperText={errors.role}
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  disabled={isEdit}
+                >
+                  <MenuItem value="">
+                    <em>Chọn vai trò</em>
+                  </MenuItem>
+                  {roles &&
+                    roles.map((role, index) => (
+                      <MenuItem key={index || role.id} value={role.id}>
+                        {role.name}
+                      </MenuItem>
+                    ))}
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                {dateOfBirth && (
+                  <LocalizationProvider dateAdapter={AdapterDateFns}>
+                    <DatePicker
+                      label="Ngày sinh"
+                      value={dateOfBirth}
+                      onChange={(newValue) => {
+                        if (newValue) setDateOfBirth(newValue);
+                      }}
+                      maxDate={new Date()}
+                      format="dd/MM/yyyy"
+                      slotProps={{
+                        textField: { fullWidth: true, size: "small" },
+                      }}
+
+                      //   disabled={isView}
+                    />
+                  </LocalizationProvider>
+                )}
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  name="gioiTinh"
+                  label="Giới tính"
+                  fullWidth
+                  select
+                  value={gender}
+                  onChange={(e) => {
+                    setGender(e.target.value);
+                  }}
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  disabled={isEdit}
+                >
+                  <MenuItem value="">
+                    <em>Không chọn</em>
+                  </MenuItem>
+                  <MenuItem value="Nam">Nam</MenuItem>
+                  <MenuItem value="Nữ">Nữ</MenuItem>
+                  <MenuItem value="Khác">Khác</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  fullWidth
+                  select
+                  label="Tỉnh/Thành phố DKKD"
+                  value={province}
+                  onChange={(e) => {
+                    setProvince(e.target.value);
+                    setDistrict(""); // reset khi đổi tỉnh
+                    setWard(""); // reset luôn phường
+                  }}
+                  error={Boolean(errors.province)}
+                  helperText={errors.province}
+                  required
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                >
+                  <MenuItem value="">Chọn</MenuItem>
+                  <MenuItem value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  fullWidth
+                  select
+                  label="Quận/huyện DKKD"
+                  value={district}
+                  onChange={(e) => {
+                    setDistrict(e.target.value);
+                    setWard(""); // reset phường khi đổi quận
+                  }}
+                  error={Boolean(errors.district)}
+                  helperText={errors.district}
+                  required
+                  // error={errors.district}
+                  disabled={province !== "TP. Hồ Chí Minh"}
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                >
+                  <MenuItem value="">Chọn</MenuItem>
+                  {province === "TP. Hồ Chí Minh" &&
+                    hcmDistricts.map((d) => (
+                      <MenuItem key={d} value={d}>
+                        {d}
+                      </MenuItem>
+                    ))}
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                <TextField
+                  fullWidth
+                  select
+                  label="Phường/xã DKKD"
+                  value={ward}
+                  onChange={(e) => setWard(e.target.value)}
+                  required
+                  disabled={!district}
+                  error={Boolean(errors.district)}
+                  helperText={errors.district}
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                >
+                  <MenuItem value="">Chọn</MenuItem>
+                  {(hcmWards[district] || []).map((w) => (
+                    <MenuItem key={w} value={w}>
+                      {w}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+              <Grid size={6}>
+                {" "}
+                {/* Adjusted to sm={6} to fit in one line with address if screen is wide enough or make address full width */}
+                <TextField
+                  name="email"
+                  label="Email"
+                  type="email"
+                  fullWidth
+                  required
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                  }}
+                  size="small"
+                  error={Boolean(errors.email)}
+                  helperText={errors.email}
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  disabled={isEdit}
+                />
+              </Grid>
+              <Grid size={6}>
+                {" "}
+                {/* Address next to email or full width */}
+                <TextField
+                  name="diaChi"
+                  label="Địa chỉ"
+                  fullWidth
+                  value={address}
+                  onChange={(e) => {
+                    setAddress(e.target.value);
+                  }}
+                  size="small"
+                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                  // multiline
+                  // rows={1} // Adjust if multiline
+                />
+              </Grid>
+            </Grid>
+          </Box>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={handleDialogClose}
+            sx={{ textTransform: "none", color: "var(--color-primary)" }}
+          >
+            Hủy
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSave}
+            sx={{
+              textTransform: "none",
+              fontWeight: 500,
+              px: 3,
+              backgroundColor: "var(--color-primary)",
+            }}
+          >
+            Lưu
+          </Button>
+        </DialogActions>
+        <AlertDialog
+          open={openDialog}
+          onClose={() => setOpenDialog(false)}
+          message={messageError}
+        />
+      </Dialog>
+      <StatusDialog
+        open={openDialogCreate}
+        onClose={() => setOpenDialogCreate(false)}
+        title="Thông báo"
+        message={messageUser}
+        severity={severity}
+        okText="OK"
+      />
+    </>
   );
 }

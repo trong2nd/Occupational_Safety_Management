@@ -1,7 +1,7 @@
 "use client";
 
 import React, { JSX } from "react";
-import { Dialog, Box, Typography, IconButton } from "@mui/material";
+import { Dialog, Box, Typography, IconButton, Fade } from "@mui/material";
 import { IoMdClose } from "react-icons/io";
 import { MdError } from "react-icons/md";
 import { FaCircleCheck } from "react-icons/fa6";
@@ -16,9 +16,10 @@ export type FieldCase =
   | "NotExistEmailInSystem"
   | "FormatEmail"
   | "Successful_declaration"
-  | "Update_Success";
+  | "Update_Success"
+  | "Reset_Success";
 
-// Map từ case → className width
+// Map từ case → className width (chúng ta sẽ lấy giá trị số từ đây)
 const widthMap: Record<FieldCase, string> = {
   Miss_Username_Password: "w-[680px]",
   Incorect_Username_Password: "w-[540px]",
@@ -27,6 +28,7 @@ const widthMap: Record<FieldCase, string> = {
   FormatEmail: "w-[621px]",
   Successful_declaration: "w-[500px]",
   Update_Success: "w-[500px]",
+  Reset_Success: "w-[500px]",
 };
 
 const colorTextMap: Record<FieldCase, string> = {
@@ -37,13 +39,12 @@ const colorTextMap: Record<FieldCase, string> = {
   FormatEmail: "var(--color-fail-text)",
   Successful_declaration: "var(--color-success-text)",
   Update_Success: "var(--color-success-text)",
+  Reset_Success: "var(--color-success-text)",
 };
 
 export type FieldType = "error" | "success";
 
 // Map icon theo từng loại Field
-// Assuming Tailwind classes used here are globally available and affect the icons.
-// If not, you might need to use sx prop for styling icons within MUI.
 const iconMap: Record<FieldType, JSX.Element> = {
   error: (
     <MdError className="w-[20px] h-[20px] text-[var(--color-fail-icon)] outline-[var(--color-fail-icon)] rounded-full" />
@@ -76,8 +77,10 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
   message,
 }) => {
   const paperBackgroundColor = backgroundMap[type];
-  // Convert Tailwind width "w-[680px]" to CSS value "680px"
-  const paperWidth = widthMap[caseType].slice(3, -1);
+  // Extract numeric width from string like "w-[680px]"
+  const paperWidthMatch = widthMap[caseType].match(/w-\[(\d+)px\]/);
+  const paperWidth = paperWidthMatch ? `${paperWidthMatch[1]}px` : "auto"; // Fallback to auto if not found
+
   const messageColor = colorTextMap[caseType];
   const selectedIcon = iconMap[type];
 
@@ -85,46 +88,45 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
     <Dialog
       open={open}
       onClose={onClose}
+      TransitionComponent={Fade}
+      TransitionProps={{ timeout: 300 }}
+      BackdropProps={{
+        sx: { backgroundColor: "transparent" },
+      }}
       PaperProps={{
         sx: {
           width: paperWidth,
           backgroundColor: paperBackgroundColor,
-          borderRadius: "8px", // from original rounded-[8px]
-          boxShadow: `0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)`, // Tailwind shadow-2xl approximation
-          overflow: "hidden", // Important for custom content in Dialog
-          // Dialog is centered by default.
-          // The original absolute positioning for toast is not applied here.
+          borderRadius: "8px",
+          overflow: "hidden",
+          position: "relative",
+          transform: "translateY(-500%) translateX(135%)",
+          transition: "transform 0.3s ease-in-out",
         },
       }}
-      // Optional: to make it behave more like a toast (non-modal, no backdrop)
-      // hideBackdrop // uncomment if you don't want a backdrop
-      // disableEnforceFocus // uncomment if needed
     >
-      {/*
-        Using Box instead of DialogContent for precise control over padding and layout
-        to match the original Field's 50px height and specific internal spacing.
-      */}
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          height: "50px", // from original h-[50px]
-          paddingLeft: "16px", // from original pl-[16px]
-          paddingRight: "12px", // from original pr-[12px]
+          height: "50px",
+          paddingLeft: "16px",
+          paddingRight: "12px",
           boxSizing: "border-box",
+          zIndex: 2, // Đảm bảo nội dung chính nằm trên lớp trắng nếu cần
         }}
       >
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: "8px" /* spacing between icon and text */,
+            gap: "8px",
           }}
         >
           <Box
             sx={{
-              width: "24px", // original icon wrapper size
+              width: "24px",
               height: "24px",
               display: "flex",
               alignItems: "center",
@@ -134,11 +136,11 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
             {selectedIcon}
           </Box>
           <Typography
-            component="span" // Render as a span
+            component="span"
             sx={{
               color: messageColor,
-              fontSize: "14px", // Adjust as needed, original was an unstyled span
-              lineHeight: "1.2", // Ensure text fits well within 50px height
+              fontSize: "14px",
+              lineHeight: "1.2",
             }}
           >
             {message}
@@ -149,9 +151,9 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
           aria-label="close"
           onClick={onClose}
           sx={{
-            width: "24px", // original button size
+            width: "24px",
             height: "24px",
-            padding: 0, // Remove default IconButton padding to fit custom icon size
+            padding: 0,
           }}
         >
           <IoMdClose style={{ fontSize: "20px", color: messageColor }} />
@@ -162,81 +164,3 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
 };
 
 export default NotificationDialog;
-
-// Example of how your CSS variables might be defined in a global CSS file:
-/*
-:root {
-  --color-fail-text: #D32F2F;
-  --color-fail-icon: #D32F2F;
-  --color-fail-bg: #FFEBEE;
-  --color-success-text: #388E3C;
-  --color-success-icon: #4CAF50;
-  --color-success-bg: #E8F5E9;
-}
-*/
-
-// Cách sử dụng
-// import React, { useState } from "react";
-// import NotificationDialog, { FieldCase, FieldType } from "./NotificationDialog"; // Adjust path
-// import Button from "@mui/material/Button";
-
-// function MyPage() {
-//   const [dialogOpen, setDialogOpen] = useState(false);
-//   const [dialogConfig, setDialogConfig] = useState({
-//     type: "success" as FieldType,
-//     caseType: "SendEmailSuccess" as FieldCase,
-//     message: "This is a success message!",
-//   });
-
-//   const handleOpenSuccessDialog = () => {
-//     setDialogConfig({
-//       type: "success",
-//       caseType: "SendEmailSuccess", // Make sure this caseType exists in your maps
-//       message: "Email sent successfully!",
-//     });
-//     setDialogOpen(true);
-//   };
-
-//   const handleOpenErrorDialog = () => {
-//     setDialogConfig({
-//       type: "error",
-//       caseType: "Incorect_Username_Password", // Make sure this caseType exists
-//       message: "Incorrect username or password.",
-//     });
-//     setDialogOpen(true);
-//   };
-
-//   const handleCloseDialog = () => {
-//     setDialogOpen(false);
-//   };
-
-//   return (
-//     <div>
-//       <Button
-//         variant="contained"
-//         onClick={handleOpenSuccessDialog}
-//         sx={{ margin: 1 }}
-//       >
-//         Show Success Dialog
-//       </Button>
-//       <Button
-//         variant="contained"
-//         color="error"
-//         onClick={handleOpenErrorDialog}
-//         sx={{ margin: 1 }}
-//       >
-//         Show Error Dialog
-//       </Button>
-
-//       <NotificationDialog
-//         open={dialogOpen}
-//         onClose={handleCloseDialog}
-//         type={dialogConfig.type}
-//         caseType={dialogConfig.caseType}
-//         message={dialogConfig.message}
-//       />
-//     </div>
-//   );
-// }
-
-// export default MyPage;

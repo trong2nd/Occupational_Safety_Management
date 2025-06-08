@@ -11,7 +11,8 @@ const RoleService = {
   getAll: async (): Promise<RoleModel[]> => {
     try {
       const response = await axios.get(`${API_URL}/api/roles`);
-      console.log(response.data);
+
+      // console.table(response.data);
       return response.data;
     } catch (error) {
       console.error("Failed to fetch roles:", error);

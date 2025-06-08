@@ -12,9 +12,11 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 export const DepartmentService = {
   getAll: async (): Promise<DepartmentModel[] | null> => {
     try {
-      const response = await axios.get(`${API_URL}/api/departments/search`);
+      const response = await axios.get(`${API_URL}/api/departments`);
 
       const departments: DepartmentModel[] = response.data;
+
+      // console.table(departments);
       return departments;
     } catch (error) {
       console.error("Failed to fetch departments:", error);
@@ -240,10 +242,42 @@ export const DepartmentService = {
         }
       );
 
+      console.log(response.data);
+
       return new FileResponseModel(response.data.name, response.data.url);
     } catch (error) {
       console.error("📦 File upload failed:", error);
       return new FileResponseModel("", "");
+    }
+  },
+  uploadFileUser: async (file: File): Promise<FileResponseModel> => {
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+
+    try {
+      const response = await axios.post<FileResponseModel>(
+        `${API_URL}/api/storage/upload`,
+        formData
+      );
+
+      if (response.data && response.data.name && response.data.url) {
+        return { name: response.data.name, url: response.data.url };
+      } else {
+        throw new Error("Invalid response data from server.");
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown API error";
+        const statusCode = error.response?.status || "N/A";
+        throw new Error(
+          `File upload failed: ${errorMessage} (Status: ${statusCode})`
+        );
+      } else {
+        throw new Error(
+          `An unexpected error occurred: ${(error as Error).message}`
+        );
+      }
     }
   },
 };

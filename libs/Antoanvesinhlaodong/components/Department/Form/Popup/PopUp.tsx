@@ -5,8 +5,9 @@ import { IoMdClose } from "react-icons/io";
 import Draggable from "react-draggable";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import DeleteDialogs from "@libs/Antoanvesinhlaodong/components/Department/Form/Popup/DeleteDialogs";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
+import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
 interface PopUpProps {
   selectedIds: string[];
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -50,6 +51,7 @@ const PopUp: React.FC<PopUpProps> = ({
   const nodeRef = useRef<HTMLElement>(null); // CHỈ 1 ref duy nhất
 
   const pathname = usePathname(); // ví dụ "/dashboard/roles"
+
   const isRoles =
     pathname === "/dashboard/roles" || pathname.startsWith("/dashboard/roles/");
 
@@ -57,9 +59,12 @@ const PopUp: React.FC<PopUpProps> = ({
     pathname === "/dashboard/department" ||
     pathname.startsWith("/dashboard/department/");
 
+  const isUsers =
+    pathname === "/dashboard/users" || pathname.startsWith("/dashboard/users/");
+
   const handleDelete = async (idsToDelete: string[]) => {
     try {
-      // console.log("Deleting:", JSON.stringify(idsToDelete));
+      console.log("Deleting:", JSON.stringify(idsToDelete));
 
       let res;
 
@@ -69,6 +74,10 @@ const PopUp: React.FC<PopUpProps> = ({
 
       if (isRoles) {
         res = await RoleService.delete(idsToDelete);
+      }
+
+      if (isUsers) {
+        res = await UserService.delete(idsToDelete);
       }
 
       if (res) {

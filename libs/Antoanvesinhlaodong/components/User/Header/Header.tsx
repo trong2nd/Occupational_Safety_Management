@@ -5,6 +5,7 @@ import PublishIcon from "@mui/icons-material/Publish";
 import { Add } from "@mui/icons-material";
 import { UserModel } from "@libs/shared/core/models/user/user.model";
 import AddUserDialog from "@libs/components/User/UserDialog/UserDiaLog";
+import { useRouter } from "next/navigation";
 const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -75,8 +76,10 @@ interface HeaderProps {
   onCreateSuccess: (newUser: UserModel) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({}) => {
+const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
   const [openDialog, setOpenDialog] = useState(false);
+
+  const router = useRouter();
   return (
     <>
       <Box sx={boxHeaderSxOut}>
@@ -89,13 +92,13 @@ const Header: React.FC<HeaderProps> = ({}) => {
             startIcon={<PublishIcon />}
             sx={buttonAddFromFileSx}
           >
-            Thêm từ file
+            Import
             {/* <input type="file" hidden onChange={handleFileChange} /> */}
           </Button>
 
           <Button
             onClick={() => {
-              //   router.push(`/department?add`);
+              router.push(`/dashboard/users?add`);
               //   setStep("container");
               setOpenDialog(true);
             }}
@@ -108,7 +111,11 @@ const Header: React.FC<HeaderProps> = ({}) => {
         </Box>
       </Box>
 
-      <AddUserDialog open={openDialog} onClose={() => setOpenDialog(false)} />
+      <AddUserDialog
+        open={openDialog}
+        onClose={() => setOpenDialog(false)}
+        onCreateSuccess={onCreateSuccess}
+      />
     </>
   );
 };

@@ -131,8 +131,8 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
   const [roleEdit, setRoleEdit] = useState<RoleModel | null>(null);
   const [errors, setErrors] = useState<{ code?: string; name?: string }>({});
 
-  const [openSuccess, setOpenSuccess] = useState(false);
-  const [openError, setOpenError] = useState(false);
+  // const [openSu, setOpenSuccess] = useState(false);
+  // const [openError, setOpenError] = useState(false);
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -140,6 +140,12 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
   const isCreate = searchParams.get("add") !== null;
   const isEdit = searchParams.get("edit") !== null;
+
+  const [openDialogCreate, setOpenDialogCreate] = useState(false);
+  const [messageRole, setMessageRole] = useState<string>("");
+  const [severity, setSeverity] = useState<
+    "success" | "error" | "info" | "warning"
+  >("success");
 
   const fetchRole = async (id: string) => {
     // This is used after an update
@@ -366,14 +372,18 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
       if (response) {
         onCreateSuccess(response);
-        setOpenSuccess(true);
+        setOpenDialogCreate(true);
+        setMessageRole("Thêm vai trò thành công");
+        setSeverity("success");
         onClose(); // Close dialog on success
       } else {
         throw new Error("Operation failed to return a valid response.");
       }
     } catch (error) {
       console.error("Failed to save role:", error);
-      setOpenError(true);
+      setOpenDialogCreate(true);
+      setMessageRole("Thêm vai trò thất bại");
+      setSeverity("error");
     } finally {
       setLoading(false);
       // No need to reset roleCode, roleName here if onClose handles it or useEffect does on reopen
@@ -746,15 +756,13 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
       {/* Status Popups */}
       <StatusDialog
-        open={openSuccess}
-        onClose={() => setOpenSuccess(false)}
-        title="Thành công"
-        message={
-          isCreate ? "Thêm vai trò thành công." : "Cập nhật vai trò thành công."
-        }
-        severity="success"
+        open={openDialogCreate}
+        onClose={() => setOpenDialogCreate(false)}
+        title="Thông báo"
+        message={messageRole}
+        severity={severity}
       />
-      <StatusDialog
+      {/* <StatusDialog
         open={openError}
         onClose={() => setOpenError(false)}
         title="Lỗi"
@@ -764,7 +772,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
             : "Cập nhật vai trò không thành công."
         }
         severity="error"
-      />
+      /> */}
     </>
   );
 };
