@@ -33,6 +33,10 @@ import NotificationDialog, {
   FieldCase,
   FieldType,
 } from "@libs/components/Dialog/NotificationDialog";
+import { UserFilterModel } from "@libs/shared/core/models/user/user-filter.model";
+import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
+import { RoleModel } from "@libs/shared/core/models/role/role.model";
+import { toUpper } from "lodash";
 
 const widthTableHead = {
   checkBox: 73,
@@ -52,19 +56,28 @@ interface ContentProps {
   setPage: React.Dispatch<React.SetStateAction<number>>;
   users: UserModel[];
   setUsers: React.Dispatch<React.SetStateAction<UserModel[]>>;
-  onCreateSuccess: (newUser: UserModel) => void;
+  onSaveSuccess: (newUser: UserModel) => void;
 }
 
 const Content: React.FC<ContentProps> = ({
-  refreshFlag, // You can uncomment and use these if needed for external refreshes
-  page, // Use the page prop
+  refreshFlag,
+  page,
   setPage,
-  users,
+  // users,
   setUsers,
-  onCreateSuccess,
+  onSaveSuccess,
 }) => {
+  const [fullnameSearch, setFullnameSearch] = useState<string>("");
+  const [accountSearch, setAccountSearch] = useState<string>("");
+  const [emailSearch, setEmailSearch] = useState<string>("");
+  const [roleSearch, setRoleSearch] = useState<string>("");
+  const [titleSearch, setTitleSearch] = useState<string>("");
+  const [activeSearch, setActiveSearch] = useState<boolean | null>(null);
+
+  const [roles, setRoles] = useState<RoleModel[]>([]);
+
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+
   const [openDialog, setOpenDialog] = useState(false);
 
   const [openDialogReset, setOpenDialogReset] = useState(false);
@@ -74,6 +87,10 @@ const Content: React.FC<ContentProps> = ({
   const [caseType, setCaseType] = useState<FieldCase>("Reset_Success");
 
   const [message, setMessage] = useState<string>("");
+
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const [selectedIdUsers, setSelectedIdUsers] = useState<string[]>([]);
 
   const [userPage, setUserPage] = useState<PageResponse<UserModel>>({
     items: [],
@@ -85,47 +102,103 @@ const Content: React.FC<ContentProps> = ({
 
   const router = useRouter();
 
+  const search = async (filter: UserFilterModel) => {
+    const response = await UserService.search(filter);
+
+    // console.log(response);
+    setUsers(response.items || []);
+    setUserPage(response);
+
+    setSelectedIdUsers(
+      response.items ? response.items.map((item) => item.id) : []
+    );
+
+    setPage(response.page - 1);
+    setRowsPerPage(response.limit);
+  };
+
+  // const fetchUsers = useCallback(async () => {
+  //   try {
+  //     const fetchedUsers: UserModel[] = await UserService.getAll();
+  //     setUsers(fetchedUsers);
+  //   } catch (error) {
+  //     console.error("Failed to fetch users:", error);
+  //     return [];
+  //   }
+  // }, []);
+
   const fetchUsers = useCallback(async () => {
     try {
-      const fetchedUsers: UserModel[] = await UserService.getAll();
-      setUsers(fetchedUsers);
+      const selectedRole = roles.find(
+        (role) => toUpper(role.name).trim() === toUpper(roleSearch).trim()
+      );
+      const roleId = selectedRole ? selectedRole.id : undefined;
+
+      // console.log(selectedRole);
+      // console.log(roleId);
+
+      // console.log(activeSearch);
+
+      const filter = new UserFilterModel(
+        page + 1 || 1,
+        rowsPerPage || 10,
+        "DESC",
+        fullnameSearch,
+        accountSearch,
+        emailSearch,
+        titleSearch,
+        roleId?.trim() || undefined,
+        activeSearch !== null ? activeSearch : undefined // Nếu null thì không truyền
+      );
+
+      await search(filter);
     } catch (error) {
       console.error("Failed to fetch users:", error);
+    }
+  }, [
+    page,
+    rowsPerPage,
+    fullnameSearch,
+    accountSearch,
+    emailSearch,
+    titleSearch,
+    roleSearch,
+    activeSearch,
+    roles,
+  ]);
+  const fetchRoles = useCallback(async () => {
+    try {
+      const response: RoleModel[] = await RoleService.getAll();
+      setRoles(response);
+    } catch (error) {
+      console.error("Failed to get name role by Id", error);
+      return [];
     }
   }, []);
 
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    // fetchUsers();
+    fetchRoles();
+  }, [fetchRoles]);
 
   useEffect(() => {
-    const pageCurrent = page + 1;
-    const limitPage = rowsPerPage;
-    const totalItem = users.length;
-    const totalPage = Math.ceil(totalItem / limitPage);
-
-    // Calculate the items for the current page
-    const startIndex = page * limitPage;
-    const endIndex = startIndex + limitPage;
-    const currentPageItems = users.slice(startIndex, endIndex);
-
-    const updatedUserPage = {
-      items: currentPageItems,
-      page: pageCurrent,
-      limit: limitPage,
-      totalPages: totalPage,
-      totalItems: totalItem,
-    };
-
-    setUserPage(updatedUserPage);
-  }, [users, rowsPerPage, page, refreshFlag]); // Dependencies: re-run when users, rowsPerPage, or page changes
+    fetchUsers();
+  }, [fetchUsers, refreshFlag]);
 
   const handleStatus = async (id: string) => {
-    setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === id ? { ...user, active: !user.active } : user
-      )
-    );
+    // console.log(id);
+    setUserPage((prevPage) => ({
+      ...prevPage,
+      items: prevPage.items.map((user) => {
+        if (user.id === id) {
+          return {
+            ...user,
+            active: !user.active,
+          };
+        }
+        return user;
+      }),
+    }));
 
     await UserService.active(id);
   };
@@ -181,6 +254,41 @@ const Content: React.FC<ContentProps> = ({
   };
 
   const isSelected = (id: string) => selectedIds.indexOf(id) !== -1;
+
+  const handleDelete = () => {
+    const roleId =
+      roles.find((role) => toUpper(role.name) === toUpper(roleSearch))?.id ||
+      "";
+
+    const filter = new UserFilterModel(
+      page + 1 || 1,
+      rowsPerPage || 10,
+      "DESC",
+      fullnameSearch,
+      accountSearch,
+      emailSearch,
+      titleSearch,
+      roleId?.trim() || undefined,
+      activeSearch !== null ? activeSearch : undefined // Nếu null thì không truyền
+    );
+
+    search(filter);
+  };
+
+  const handleExport = async (id: string[]) => {
+    const response = await UserService.exportExcel(id);
+
+    console.log(response);
+    // if (response) {
+    //   const blob = new Blob([response], { type: "application/vnd.ms-excel" });
+    //   const url = window.URL.createObjectURL(blob);
+    //   const link = document.createElement("a");
+    //   link.href = url;
+    //   link.download = "users.xlsx";
+    //   link.click();
+    //   window.URL.revokeObjectURL(url);
+    // }
+  };
 
   return (
     <>
@@ -243,6 +351,7 @@ const Content: React.FC<ContentProps> = ({
                   Active
                 </TableCell>
               </TableRow>
+
               <TableRow>
                 <TableCell
                   sx={tableCellHeadSx}
@@ -260,15 +369,33 @@ const Content: React.FC<ContentProps> = ({
                 ></TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.name}>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    onChange={(e) => setFullnameSearch(e.target.value)}
+                    value={fullnameSearch}
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                  />
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.account}>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    onChange={(e) => setAccountSearch(e.target.value)}
+                    value={accountSearch}
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                  />
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.mail}>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    onChange={(e) => setEmailSearch(e.target.value)}
+                    value={emailSearch}
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                  />
                 </TableCell>
 
                 {/* <TableCell sx={tableCellHeadSx} width={widthTableHead.phone}>
@@ -276,11 +403,23 @@ const Content: React.FC<ContentProps> = ({
               </TableCell> */}
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.role}>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    onChange={(e) => setRoleSearch(e.target.value)}
+                    value={roleSearch}
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                  />
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.title}>
-                  <TextField sx={fieldSx} size="small" fullWidth />
+                  <TextField
+                    onChange={(e) => setTitleSearch(e.target.value)}
+                    value={titleSearch}
+                    sx={fieldSx}
+                    size="small"
+                    fullWidth
+                  />
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.active}>
@@ -288,14 +427,32 @@ const Content: React.FC<ContentProps> = ({
                     disablePortal
                     sx={{ width: "100%", height: "100%" }}
                     options={["Active", "Inactive"]}
+                    value={
+                      activeSearch === true
+                        ? "Active"
+                        : activeSearch === false
+                        ? "Inactive"
+                        : null
+                    }
+                    onChange={(_, newValue) => {
+                      if (newValue === "Active") {
+                        setActiveSearch(true);
+                      } else if (newValue === "Inactive") {
+                        setActiveSearch(false);
+                      } else {
+                        setActiveSearch(null); // Không lọc theo trạng thái
+                      }
+                    }}
                     renderInput={(params) => (
                       <TextField
-                        sx={fieldSx}
                         {...params}
+                        sx={fieldSx}
                         size="small"
                         fullWidth
+                        placeholder="Trạng thái"
                       />
                     )}
+                    isOptionEqualToValue={(option, value) => option === value}
                   />
                 </TableCell>
               </TableRow>
@@ -303,6 +460,7 @@ const Content: React.FC<ContentProps> = ({
             <TableBody>
               {userPage.items?.map((row) => {
                 const isItemSelected = isSelected(row.id);
+                // const roleName = getNameRoleById(row.roleId);
                 return (
                   <TableRow key={row.id}>
                     <TableCell
@@ -368,7 +526,7 @@ const Content: React.FC<ContentProps> = ({
                   </TableCell> */}
 
                     <TableCell sx={tableCellSx} width={widthTableHead.role}>
-                      {"Chuyên viên"}
+                      {roles.find((role) => role.id === row.roleId)?.name}
                     </TableCell>
 
                     <TableCell sx={tableCellSx} width={widthTableHead.title}>
@@ -398,6 +556,9 @@ const Content: React.FC<ContentProps> = ({
           }}
         >
           <Button
+            onClick={() => {
+              handleExport(selectedIdUsers);
+            }}
             sx={{
               color: "#A4A3A3",
               border: "1px solid #A4A3A3",
@@ -426,16 +587,14 @@ const Content: React.FC<ContentProps> = ({
         <PopUp
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
-          onDeleted={() => {
-            fetchUsers();
-          }}
+          onDeleted={handleDelete}
         />
       </Box>
 
       <AddUserDialog
         open={openDialog}
         onClose={() => setOpenDialog(false)}
-        onCreateSuccess={onCreateSuccess}
+        onCreateSuccess={onSaveSuccess}
       />
 
       <NotificationDialog

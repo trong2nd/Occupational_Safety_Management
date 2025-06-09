@@ -1,3 +1,4 @@
+"use client";
 import axios from "axios";
 import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";

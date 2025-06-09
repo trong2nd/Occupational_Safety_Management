@@ -111,6 +111,9 @@ export default function AddUserDialog({
     email?: string;
   }>({});
 
+  const userImgDefault =
+    "https://static.vecteezy.com/system/resources/previews/018/765/757/original/user-profile-icon-in-flat-style-member-avatar-illustration-on-isolated-background-human-permission-sign-business-concept-vector.jpg";
+
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -338,7 +341,7 @@ export default function AddUserDialog({
           typeUser as UserType,
           gender as Gender,
           new Date(dateOfBirth),
-          avatar?.url as string,
+          (avatar?.url as string) || userImgDefault,
           email,
           province,
           district,
@@ -351,7 +354,7 @@ export default function AddUserDialog({
           name,
           title,
           new Date(dateOfBirth),
-          avatar?.url as string,
+          (avatar?.url as string) || userImgDefault,
           province,
           district,
           ward,

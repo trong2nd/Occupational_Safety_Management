@@ -22,6 +22,11 @@ const User = () => {
             setPage(0);
             setRefreshFlag((f) => !f);
           }}
+          onImportSuccess={(users: UserModel[]) => {
+            setUsers(users);
+            setPage(0);
+            setRefreshFlag((f) => !f);
+          }}
         />
         <Content
           page={page}
@@ -29,7 +34,7 @@ const User = () => {
           refreshFlag={refreshFlag}
           users={users}
           setUsers={setUsers}
-          onCreateSuccess={(newUser) => {
+          onSaveSuccess={(newUser) => {
             if (newUser) {
               setUsers((prevUsers) => {
                 const existingUserIndex = prevUsers.findIndex(

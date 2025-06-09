@@ -1,20 +1,36 @@
-
-import { PageFilter } from '@libs/shared/core/models/page/page-filter.model';
-
+import { PageFilter } from "@libs/shared/core/models/page/page-filter.model";
 
 export class UserFilterModel extends PageFilter {
-
   fullName?: string;
 
-  name?: string;
+  account?: string;
 
   email?: string;
 
-  phone?: string;
-
   jobTitle?: string;
 
+  roleId?: string;
 
-  roleIds?: string[];
   active?: boolean;
+
+  constructor(
+    page?: number,
+    limit?: number,
+    sortOrder?: "ASC" | "DESC",
+    fullName?: string,
+    account?: string,
+    email?: string,
+    jobTitle?: string,
+    roleId?: string,
+    active?: boolean
+  ) {
+    super(page, limit, sortOrder);
+
+    this.fullName = fullName;
+    this.email = email;
+    this.account = account;
+    this.jobTitle = jobTitle;
+    this.roleId = roleId;
+    this.active = active;
+  }
 }

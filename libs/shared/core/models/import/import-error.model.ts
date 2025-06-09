@@ -1,6 +1,7 @@
+import { CreateUserModel } from "../user/create-user.model";
+
 export interface ImportError {
   row: number;
-  data: any;
+  data: CreateUserModel;
   error: string;
 }
-

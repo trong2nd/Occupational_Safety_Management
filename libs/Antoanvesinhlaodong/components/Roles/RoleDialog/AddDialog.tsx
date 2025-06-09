@@ -762,17 +762,6 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
         message={messageRole}
         severity={severity}
       />
-      {/* <StatusDialog
-        open={openError}
-        onClose={() => setOpenError(false)}
-        title="Lỗi"
-        message={
-          isCreate
-            ? "Thêm vai trò không thành công."
-            : "Cập nhật vai trò không thành công."
-        }
-        severity="error"
-      /> */}
     </>
   );
 };
