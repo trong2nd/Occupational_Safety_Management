@@ -68,7 +68,7 @@ export default function AddUserDialog({
 
   const [id, setId] = useState<string>("");
   const [account, setAccount] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
+  const [password, setPassword] = useState<string>("Abcd1@34");
   const [name, setName] = useState<string>("");
   const [title, setTitle] = useState<string>("");
   const [typeUser, setTypeUser] = useState<UserType | "">("");
@@ -128,8 +128,12 @@ export default function AddUserDialog({
         DepartmentService.getAll(),
       ]);
 
+      const filterDepartment = departments?.filter(
+        (department) => department.active
+      );
+
       setRoles(roles);
-      setDepartments(departments);
+      setDepartments(filterDepartment);
     } catch (error) {
       console.error("Failed to fetch Role and Department ", error);
       setRoles([]);
@@ -181,9 +185,8 @@ export default function AddUserDialog({
 
   useEffect(() => {
     if (open) {
-      // Reset form fields when the dialog opens
       setAccount("");
-      setPassword("");
+      // setPassword("");
       setName("");
       setTitle("");
       setTypeUser("");
@@ -301,9 +304,10 @@ export default function AddUserDialog({
     if (!name.trim()) newErrors.fullName = "Họ và trên không được trống";
     if (!title.trim()) newErrors.title = "Chức danh không được trống";
     if (!typeUser) newErrors.typeUser = "Kiểu người dùng không được trống";
-    if (!department.trim())
+    if (!department.trim() && typeUser === UserType.BUSINESS)
       newErrors.listDepartment = "Doanh nghiệp không được trống";
-    if (!role.trim()) newErrors.role = "Vai trò không được trống";
+    if (!role.trim() && typeUser === UserType.ADMIN)
+      newErrors.role = "Vai trò không được trống";
     if (!province.trim())
       newErrors.province = "Tỉnh/Thành pphố DKKD không được trống";
     if (!district.trim())
@@ -615,20 +619,20 @@ export default function AddUserDialog({
                   onChange={(e) => {
                     setDepartment(e.target.value);
 
-                    // if (e.target.value) {
-                    //   const selectedDepartment = departments?.find(
-                    //     (dp) => dp.id === e.target.value
-                    //   );
-                    //   if (selectedDepartment) {
-                    //     setEmail(selectedDepartment.detail?.email || "");
-                    //   }
-                    // }
+                    if (e.target.value) {
+                      const selectedDepartment = departments?.find(
+                        (dp) => dp.id === e.target.value
+                      );
+                      if (selectedDepartment) {
+                        setEmail(selectedDepartment.detail?.email || "");
+                      }
+                    }
                   }}
                   size="small"
                   error={Boolean(errors.listDepartment)}
                   helperText={errors.listDepartment}
                   FormHelperTextProps={{ sx: { marginBottom: -3 } }}
-                  disabled={isEdit}
+                  disabled={isEdit || typeUser !== UserType.BUSINESS}
                 >
                   <MenuItem value="">
                     <em>Chọn doanh nghiệp</em>
@@ -656,7 +660,7 @@ export default function AddUserDialog({
                   error={Boolean(errors.role)}
                   helperText={errors.role}
                   FormHelperTextProps={{ sx: { marginBottom: -3 } }}
-                  disabled={isEdit}
+                  disabled={isEdit || typeUser !== UserType.ADMIN}
                 >
                   <MenuItem value="">
                     <em>Chọn vai trò</em>
@@ -676,7 +680,7 @@ export default function AddUserDialog({
                       label="Ngày sinh"
                       value={dateOfBirth}
                       onChange={(newValue) => {
-                        if (newValue) setDateOfBirth(newValue);
+                        if (newValue) setDateOfBirth(newValue as Date);
                       }}
                       maxDate={new Date()}
                       format="dd/MM/yyyy"

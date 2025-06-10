@@ -47,7 +47,7 @@ const widthTableHead = {
   phone: 140,
   role: 133,
   title: 120,
-  active: "auto",
+  active: 166,
 };
 
 interface ContentProps {
@@ -67,6 +67,7 @@ const Content: React.FC<ContentProps> = ({
   setUsers,
   onSaveSuccess,
 }) => {
+  const router = useRouter();
   const [fullnameSearch, setFullnameSearch] = useState<string>("");
   const [accountSearch, setAccountSearch] = useState<string>("");
   const [emailSearch, setEmailSearch] = useState<string>("");
@@ -100,18 +101,14 @@ const Content: React.FC<ContentProps> = ({
     totalItems: 0,
   });
 
-  const router = useRouter();
-
   const search = async (filter: UserFilterModel) => {
     const response = await UserService.search(filter);
 
-    // console.log(response);
+    console.log(response);
     setUsers(response.items || []);
     setUserPage(response);
 
-    setSelectedIdUsers(
-      response.items ? response.items.map((item) => item.id) : []
-    );
+    setSelectedIdUsers(response.items?.map((item) => item.id) || []);
 
     setPage(response.page - 1);
     setRowsPerPage(response.limit);
@@ -127,6 +124,16 @@ const Content: React.FC<ContentProps> = ({
   //   }
   // }, []);
 
+  // useEffect(() => {
+  //   console.log("userPage.items:", userPage.items);
+
+  //   const currentIds = userPage.items?.map((item) => item.id) || [];
+
+  //   console.log("currentIds:", currentIds);
+
+  //   setSelectedIdUsers(currentIds);
+  // }, [userPage.page, userPage.items, page]);
+
   const fetchUsers = useCallback(async () => {
     try {
       const selectedRole = roles.find(
@@ -135,6 +142,7 @@ const Content: React.FC<ContentProps> = ({
       const roleId = selectedRole ? selectedRole.id : undefined;
 
       // console.log(selectedRole);
+
       // console.log(roleId);
 
       // console.log(activeSearch);
@@ -276,9 +284,10 @@ const Content: React.FC<ContentProps> = ({
   };
 
   const handleExport = async (id: string[]) => {
-    const response = await UserService.exportExcel(id);
+    // console.log(id);
+    await UserService.exportExcel(id);
 
-    console.log(response);
+    // console.log(response);
     // if (response) {
     //   const blob = new Blob([response], { type: "application/vnd.ms-excel" });
     //   const url = window.URL.createObjectURL(blob);

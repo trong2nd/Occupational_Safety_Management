@@ -176,6 +176,7 @@ const UserService = {
   },
 
   exportExcel: async (selectedIds: string[]): Promise<boolean> => {
+    // console.log(selectedIds);
     try {
       const response = await axios.get(`${API_URL}/api/users/export/excel`, {
         params: { ids: selectedIds }, // gửi danh sách id như query string

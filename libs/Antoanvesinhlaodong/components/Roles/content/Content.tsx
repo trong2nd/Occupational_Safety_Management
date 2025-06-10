@@ -43,7 +43,7 @@ export const fieldSx = {
 
 export const boxSx = {
   borderRadius: 2,
-  width: "98%",
+  width: "99%",
   height: "100vh",
   display: "flex",
   flexDirection: "column",
