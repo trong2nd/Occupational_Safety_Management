@@ -4,10 +4,13 @@ import React from "react";
 import Image from "next/image";
 import LogoCNXH from "@images/logo_CHXHCNVN.png";
 
-import { Drawer, Typography, Box, Divider } from "@mui/material";
+import { Drawer, Typography, Box, Divider, Button } from "@mui/material";
 import { Menu } from "@mui/icons-material";
 import Departmentbar from "@libs/components/Sidebar/Departmentbar";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
+
+import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
 
 const boxInfoSx = {
   display: "flex",
@@ -36,6 +39,24 @@ const typographySx = {
 };
 export default function Topbar() {
   // const [role, setRole] = React.useState("user");
+  const router = useRouter();
+
+  const logout = () => {
+    try {
+      // Xóa accessToken khỏi cookie
+      Cookies.remove("accessToken");
+
+      // (Tùy chọn) Xóa các cookie khác nếu cần
+      // Cookies.remove('refreshToken'); // Ví dụ: nếu có refreshToken
+
+      // (Tùy chọn) Chuyển hướng về trang đăng nhập
+      router.push("/login");
+
+      console.log("Đã đăng xuất thành công và xóa token.");
+    } catch (error) {
+      console.error("Lỗi khi đăng xuất:", error);
+    }
+  };
 
   return (
     <Drawer variant="permanent" anchor="left" sx={drawerSx}>
@@ -57,11 +78,13 @@ export default function Topbar() {
 
       {/* Info */}
       <Box sx={boxInfoSx}>
-        <Image src={LogoCNXH} alt="Logo" width={40} height={40} />
-        <Typography fontSize={14} fontWeight="bold" sx={{ display: "flex" }}>
-          Phan Thanh Tung
-        </Typography>
-        <ArrowForwardIosIcon />
+        <Button onClick={logout}>
+          <Image src={LogoCNXH} alt="Logo" width={40} height={40} />
+          <Typography fontSize={14} fontWeight="bold" sx={{ display: "flex" }}>
+            Phan Thanh Tung
+          </Typography>
+          <ArrowForwardIosIcon />
+        </Button>
       </Box>
     </Drawer>
   );

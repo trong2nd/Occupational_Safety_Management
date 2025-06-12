@@ -1,12 +1,10 @@
 "use client";
-import React, { useState } from "react";
-import { Box, Button, Typography } from "@mui/material";
-import { Add } from "@mui/icons-material";
 
+import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
+
+import { Box, MenuItem, TextField, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import ReportDialog from "../Dialog/ReportDialog";
-import { ReportModel } from "@libs/shared/core/models/fake/report/report.model";
-
+import React, { useState } from "react";
 const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -44,102 +42,75 @@ const boxHeaderSxIn = {
   marginRight: 2,
 };
 
-const buttonNewAddSx = {
-  height: "37px",
-  fontSize: "14px",
-  fontWeight: "bold",
-  lineHeight: "24px",
-  borderRadius: "8px",
-  textTransform: "none",
-  backgroundColor: "var(--color-primary)",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-};
-
+// const buttonNewAddSx = {
+//   height: "37px",
+//   fontSize: "14px",
+//   fontWeight: "bold",
+//   lineHeight: "24px",
+//   borderRadius: "8px",
+//   textTransform: "none",
+//   backgroundColor: "var(--color-primary)",
+//   whiteSpace: "nowrap",
+//   overflow: "hidden",
+//   textOverflow: "ellipsis",
+// };
 interface HeaderProps {
   onCreateSuccess: (newUser: ReportModel) => void;
   //   onImportSuccess: (users: UserModel[]) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({
-  onCreateSuccess,
-  //   onImportSuccess,
-}) => {
+const Header: React.FC<HeaderProps> = (
+  {
+    //  onCreateSuccess
+  }
+) => {
   const router = useRouter();
-  const [openDialog, setOpenDialog] = useState(false);
 
-  // Dialog notification
-  //   const [openDialogImport, setOpenDialogImport] = useState(false);
-  //   const [messageError, setMessageError] = useState<string>("");
+  const [year, setYear] = useState<Date>(new Date());
 
-  //   const search = async (filter: UserFilterModel) => {
-  //     const response = await UserService.search(filter);
-
-  //     // console.log(response);
-  //     // onImportSuccess(response.items || []);
-  //     // setUsers(response.items || []);
-  //     // setUserPage(response);
-
-  //     // setPage(response.page - 1);
-  //     // setRowsPerPage(response.limit);
-  //   };
-
-  //   const handleSearch = () => {
-  //     const filter = new UserFilterModel(
-  //       1,
-  //       10,
-  //       "DESC",
-  //       "",
-  //       "",
-  //       "",
-  //       "",
-  //       undefined,
-  //       undefined // Nếu null thì không truyền
-  //     );
-
-  //     search(filter);
-  //   };
-
+  console.log(router);
   return (
     <>
       <Box sx={boxHeaderSxOut}>
         <Typography sx={typographyHeaderSx}>
-          Danh sách cấu hình báo cáo
+          Danh sách báo cáo ATVSLĐ
         </Typography>
 
         <Box sx={boxHeaderSxIn}>
-          <Button
-            onClick={() => {
-              router.push(`/dashboard/reports?add`);
-              setOpenDialog(true);
-            }}
-            variant="contained"
-            startIcon={<Add />}
-            sx={buttonNewAddSx}
+          {/* <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <DatePicker
+              value={year}
+              onChange={(newValue) => {
+                if (newValue) setYear(newValue as Date);
+              }}
+              maxDate={new Date()}
+              views={["year"]} // Add this line to specify only year view
+              format="yyyy" // Change the format to display only the year
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  size: "small",
+                  required: true,
+                },
+              }}
+            />
+          </LocalizationProvider> */}
+
+          <TextField
+            fullWidth
+            required
+            select
+            size="small"
+            value={new Date(year).getFullYear()}
+            onChange={(e) => setYear(new Date(e.target.value))}
+            FormHelperTextProps={{ sx: { marginBottom: -1 } }}
           >
-            Thêm mới
-          </Button>
+            <MenuItem value="2023">
+              <Typography>2023</Typography>
+            </MenuItem>
+          </TextField>
         </Box>
       </Box>
-
-      {/* <AddUserDialog
-        open={openDialog}
-        onClose={() => setOpenDialog(false)}
-        onCreateSuccess={onCreateSuccess}
-      /> */}
-
-      {/* <AlertDialog
-        open={openDialogImport}
-        onClose={() => setOpenDialogImport(false)}
-        message={messageError}
-      /> */}
-
-      <ReportDialog
-        open={openDialog}
-        onClose={() => setOpenDialog(false)}
-        onCreateSuccess={onCreateSuccess}
-      />
     </>
   );
 };

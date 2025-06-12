@@ -37,6 +37,8 @@ import { UserFilterModel } from "@libs/shared/core/models/user/user-filter.model
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { toUpper } from "lodash";
+import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
+import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 
 const widthTableHead = {
   checkBox: 73,
@@ -44,10 +46,10 @@ const widthTableHead = {
   name: 352,
   account: 190,
   mail: 238,
-  phone: 140,
+  department: 140,
   role: 133,
   title: 120,
-  active: 166,
+  active: 170,
 };
 
 interface ContentProps {
@@ -71,11 +73,14 @@ const Content: React.FC<ContentProps> = ({
   const [fullnameSearch, setFullnameSearch] = useState<string>("");
   const [accountSearch, setAccountSearch] = useState<string>("");
   const [emailSearch, setEmailSearch] = useState<string>("");
+  const [departmentSearch, setDepartmentSearch] = useState<string>("");
   const [roleSearch, setRoleSearch] = useState<string>("");
   const [titleSearch, setTitleSearch] = useState<string>("");
   const [activeSearch, setActiveSearch] = useState<boolean | null>(null);
 
   const [roles, setRoles] = useState<RoleModel[]>([]);
+
+  const [departments, setDepartments] = useState<DepartmentModel[] | null>([]);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -104,7 +109,7 @@ const Content: React.FC<ContentProps> = ({
   const search = async (filter: UserFilterModel) => {
     const response = await UserService.search(filter);
 
-    console.log(response);
+    // console.log(response);
     setUsers(response.items || []);
     setUserPage(response);
 
@@ -113,26 +118,6 @@ const Content: React.FC<ContentProps> = ({
     setPage(response.page - 1);
     setRowsPerPage(response.limit);
   };
-
-  // const fetchUsers = useCallback(async () => {
-  //   try {
-  //     const fetchedUsers: UserModel[] = await UserService.getAll();
-  //     setUsers(fetchedUsers);
-  //   } catch (error) {
-  //     console.error("Failed to fetch users:", error);
-  //     return [];
-  //   }
-  // }, []);
-
-  // useEffect(() => {
-  //   console.log("userPage.items:", userPage.items);
-
-  //   const currentIds = userPage.items?.map((item) => item.id) || [];
-
-  //   console.log("currentIds:", currentIds);
-
-  //   setSelectedIdUsers(currentIds);
-  // }, [userPage.page, userPage.items, page]);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -184,8 +169,20 @@ const Content: React.FC<ContentProps> = ({
     }
   }, []);
 
+  const fetchDepartments = useCallback(async () => {
+    try {
+      const response: DepartmentModel[] | null =
+        await DepartmentService.getAll();
+      setDepartments(response);
+    } catch (error) {
+      console.error("Failed to get name role by Id", error);
+      return [];
+    }
+  }, []);
+
   useEffect(() => {
     // fetchUsers();
+    fetchDepartments();
     fetchRoles();
   }, [fetchRoles]);
 
@@ -344,9 +341,12 @@ const Content: React.FC<ContentProps> = ({
                   Email
                 </TableCell>
 
-                {/* <TableCell sx={tableCellHeadSx} width={widthTableHead.phone}>
-                Phone
-              </TableCell> */}
+                <TableCell
+                  sx={tableCellHeadSx}
+                  width={widthTableHead.department}
+                >
+                  Department
+                </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.role}>
                   Role
@@ -381,7 +381,10 @@ const Content: React.FC<ContentProps> = ({
                   <TextField
                     onChange={(e) => setFullnameSearch(e.target.value)}
                     value={fullnameSearch}
-                    sx={fieldSx}
+                    sx={{
+                      fieldSx,
+                      backgroundColor: "#ffffff",
+                    }}
                     size="small"
                     fullWidth
                   />
@@ -391,7 +394,10 @@ const Content: React.FC<ContentProps> = ({
                   <TextField
                     onChange={(e) => setAccountSearch(e.target.value)}
                     value={accountSearch}
-                    sx={fieldSx}
+                    sx={{
+                      fieldSx,
+                      backgroundColor: "#ffffff",
+                    }}
                     size="small"
                     fullWidth
                   />
@@ -401,21 +407,39 @@ const Content: React.FC<ContentProps> = ({
                   <TextField
                     onChange={(e) => setEmailSearch(e.target.value)}
                     value={emailSearch}
-                    sx={fieldSx}
+                    sx={{
+                      fieldSx,
+                      backgroundColor: "#ffffff",
+                    }}
                     size="small"
                     fullWidth
                   />
                 </TableCell>
 
-                {/* <TableCell sx={tableCellHeadSx} width={widthTableHead.phone}>
-                <TextField sx={fieldSx} size="small" fullWidth />
-              </TableCell> */}
+                <TableCell
+                  sx={{ tableCellHeadSx }}
+                  width={widthTableHead.department}
+                >
+                  <TextField
+                    value={departmentSearch}
+                    onChange={(e) => setDepartmentSearch(e.target.value)}
+                    sx={{
+                      fieldSx,
+                      backgroundColor: "#ffffff",
+                    }}
+                    size="small"
+                    fullWidth
+                  />
+                </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.role}>
                   <TextField
                     onChange={(e) => setRoleSearch(e.target.value)}
                     value={roleSearch}
-                    sx={fieldSx}
+                    sx={{
+                      fieldSx,
+                      backgroundColor: "#ffffff",
+                    }}
                     size="small"
                     fullWidth
                   />
@@ -425,16 +449,20 @@ const Content: React.FC<ContentProps> = ({
                   <TextField
                     onChange={(e) => setTitleSearch(e.target.value)}
                     value={titleSearch}
-                    sx={fieldSx}
+                    sx={{
+                      fieldSx,
+                      backgroundColor: "#ffffff",
+                    }}
                     size="small"
                     fullWidth
                   />
                 </TableCell>
 
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.active}>
+                <TableCell
+                  sx={{ ...tableCellHeadSx, width: widthTableHead.active }}
+                >
                   <Autocomplete
                     disablePortal
-                    sx={{ width: "100%", height: "100%" }}
                     options={["Active", "Inactive"]}
                     value={
                       activeSearch === true
@@ -449,16 +477,28 @@ const Content: React.FC<ContentProps> = ({
                       } else if (newValue === "Inactive") {
                         setActiveSearch(false);
                       } else {
-                        setActiveSearch(null); // Không lọc theo trạng thái
+                        setActiveSearch(null);
                       }
+                    }}
+                    sx={{
+                      width: "100%", // vẫn chiếm toàn bộ TableCell
+                      "& .MuiInputBase-root": {
+                        width: "100%",
+                        minWidth: widthTableHead.active, // Set minWidth to match the column's desired width
+                      },
                     }}
                     renderInput={(params) => (
                       <TextField
                         {...params}
-                        sx={fieldSx}
                         size="small"
                         fullWidth
                         placeholder="Trạng thái"
+                        sx={{
+                          ...fieldSx,
+                          "& .MuiInputBase-input": {
+                            textOverflow: "ellipsis",
+                          },
+                        }}
                       />
                     )}
                     isOptionEqualToValue={(option, value) => option === value}
@@ -530,9 +570,18 @@ const Content: React.FC<ContentProps> = ({
                       {row.email}
                     </TableCell>
 
-                    {/* <TableCell sx={tableCellSx} width={widthTableHead.phone}>
-                    {"Chưa cập nhật"}
-                  </TableCell> */}
+                    <TableCell
+                      sx={tableCellSx}
+                      width={widthTableHead.department}
+                    >
+                      {row.departmentId ? (
+                        departments?.find(
+                          (department) => department.id === row.departmentId
+                        )?.name
+                      ) : (
+                        <>{}</>
+                      )}
+                    </TableCell>
 
                     <TableCell sx={tableCellSx} width={widthTableHead.role}>
                       {roles.find((role) => role.id === row.roleId)?.name}

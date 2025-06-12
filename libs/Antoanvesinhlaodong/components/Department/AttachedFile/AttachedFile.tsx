@@ -80,10 +80,11 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
     if (!input.files || input.files.length === 0) return;
 
     const file = input.files[0];
-    const fileModel = new FileModel(file.name, URL.createObjectURL(file));
+
+    // const fileModel = new FileModel(file.name, URL.createObjectURL(file));
 
     try {
-      const uploaded = await DepartmentService.uploadFile(fileModel);
+      const uploaded = await DepartmentService.uploadFile(file);
 
       setFile(new FileModel(uploaded.name, uploaded.url));
       setAttachedFiles((prevFiles) => [

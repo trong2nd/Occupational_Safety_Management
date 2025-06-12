@@ -4,10 +4,13 @@ import { CreateDepartmentModel } from "@libs/shared/core/models/department/creat
 import { DepartmentFilterModel } from "@libs/shared/core/models/department/department-filter.model";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { UpdateDepartmentModel } from "@libs/shared/core/models/department/update-department.model";
-import { FileModel } from "@libs/shared/core/models/file/file.model";
+// import { FileModel } from "@libs/shared/core/models/file/file.model";
 import { FileResponseModel } from "@libs/shared/core/models/file/file-response.model";
+import Cookies from "js-cookie";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const TOKEN = Cookies.get("accessToken");
 
 export const DepartmentService = {
   getAll: async (): Promise<DepartmentModel[] | null> => {
@@ -26,6 +29,9 @@ export const DepartmentService = {
   delete: async (selectedIds: string[]): Promise<boolean> => {
     try {
       await axios.delete(`${API_URL}/api/departments`, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
         data: { ids: selectedIds },
       });
 
@@ -38,8 +44,14 @@ export const DepartmentService = {
   create: async (
     data: CreateDepartmentModel
   ): Promise<CreateDepartmentModel | null> => {
+    console.log(data);
+
     try {
-      const response = await axios.post(`${API_URL}/api/departments`, data);
+      const response = await axios.post(`${API_URL}/api/departments`, data, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
       return response.data;
     } catch (error) {
       console.error("Failed to create department:", error);
@@ -49,7 +61,17 @@ export const DepartmentService = {
   update: async (id: string, data: UpdateDepartmentModel): Promise<boolean> => {
     try {
       console.log(JSON.stringify(data));
-      await axios.put(`${API_URL}/api/departments/${id}`, data);
+      await axios.put(
+        `${API_URL}/api/departments/${id}`,
+        {
+          data,
+        },
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
+      );
       return true;
     } catch (error) {
       console.error(`Failed to update department with id ${id}:`, error);
@@ -72,6 +94,7 @@ export const DepartmentService = {
         {
           headers: {
             "Content-Type": "multipart/form-data",
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
           },
         }
       );
@@ -106,6 +129,9 @@ export const DepartmentService = {
             return params.ids.map((id: string) => `ids=${id}`).join("&");
           },
           responseType: "blob",
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
         }
       );
 
@@ -135,7 +161,15 @@ export const DepartmentService = {
 
   activate: async (id: string): Promise<boolean> => {
     try {
-      await axios.put(`${API_URL}/api/departments/${id}/active`);
+      await axios.put(
+        `${API_URL}/api/departments/${id}/active`,
+        {},
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
+      );
       return true;
     } catch (error) {
       console.error(`Failed to activate department with id ${id}:`, error);
@@ -143,38 +177,35 @@ export const DepartmentService = {
     }
   },
   search: async (
-    filters: DepartmentFilterModel = new DepartmentFilterModel(1, 10)
+    filters: DepartmentFilterModel
   ): Promise<PageResponse<DepartmentModel>> => {
     try {
-      // Lấy page từ filters, nếu undefined thì mặc định 1
-      const pageFromUI = filters.page ?? 1;
-      // Chuyển 1-based → 0-based
-      const pageIndex = pageFromUI > 1 ? pageFromUI - 1 : 1;
+      console.log(filters);
+      // Retrieve token from cookies
 
-      // Tạo params, loại bỏ undefined
+      // console.log(token);
+
+      // Create params, remove undefined values
       const paramsCleaned = Object.fromEntries(
         Object.entries({
           ...filters,
-          page: pageIndex,
+          page: filters.page ?? 1,
         }).filter(([v]) => v !== undefined)
       );
 
+      // Make API request with Authorization header
       const response = await axios.get<PageResponse<DepartmentModel>>(
         `${API_URL}/api/departments/search`,
-        { params: paramsCleaned }
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+          params: paramsCleaned,
+        }
       );
 
-      const departments: DepartmentModel[] = response.data.items;
-
-      const pageResponse: PageResponse<DepartmentModel> = {
-        items: departments,
-        page: pageIndex + 1,
-        limit: response.data.limit,
-        totalPages: response.data.totalPages,
-        totalItems: response.data.totalItems,
-      };
-
-      return pageResponse;
+      console.log(response.data);
+      return response.data;
     } catch (error) {
       console.error("Failed to search departments:", error);
       return {
@@ -189,7 +220,11 @@ export const DepartmentService = {
 
   getById: async (id: string): Promise<DepartmentModel | null> => {
     try {
-      const response = await axios.get(`${API_URL}/api/departments/${id}`);
+      const response = await axios.get(`${API_URL}/api/departments/${id}`, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
 
       const departmentModel: DepartmentModel = response.data;
       return departmentModel;
@@ -200,9 +235,17 @@ export const DepartmentService = {
   },
   checkTaxCode: async (taxCode: string): Promise<boolean> => {
     try {
+      // console.log(TOKEN);
       const response = await axios.post(
         `${API_URL}/api/departments/check-tax-form`,
-        { taxForm: taxCode }
+        {
+          taxForm: taxCode,
+        },
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
       );
 
       return response.data;
@@ -213,9 +256,17 @@ export const DepartmentService = {
   },
   checkEmail: async (email: string): Promise<boolean> => {
     try {
+      // console.log(TOKEN);
       const response = await axios.post(
         `${API_URL}/api/departments/check-email`,
-        { email: email }
+        {
+          email: email,
+        },
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
       );
       // console.log(response.data);
 
@@ -225,11 +276,11 @@ export const DepartmentService = {
       return false;
     }
   },
-  uploadFile: async (file: FileModel): Promise<FileResponseModel> => {
+  uploadFile: async (file: File): Promise<FileResponseModel> => {
     const formData = new FormData();
 
-    const blob = new Blob([file.url], { type: "application/octet-stream" });
-    formData.append("file", blob, file.name);
+    // const blob = new Blob([file.url], { type: "application/octet-stream" });
+    formData.append("file", file, file.name);
 
     try {
       const response = await axios.post<FileResponseModel>(
@@ -238,6 +289,7 @@ export const DepartmentService = {
         {
           headers: {
             "Content-Type": "multipart/form-data",
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
           },
         }
       );
@@ -257,7 +309,12 @@ export const DepartmentService = {
     try {
       const response = await axios.post<FileResponseModel>(
         `${API_URL}/api/storage/upload`,
-        formData
+        {
+          formData,
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
       );
 
       if (response.data && response.data.name && response.data.url) {

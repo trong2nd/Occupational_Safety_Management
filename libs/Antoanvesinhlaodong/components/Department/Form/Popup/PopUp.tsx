@@ -56,19 +56,20 @@ const PopUp: React.FC<PopUpProps> = ({
     pathname === "/dashboard/roles" || pathname.startsWith("/dashboard/roles/");
 
   const isDepartment =
-    pathname === "/dashboard/department" ||
-    pathname.startsWith("/dashboard/department/");
+    pathname === "/dashboard/departments" ||
+    pathname.startsWith("/dashboard/departments/");
 
   const isUsers =
     pathname === "/dashboard/users" || pathname.startsWith("/dashboard/users/");
 
   const handleDelete = async (idsToDelete: string[]) => {
     try {
-      console.log("Deleting:", JSON.stringify(idsToDelete));
+      // console.log("Deleting:", JSON.stringify(idsToDelete));
 
       let res;
 
       if (isDepartment) {
+        console.log("Deleting:", JSON.stringify(idsToDelete));
         res = await DepartmentService.delete(idsToDelete);
       }
 

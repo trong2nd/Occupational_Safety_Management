@@ -18,6 +18,7 @@ import {
   AccountCircle,
   Report,
 } from "@mui/icons-material";
+import PermDataSettingIcon from "@mui/icons-material/PermDataSetting";
 import { useRouter, usePathname } from "next/navigation";
 
 const menuItems = [
@@ -25,6 +26,11 @@ const menuItems = [
     label: "Quản lý Doanh nghiệp",
     icon: <Business />,
     path: "/dashboard/department",
+  },
+  {
+    label: "Quản lý Doanh nghiệp",
+    icon: <Business />,
+    path: "/dashboard/departments",
   },
   {
     label: "Phân quyền",
@@ -40,6 +46,11 @@ const menuItems = [
     label: "Tài khoản",
     icon: <AccountCircle />,
     path: "/dashboard/users",
+  },
+  {
+    label: "Cấu hình báo cáo",
+    icon: <PermDataSettingIcon />,
+    path: "/dashboard/reportconfiguration",
   },
   {
     label: "Báo cáo ATVSLĐ",

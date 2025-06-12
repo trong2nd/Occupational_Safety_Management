@@ -17,10 +17,12 @@ import {
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { ReportModel } from "@libs/shared/core/models/fake/report/report.model";
+import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
 import React from "react";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { useRouter, useSearchParams } from "next/navigation";
+// import ReportService from "@libs/Antoanvesinhlaodong/services/ReportConfigService";
+
 const dialogTitleSx = {
   fontWeight: 600,
   fontSize: "20px",
@@ -30,15 +32,20 @@ const dialogTitleSx = {
   p: 2,
 };
 
-interface ReportDialogProps {
+interface ReportConfigDialogProps {
   open: boolean;
   onClose: () => void;
   onCreateSuccess: (newReport: ReportModel) => void;
 }
-const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose }) => {
+const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
+  open,
+  onClose,
+}) => {
   const router = useRouter();
 
   const searchParams = useSearchParams();
+
+  const id = searchParams.get("id");
 
   const isCreate = searchParams.get("add") !== null;
   const isEdit = searchParams.get("edit") !== null;
@@ -56,16 +63,68 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose }) => {
     period?: string;
   }>({});
 
+  const getReport = async (id: string) => {
+    try {
+      console.log(id);
+      // const response = await ReportService.getById(id);
+      // console.log(response);
+      // setReport(response);
+      // setReportName(response?.name || "");
+      // setYear(response?.year || new Date());
+      // setPeriod(response?.period || "");
+      // setStartDate(response?.startTime || new Date());
+      // setEndDate(response?.endTime || new Date());
+      // setStatus(response?.active ? "Active" : "Inactive");
+      // setReport({
+      //   id: "1",
+      //   year: new Date("2025-01-01"),
+      //   name: "Báo cáo ATVSLD",
+      //   period: "Cả năm",
+      //   startTime: new Date("2024-01-01"),
+      //   endTime: new Date("2024-12-31"),
+      //   active: true,
+      // });
+      setReportName("rm1");
+      setPeriod("rp1");
+
+      setYear(new Date("2024"));
+      setStartDate(new Date("2024-01-01"));
+      setEndDate(new Date("2024-12-31"));
+      setStatus("Inactive");
+    } catch (error) {
+      console.error("Failed to get report with id:", error);
+      // setReport({
+      //   id: "1",
+      //   year: new Date("2024-01-01"),
+      //   name: "Báo cáo ATVSLD",
+      //   period: "Cả năm",
+      //   startTime: new Date("2024-01-01"),
+      //   endTime: new Date("2024-12-31"),
+      //   active: true,
+      // });
+      setReportName("rm1");
+      setYear(new Date("2025"));
+      setPeriod("Cả năm");
+      setStartDate(new Date("2024-01-01"));
+      setEndDate(new Date("2024-12-31"));
+      setStatus("Active");
+    }
+  };
   useEffect(() => {
-    if (open) {
+    if (isEdit && open && id) {
+      console.log("Edit");
+      getReport(id!);
+    }
+    if (isCreate && open) {
+      console.log("Create");
       setReportName("");
       setPeriod("");
       setErrors({}); // Clear any previous errors
     }
-  }, [open]);
+  }, [open, isCreate, isEdit, id]);
 
   const handleDialogClose = () => {
-    router.push("/dashboard/reports");
+    router.push("/dashboard/reportconfiguration");
     setReportName("");
     setPeriod("");
 
@@ -127,6 +186,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose }) => {
                   error={Boolean(errors.reportname)}
                   helperText={errors.reportname}
                   FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                  disabled={isEdit}
                 >
                   <MenuItem value="rm1">
                     <em>Báo cáo ATVSLD</em>
@@ -145,6 +205,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose }) => {
                     maxDate={new Date()}
                     views={["year"]} // Add this line to specify only year view
                     format="yyyy" // Change the format to display only the year
+                    disabled={isEdit}
                     slotProps={{
                       textField: {
                         fullWidth: true,
@@ -170,6 +231,7 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose }) => {
                   error={Boolean(errors.period)}
                   helperText={errors.period}
                   FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                  disabled={isEdit}
                 >
                   <MenuItem value="rp1">
                     <em>Cả năm</em>
@@ -254,4 +316,4 @@ const ReportDialog: React.FC<ReportDialogProps> = ({ open, onClose }) => {
   );
 };
 
-export default ReportDialog;
+export default ReportConfigDialog;

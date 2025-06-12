@@ -17,6 +17,7 @@ export type FieldCase =
   | "FormatEmail"
   | "Successful_declaration"
   | "Update_Success"
+  | "Fail"
   | "Reset_Success";
 
 // Map từ case → className width (chúng ta sẽ lấy giá trị số từ đây)
@@ -29,6 +30,7 @@ const widthMap: Record<FieldCase, string> = {
   Successful_declaration: "w-[500px]",
   Update_Success: "w-[500px]",
   Reset_Success: "w-[500px]",
+  Fail: "w-[500px]",
 };
 
 const colorTextMap: Record<FieldCase, string> = {
@@ -40,6 +42,7 @@ const colorTextMap: Record<FieldCase, string> = {
   Successful_declaration: "var(--color-success-text)",
   Update_Success: "var(--color-success-text)",
   Reset_Success: "var(--color-success-text)",
+  Fail: "var(--color-fail-text)",
 };
 
 export type FieldType = "error" | "success";

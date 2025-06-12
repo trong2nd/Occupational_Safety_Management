@@ -36,13 +36,13 @@ export const tableCellSx = {
 };
 export const fieldSx = {
   height: "40px",
-  borderRadius: "4px",
+  borderradius: "4px",
   border: "1px solid #919EAB52",
-  backgroundColor: "#fff",
+  backgroundcolor: "#fff",
 };
 
 export const boxSx = {
-  borderRadius: 2,
+  borderradius: 2,
   width: "99%",
   height: "100vh",
   display: "flex",
@@ -115,7 +115,7 @@ const Content: React.FC<ContentProps> = ({
       <Box sx={boxSx}>
         <TableContainer>
           <Table>
-            <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+            <TableHead sx={{ backgroundcolor: "#F4F6F8" }}>
               <TableRow>
                 <TableCell sx={tableCellHeadSx} width={57}>
                   <Checkbox

@@ -7,10 +7,12 @@ import AuthForm from "@libs/components/Form/AuthForm/AuthForm";
 import ForgotPasswordForm from "@libs/components/Form/ForgotPasswordForm/ForgotPasswordForm";
 import OTPVerification from "@libs/components/Form/VerificationForm/OtpVerification";
 import GererateNewPasswordForm from "@libs/components/Form/GenerateNewPasswordForm/GenerateNewPasswordForm";
+import useProtectPage from "@libs/core/hooks/useProtectPage";
 
 export type step = "login" | "auth" | "forgot" | "otp" | "verify" | "generate";
 
 const LoginPage = () => {
+  useProtectPage();
   const stepLogin: step = "login";
 
   const [step, setStep] = useState<step>("login");

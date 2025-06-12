@@ -18,8 +18,12 @@ import { LoginModel } from "@libs/shared/core/models/auth/login.model";
 
 import { FieldType } from "@libs/core/components/Field/Field";
 import { step } from "@app/login/page";
+import CryptoJS from "crypto-js";
+import Cookies from "js-cookie";
 
 import { useRouter } from "next/navigation";
+
+const Secret_key = process.env.SECRET_KEY ?? "default-secret-key";
 
 interface FieldProps {
   setStep: React.Dispatch<React.SetStateAction<step>>;
@@ -37,6 +41,22 @@ const Login: React.FC<FieldProps> = ({
   const [remember, setRemember] = useState<boolean>(false);
 
   const router = useRouter();
+  useEffect(() => {
+    const savedAccount = localStorage.getItem("savedAccount");
+    const encryptedPassword = localStorage.getItem("savedPassword");
+    const savedRemember = localStorage.getItem("savedRemember");
+
+    if (savedAccount && encryptedPassword && savedRemember === "true") {
+      const password = CryptoJS.AES.decrypt(
+        encryptedPassword,
+        Secret_key
+      ).toString(CryptoJS.enc.Utf8);
+
+      setUsername(savedAccount);
+      setPassword(password);
+      setRemember(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (displayField && displayField !== DisplayFieldType.LoginSuccess) {
@@ -66,10 +86,32 @@ const Login: React.FC<FieldProps> = ({
         return;
       }
 
-      localStorage.setItem("token", res.access_token);
-      router.push("/department");
+      // console.log(res);
 
-      setDisplayField(DisplayFieldType.LoginSuccess);
+      Cookies.set("accessToken", res.access_token, {
+        expires: 1, // 1 ngày
+        path: "/", // Bắt buộc phải có nếu muốn middleware đọc
+        sameSite: "lax", // Nên có
+        secure: false, // Phải là `true` nếu chạy production với HTTPS
+      });
+      // Cookies.set("refresh_token", response.data.refresh_token, { expires: 7 }); // expires: 7 days
+
+      if (remember) {
+        const encryptedPassword = CryptoJS.AES.encrypt(
+          data.password,
+          Secret_key
+        ).toString();
+
+        localStorage.setItem("savedAccount", data.account);
+        localStorage.setItem("savedPassword", encryptedPassword);
+        localStorage.setItem("savedRemember", "true");
+      } else {
+        localStorage.removeItem("savedAccount");
+        localStorage.removeItem("savedPassword");
+        localStorage.removeItem("savedRemember");
+      }
+
+      router.push("/dashboard/departments");
     } catch (error) {
       console.error(error);
       setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
