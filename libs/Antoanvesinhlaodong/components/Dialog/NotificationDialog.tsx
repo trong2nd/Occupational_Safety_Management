@@ -17,6 +17,7 @@ export type FieldCase =
   | "FormatEmail"
   | "Successful_declaration"
   | "Update_Success"
+  | "Create_Success"
   | "Fail"
   | "Reset_Success";
 
@@ -31,6 +32,7 @@ const widthMap: Record<FieldCase, string> = {
   Update_Success: "w-[500px]",
   Reset_Success: "w-[500px]",
   Fail: "w-[500px]",
+  Create_Success: "w-[500px]",
 };
 
 const colorTextMap: Record<FieldCase, string> = {
@@ -43,6 +45,7 @@ const colorTextMap: Record<FieldCase, string> = {
   Update_Success: "var(--color-success-text)",
   Reset_Success: "var(--color-success-text)",
   Fail: "var(--color-fail-text)",
+  Create_Success: "var(--color-success-text)",
 };
 
 export type FieldType = "error" | "success";

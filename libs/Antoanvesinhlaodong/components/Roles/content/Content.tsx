@@ -38,7 +38,7 @@ export const fieldSx = {
   height: "40px",
   borderradius: "4px",
   border: "1px solid #919EAB52",
-  backgroundcolor: "#fff",
+  backgroundcolor: "#fffffff",
 };
 
 export const boxSx = {
@@ -133,6 +133,7 @@ const Content: React.FC<ContentProps> = ({
                 </TableCell>
                 <TableCell sx={tableCellHeadSx}>Role Name</TableCell>
               </TableRow>
+
               <TableRow>
                 <TableCell>
                   <TextField hidden size="small" fullWidth />
@@ -140,7 +141,7 @@ const Content: React.FC<ContentProps> = ({
                 <TableCell></TableCell>
                 <TableCell>
                   <TextField
-                    sx={fieldSx}
+                    sx={{ fieldSx }}
                     size="small"
                     fullWidth
                     onChange={(e) => setRoleCode(e.target.value)}

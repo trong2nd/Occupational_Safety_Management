@@ -2,13 +2,20 @@ import { PageResponse } from "@libs/shared/core/models/page/page-response.model"
 import { PermissionFilterModel } from "@libs/shared/core/models/permission/permission-filter.model";
 import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
 import axios from "axios";
+import Cookies from "js-cookie";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const TOKEN = Cookies.get("accessToken");
 
 const PermissionService = {
   getAll: async (): Promise<PermissionModel[] | []> => {
     try {
-      const response = await axios.get(`${API_URL}/api/permissions`);
+      const response = await axios.get(`${API_URL}/api/permissions`, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
 
       const permissions: PermissionModel[] = response.data;
       return permissions;
@@ -32,7 +39,12 @@ const PermissionService = {
 
       const response = await axios.get<PageResponse<PermissionModel>>(
         `${API_URL}/api/permissions/search`,
-        { params: paramsCleaned }
+        {
+          params: paramsCleaned,
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
       );
 
       const permissions: PermissionModel[] = response.data.items;

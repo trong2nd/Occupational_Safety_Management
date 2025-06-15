@@ -14,17 +14,24 @@ import {
   TableRow,
   TextField,
 } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { boxSx, fieldSx, tableCellSx } from "../../Roles/content/Content";
 
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
+
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import CreateIcon from "@mui/icons-material/Create";
 import { useRouter } from "next/navigation";
 import ReportConfigDialog from "../Dialog/ReportConfigDialog";
+import ReportConfigService from "@libs/Antoanvesinhlaodong/services/ReportConfigService";
+import { ReportConfigFilterModel } from "@libs/shared/core/models/report-config/report-config-filter.model";
+import { ReportConfigModel } from "@libs/shared/core/models/report-config/report-config.model";
+import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
+
+import { formatInTimeZone } from "date-fns-tz";
+import { set } from "lodash";
 
 export const tableCellHeadSx = {
   fontSize: "14px",
@@ -42,118 +49,124 @@ const widthTableHead = {
   endTime: 200,
   status: 125,
 };
-const Content = () => {
+
+interface ContentProps {
+  refreshFlag: boolean;
+  setRefreshFlag: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
   const router = useRouter();
+
+  const [page, setPage] = useState<number>(0); // 0-based index
+  const [limit, setLimit] = useState<number>(10);
+
   const [openDialog, setOpenDialog] = useState(false);
-  const [yearReportSearch, setYearReportSearch] = useState<string>("");
+  const [yearReportSearch, setYearReportSearch] = useState<number | "">("");
+
   const [nameReportSearch, setNameReportSearch] = useState<string>("");
-  const [periodReportSearch, setPeriodReportSearch] = useState<string>("");
+  const [periodReportSearch, setPeriodReportSearch] = useState<PeriodReport>(
+    PeriodReport.ALL_YEAR
+  );
+
   const [startTimeSearch, setStartTimeSearch] = useState<Date | null>(null);
   const [endTimeSearch, setEndTimeSearch] = useState<Date | null>(null);
+
   const [activeSearch, setActiveSearch] = useState<boolean | null>(null);
 
-  const [reports, setReports] = useState<PageResponse<ReportModel>>({
-    items: [
-      {
-        id: "1",
-        year: new Date("2024-01-01"),
-        name: "Báo cáo ATVSLD",
-        period: "Cả năm",
-        startTime: new Date("2024-01-01"),
-        endTime: new Date("2024-12-31"),
-        active: true,
-      },
-      {
-        id: "2",
-        year: new Date("2024-01-01"),
-        name: "Báo cáo tài chính quý 1",
-        period: "Quý 1",
-        startTime: new Date("2024-01-01"),
-        endTime: new Date("2024-03-31"),
-        active: false,
-      },
-      {
-        id: "3",
-        year: new Date("2023-01-01"),
-        name: "Báo cáo môi trường",
-        period: "6 tháng đầu năm",
-        startTime: new Date("2023-01-01"),
-        endTime: new Date("2023-06-30"),
-        active: true,
-      },
-      {
-        id: "4",
-        year: new Date("2022-01-01"),
-        name: "Báo cáo nhân sự",
-        period: "Cả năm",
-        startTime: new Date("2022-01-01"),
-        endTime: new Date("2022-12-31"),
-        active: false,
-      },
-      {
-        id: "5",
-        year: new Date("2023-01-01"),
-        name: "Báo cáo phát triển bền vững",
-        period: "Quý 2",
-        startTime: new Date("2023-04-01"),
-        endTime: new Date("2023-06-30"),
-        active: true,
-      },
-      {
-        id: "6",
-        year: new Date("2024-01-01"),
-        name: "Báo cáo sản xuất",
-        period: "Quý 3",
-        startTime: new Date("2024-07-01"),
-        endTime: new Date("2024-09-30"),
-        active: true,
-      },
-      {
-        id: "7",
-        year: new Date("2022-01-01"),
-        name: "Báo cáo bảo trì thiết bị",
-        period: "6 tháng cuối năm",
-        startTime: new Date("2022-07-01"),
-        endTime: new Date("2022-12-31"),
-        active: false,
-      },
-      {
-        id: "8",
-        year: new Date("2023-01-01"),
-        name: "Báo cáo đánh giá nội bộ",
-        period: "Quý 4",
-        startTime: new Date("2023-10-01"),
-        endTime: new Date("2023-12-31"),
-        active: true,
-      },
-      {
-        id: "9",
-        year: new Date("2024-01-01"),
-        name: "Báo cáo an ninh thông tin",
-        period: "Cả năm",
-        startTime: new Date("2024-01-01"),
-        endTime: new Date("2024-12-31"),
-        active: false,
-      },
-      {
-        id: "10",
-        year: new Date("2023-01-01"),
-        name: "Báo cáo tiêu chuẩn chất lượng",
-        period: "Quý 1",
-        startTime: new Date("2023-01-01"),
-        endTime: new Date("2023-03-31"),
-        active: true,
-      },
-    ],
+  const [reportconfig, setReportConfig] = useState<
+    PageResponse<ReportConfigModel>
+  >({
+    items: [],
     page: 1,
     limit: 10,
-    totalPages: 2,
-    totalItems: 15,
+    totalPages: 1,
+    totalItems: 0,
   });
+
+  const search = async (filter: ReportConfigFilterModel) => {
+    try {
+      const response = await ReportConfigService.search(filter);
+
+      setReportConfig(response);
+      setPage(response.page - 1);
+    } catch (error) {
+      console.error("Failed to search user", error);
+      setReportConfig({
+        items: [],
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        totalItems: 0,
+      });
+    }
+  };
+
+  useEffect(() => {
+    search({ page: 1, limit: 10 });
+  }, []);
+
+  // Reload khi thêm
+  useEffect(() => {
+    search({ page: 1, limit: 10 });
+  }, [refreshFlag]);
+
+  useEffect(() => {
+    const searchParams: ReportConfigFilterModel = {};
+
+    const vietnamTimeZone = "Asia/Ho_Chi_Minh";
+
+    if (yearReportSearch !== "") {
+      searchParams.year = yearReportSearch as number;
+    }
+
+    if (nameReportSearch) {
+      searchParams.name = nameReportSearch || "Báo cáo ATVSLD";
+    }
+
+    if (periodReportSearch) {
+      searchParams.period = periodReportSearch || PeriodReport.ALL_YEAR;
+    }
+
+    if (startTimeSearch) {
+      searchParams.startDate = formatInTimeZone(
+        startTimeSearch, // Đây vẫn là Date object từ state
+        vietnamTimeZone,
+        "yyyy-MM-dd'T'HH:mm:ssXXX" // Định dạng chuỗi có offset +07:00
+      );
+    }
+
+    if (endTimeSearch) {
+      searchParams.endDate = formatInTimeZone(
+        endTimeSearch,
+        vietnamTimeZone,
+        "yyyy-MM-dd'T'HH:mm:ssXXX"
+      );
+    }
+
+    if (activeSearch !== undefined) {
+      searchParams.active = activeSearch ?? undefined;
+    }
+
+    // Luôn truyền page và limit nếu cần phân trang
+    searchParams.page = page + 1;
+    searchParams.limit = limit;
+
+    search(searchParams);
+  }, [
+    yearReportSearch,
+    nameReportSearch,
+    periodReportSearch,
+    startTimeSearch,
+    endTimeSearch,
+    activeSearch,
+    page,
+    limit,
+  ]);
 
   const handleStatus = async (id: string) => {
     // console.log(id);
-    setReports((prevPage) => ({
+    setReportConfig((prevPage) => ({
       ...prevPage,
       items: prevPage.items.map((report) => {
         if (report.id === id) {
@@ -166,7 +179,7 @@ const Content = () => {
       }),
     }));
 
-    // await UserService.active(id);
+    await ReportConfigService.active(id);
   };
 
   return (
@@ -234,9 +247,16 @@ const Content = () => {
                   width={widthTableHead.yearReport}
                 >
                   <TextField
-                    onChange={(e) => setYearReportSearch(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "") {
+                        setYearReportSearch("");
+                      } else if (!isNaN(Number(val))) {
+                        setYearReportSearch(Number(val));
+                      }
+                    }}
                     value={yearReportSearch}
-                    sx={fieldSx}
+                    sx={{ fieldSx, backgroundcolor: "#ffffff" }}
                     size="small"
                     fullWidth
                   />
@@ -250,15 +270,13 @@ const Content = () => {
                     fullWidth
                     select
                     size="small"
-                    sx={fieldSx}
+                    sx={{ fieldSx, backgroundcolor: "#ffffff" }}
                     value={nameReportSearch}
                     onChange={(e) => setNameReportSearch(e.target.value)}
-                    // error={Boolean(errors.reportname)}
-                    // helperText={errors.reportname}
                     FormHelperTextProps={{ sx: { marginBottom: -1 } }}
                   >
-                    <MenuItem value="">{/* <em></em> */}</MenuItem>
-                    <MenuItem value="rm1">
+                    <MenuItem value="">Tên báo cáo</MenuItem>
+                    <MenuItem value="Báo cáo ATVSLD">
                       <em>Báo cáo ATVSLD</em>
                     </MenuItem>
                   </TextField>
@@ -273,15 +291,15 @@ const Content = () => {
                     fullWidth
                     select
                     size="small"
-                    sx={fieldSx}
+                    sx={{ fieldSx, backgroundcolor: "#ffffff" }}
                     value={periodReportSearch}
-                    onChange={(e) => setPeriodReportSearch(e.target.value)}
-                    // error={Boolean(errors.period)}
-                    // helperText={errors.period}
+                    onChange={(e) =>
+                      setPeriodReportSearch(e.target.value as PeriodReport)
+                    }
                     FormHelperTextProps={{ sx: { marginBottom: -1 } }}
                   >
-                    <MenuItem value=""></MenuItem>
-                    <MenuItem value="rp1">
+                    <MenuItem value="">Kỳ báo cáo</MenuItem>
+                    <MenuItem value="Cả năm">
                       <em>Cả năm</em>
                     </MenuItem>
                   </TextField>
@@ -295,11 +313,10 @@ const Content = () => {
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                       value={startTimeSearch}
-                      onChange={(newValue) => {
-                        if (newValue) setStartTimeSearch(newValue as Date);
-                      }}
+                      onChange={(newValue) =>
+                        setStartTimeSearch(newValue as Date)
+                      }
                       sx={fieldSx}
-                      maxDate={new Date()}
                       format="dd/MM/yyyy"
                       slotProps={{
                         textField: {
@@ -308,21 +325,19 @@ const Content = () => {
                           ...fieldSx,
                         },
                       }}
-
-                      //   disabled={isView}
                     />
                   </LocalizationProvider>
                 </TableCell>
+
                 {/* Thời gian kết thúc */}
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.endTime}>
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                       value={endTimeSearch}
-                      onChange={(newValue) => {
-                        if (newValue) setEndTimeSearch(newValue as Date);
-                      }}
+                      onChange={(newValue) =>
+                        setEndTimeSearch(newValue as Date)
+                      }
                       sx={fieldSx}
-                      maxDate={new Date()}
                       format="dd/MM/yyyy"
                       slotProps={{
                         textField: {
@@ -331,14 +346,12 @@ const Content = () => {
                           ...fieldSx,
                         },
                       }}
-
-                      //   disabled={isView}
                     />
                   </LocalizationProvider>
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
-                  <Autocomplete
+                  {/* <Autocomplete
                     disablePortal
                     options={["Active", "Inactive"]}
                     value={
@@ -346,7 +359,7 @@ const Content = () => {
                         ? "Active"
                         : activeSearch === false
                         ? "Inactive"
-                        : null
+                        : undefined // hoặc "", tránh dùng null
                     }
                     onChange={(_, newValue) => {
                       if (newValue === "Active") {
@@ -379,12 +392,55 @@ const Content = () => {
                       />
                     )}
                     isOptionEqualToValue={(option, value) => option === value}
+                  /> */}
+
+                  <Autocomplete
+                    disablePortal
+                    options={["Active", "Inactive"]}
+                    value={
+                      activeSearch === true
+                        ? "Active"
+                        : activeSearch === false
+                        ? "Inactive"
+                        : "" // Change undefined to "" for consistent controlled behavior
+                    }
+                    onChange={(_, newValue) => {
+                      if (newValue === "Active") {
+                        setActiveSearch(true);
+                      } else if (newValue === "Inactive") {
+                        setActiveSearch(false);
+                      } else {
+                        setActiveSearch(null); // Still set to null, but Autocomplete handles "" as unselected controlled
+                      }
+                    }}
+                    sx={{
+                      width: "100%",
+                      "& .MuiInputBase-root": {
+                        width: "100%",
+                        minWidth: 120,
+                      },
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        size="small"
+                        fullWidth
+                        placeholder="Trạng thái"
+                        sx={{
+                          ...fieldSx,
+                          "& .MuiInputBase-input": {
+                            textOverflow: "ellipsis",
+                          },
+                        }}
+                      />
+                    )}
+                    isOptionEqualToValue={(option, value) => option === value}
                   />
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {reports?.items?.map((row) => {
+              {reportconfig?.items?.map((row) => {
                 return (
                   // Column edit
                   <TableRow key={row.id}>
@@ -413,7 +469,7 @@ const Content = () => {
                       sx={tableCellSx}
                       width={widthTableHead.yearReport}
                     >
-                      {row.year.getFullYear()}
+                      {row.year}
                     </TableCell>
                     {/* column name */}
                     <TableCell
@@ -435,12 +491,12 @@ const Content = () => {
                       sx={tableCellSx}
                       width={widthTableHead.startTime}
                     >
-                      {row.startTime.getDate()}
+                      {new Date(row.startDate).toLocaleDateString("vi-VN")}
                     </TableCell>
 
                     {/* Column endTime */}
                     <TableCell sx={tableCellSx} width={widthTableHead.endTime}>
-                      {row.endTime.getDate()}
+                      {new Date(row.endDate).toLocaleDateString("vi-VN")}
                     </TableCell>
 
                     <TableCell sx={tableCellSx} width={widthTableHead.status}>
@@ -467,17 +523,16 @@ const Content = () => {
         >
           <TablePagination
             component="div"
-            count={0}
-            page={0} // Use the page prop directly for controlling the current page
+            count={reportconfig?.totalItems || 0}
+            page={page}
             onPageChange={(_, newPage) => {
-              console.log(newPage);
+              setPage(newPage);
             }}
-            rowsPerPage={10}
-            // onRowsPerPageChange={(e) => {
-            //   setRowsPerPage(parseInt(e.target.value, 10));
-            //   setPage(0); // Reset page to 0 when rowsPerPage changes
-            // }}
-
+            rowsPerPage={limit}
+            onRowsPerPageChange={(e) => {
+              setLimit(Number(e.target.value));
+              setPage(0);
+            }}
             rowsPerPageOptions={[5, 10, 25, 50]}
             labelRowsPerPage="Số hàng mỗi trang"
           />
@@ -486,7 +541,9 @@ const Content = () => {
         <ReportConfigDialog
           open={openDialog}
           onClose={() => setOpenDialog(false)}
-          onCreateSuccess={() => {}}
+          onCreateSuccess={() => {
+            setRefreshFlag((f) => !f);
+          }}
         />
       </Box>
     </>

@@ -6,7 +6,11 @@ import { RoleFilterModel } from "@libs/shared/core/models/role/role-filter.model
 import { CreateRoleModel } from "@libs/shared/core/models/role/create-role.model";
 import { UpdateRoleModel } from "@libs/shared/core/models/role/update-role.model";
 
+import Cookies from "js-cookie";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const TOKEN = Cookies.get("accessToken");
 
 const RoleService = {
   getAll: async (): Promise<RoleModel[]> => {
@@ -37,7 +41,12 @@ const RoleService = {
       // 3) Gọi API
       const response = await axios.get<PageResponse<RoleModel>>(
         `${API_URL}/api/roles/search`,
-        { params }
+        {
+          params,
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
       );
 
       // 4) Trả về PageResponse giữ nguyên page 1-based
@@ -84,7 +93,11 @@ const RoleService = {
   },
   getById: async (id: string): Promise<RoleModel | null> => {
     try {
-      const response = await axios.get(`${API_URL}/api/roles/${id}`);
+      const response = await axios.get(`${API_URL}/api/roles/${id}`, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
       return response.data;
     } catch (error) {
       console.error("Failed to get role with id:", error);
@@ -105,7 +118,11 @@ const RoleService = {
     data: UpdateRoleModel
   ): Promise<RoleModel | null> => {
     try {
-      const response = await axios.put(`${API_URL}/api/roles/${id}`, data);
+      const response = await axios.put(`${API_URL}/api/roles/${id}`, data, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
       return response.data;
     } catch (error) {
       console.error("Failed to update role:", error);

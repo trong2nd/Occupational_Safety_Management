@@ -1,52 +1,72 @@
 "use client";
 
 import axios from "axios";
-import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
-import { CreateReportModel } from "@libs/shared/core/models/fake/reportconfig/create-report.model";
-import { UpdateReportModel } from "@libs/shared/core/models/fake/reportconfig/update-report.model";
-import { ReportFilterModel } from "@libs/shared/core/models/fake/reportconfig/report-filter.model";
+
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
+import { ReportConfigFilterModel } from "@libs/shared/core/models/report-config/report-config-filter.model";
+import { ReportConfigModel } from "@libs/shared/core/models/report-config/report-config.model";
+import Cookies from "js-cookie";
+import { CreateReportConfigModel } from "@libs/shared/core/models/report-config/create-report-config.model";
+import { UpdateReportConfigModel } from "@libs/shared/core/models/report-config/update-report-config.model";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const ReportService = {
-  getAll: async (): Promise<ReportModel[]> => {
-    try {
-      const response = await axios.get(`${API_URL}/api/reports`);
+const TOKEN = Cookies.get("accessToken");
 
-      console.table(response);
+const ReportConfigService = {
+  // getAll: async (): Promise<ReportModel[]> => {
+  //   try {
+  //     const response = await axios.get(`${API_URL}/api/report-configs`);
 
-      return response.data;
-    } catch (error) {
-      console.error("Fail to get all report", error);
-      return [];
-    }
-  },
-  getById: async (id: string): Promise<ReportModel> => {
+  //     console.table(response);
+
+  //     return response.data;
+  //   } catch (error) {
+  //     console.error("Fail to get all report", error);
+  //     return [];
+  //   }
+  // },
+  getById: async (id: string): Promise<ReportConfigModel> => {
     try {
-      const response = await axios.get(`${API_URL}/api/reports/${id}`);
+      const response = await axios.get(`${API_URL}/api/report-configs/${id}`, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
       console.log(response);
       return response.data;
     } catch (error) {
       console.error("Failed to get user by Id", error);
-      return {} as ReportModel;
+      return {} as ReportConfigModel;
     }
   },
-  create: async (data: CreateReportModel): Promise<ReportModel> => {
+  create: async (data: CreateReportConfigModel): Promise<ReportConfigModel> => {
     try {
-      const response = await axios.post(`${API_URL}/api/reports`, data);
+      const response = await axios.post(`${API_URL}/api/report-configs`, data, {
+        headers: {
+          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+        },
+      });
       console.table(response);
       return response.data;
     } catch (error) {
       console.error("Failed to create user:", error);
-      return {} as ReportModel;
+      return {} as ReportConfigModel;
     }
   },
   checkYear: async (year: number): Promise<boolean> => {
     try {
-      const response = await axios.post(`${API_URL}/api/reports/check-year`, {
-        year: year,
-      });
+      const response = await axios.post(
+        `${API_URL}/api/report-configs/check-year`,
+        {
+          year: year,
+        },
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
+      );
 
       console.log(response.data);
       return response.data;
@@ -55,19 +75,38 @@ const ReportService = {
       return false;
     }
   },
-  update: async (id: string, data: UpdateReportModel): Promise<ReportModel> => {
+  update: async (
+    id: string,
+    data: UpdateReportConfigModel
+  ): Promise<ReportConfigModel> => {
     try {
-      const response = await axios.put(`${API_URL}/api/reports/${id}`, data);
+      const response = await axios.put(
+        `${API_URL}/api/report-configs/${id}`,
+        data,
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
+      );
       console.table(response);
       return response.data;
     } catch (error) {
       console.error("Failed to update user:", error);
-      return {} as ReportModel;
+      return {} as ReportConfigModel;
     }
   },
   active: async (id: string): Promise<boolean> => {
     try {
-      const response = await axios.put(`${API_URL}/api/reports/${id}/active`);
+      const response = await axios.put(
+        `${API_URL}/api/report-configs/${id}/active`,
+        {},
+        {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
+        }
+      );
 
       console.log("active");
       return response.data;
@@ -78,8 +117,8 @@ const ReportService = {
   },
 
   search: async (
-    filter: ReportFilterModel
-  ): Promise<PageResponse<ReportModel>> => {
+    filter: ReportConfigFilterModel
+  ): Promise<PageResponse<ReportConfigModel>> => {
     try {
       const pageFromUI = filter.page ?? 1;
 
@@ -90,18 +129,21 @@ const ReportService = {
         }).filter(([, val]) => val !== undefined)
       );
 
-      const response = await axios.get<PageResponse<ReportModel>>(
-        `${API_URL}/api/users/search`,
+      const response = await axios.get<PageResponse<ReportConfigModel>>(
+        `${API_URL}/api/report-configs/search`,
         {
+          headers: {
+            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
+          },
           params,
         }
       );
       return response.data;
     } catch (error) {
       console.error("Failed to search user", error);
-      return {} as PageResponse<ReportModel>;
+      return {} as PageResponse<ReportConfigModel>;
     }
   },
 };
 
-export default ReportService;
+export default ReportConfigService;

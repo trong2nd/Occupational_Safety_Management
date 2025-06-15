@@ -20,6 +20,7 @@
     "class-validator": "^0.14.2",
     "crypto-js": "^4.2.0",
     "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
     "fe-sample": "file:",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",

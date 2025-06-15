@@ -5,7 +5,7 @@ import { Add } from "@mui/icons-material";
 
 import { useRouter } from "next/navigation";
 import ReportConfigDialog from "../Dialog/ReportConfigDialog";
-import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
+import { ReportConfigModel } from "@libs/shared/core/models/report-config/report-config.model";
 
 const boxHeaderSxOut = {
   width: "98%",
@@ -58,14 +58,10 @@ const buttonNewAddSx = {
 };
 
 interface HeaderProps {
-  onCreateSuccess: (newUser: ReportModel) => void;
-  //   onImportSuccess: (users: UserModel[]) => void;
+  onCreateSuccess: (newUser: ReportConfigModel) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({
-  onCreateSuccess,
-  //   onImportSuccess,
-}) => {
+const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
   const router = useRouter();
   const [openDialog, setOpenDialog] = useState(false);
 
@@ -122,18 +118,6 @@ const Header: React.FC<HeaderProps> = ({
           </Button>
         </Box>
       </Box>
-
-      {/* <AddUserDialog
-        open={openDialog}
-        onClose={() => setOpenDialog(false)}
-        onCreateSuccess={onCreateSuccess}
-      /> */}
-
-      {/* <AlertDialog
-        open={openDialogImport}
-        onClose={() => setOpenDialogImport(false)}
-        message={messageError}
-      /> */}
 
       <ReportConfigDialog
         open={openDialog}

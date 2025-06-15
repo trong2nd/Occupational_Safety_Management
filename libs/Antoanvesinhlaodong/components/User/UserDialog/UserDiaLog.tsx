@@ -165,7 +165,7 @@ export default function AddUserDialog({
           setDistrict(user.district);
           setWard(user.ward);
           setAddress(user.address);
-          setAvatar(new FileModel("", user.avatar));
+          setAvatar(new FileModel("", user.avatar, "avatar"));
           setAvatarPreview(user.avatar);
         }
       }
@@ -265,7 +265,7 @@ export default function AddUserDialog({
       try {
         const response = await DepartmentService.uploadFileUser(file);
 
-        setAvatar(response);
+        setAvatar(response as FileModel);
 
         console.log("Upload successful:", response);
       } catch (error) {

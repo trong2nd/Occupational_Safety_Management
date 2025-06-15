@@ -17,10 +17,17 @@ import {
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
 import React from "react";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ReportConfigModel } from "@libs/shared/core/models/report-config/report-config.model";
+// import { CreateReportConfigModel } from "@libs/shared/core/models/report-config/create-report-config.model";
+import ReportConfigService from "@libs/Antoanvesinhlaodong/services/ReportConfigService";
+import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
+import NotificationDialog, {
+  FieldCase,
+  FieldType,
+} from "../../Dialog/NotificationDialog";
 // import ReportService from "@libs/Antoanvesinhlaodong/services/ReportConfigService";
 
 const dialogTitleSx = {
@@ -35,11 +42,12 @@ const dialogTitleSx = {
 interface ReportConfigDialogProps {
   open: boolean;
   onClose: () => void;
-  onCreateSuccess: (newReport: ReportModel) => void;
+  onCreateSuccess: (newReport: ReportConfigModel) => void;
 }
 const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
   open,
   onClose,
+  onCreateSuccess,
 }) => {
   const router = useRouter();
 
@@ -51,65 +59,39 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
   const isEdit = searchParams.get("edit") !== null;
 
   const [reportName, setReportName] = useState<string>("");
-  const [year, setYear] = useState<Date>(new Date());
+  const [year, setYear] = useState<Date | null>(null);
+
   const [period, setPeriod] = useState<string>("");
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [endDate, setEndDate] = useState<Date>(new Date());
   const [status, setStatus] = useState<string>("Active");
+
+  const [openDialog, setOpenDialog] = useState<boolean>(false);
+  const [type, setType] = useState<FieldType>("success");
+  const [FieldCase, setCase] = useState<FieldCase>("Create_Success");
+  const [message, setMessage] = useState<string>("");
+
+  const notificationDialogProps = {
+    open: openDialog,
+    onClose: () => setOpenDialog(false),
+    type: type,
+    caseType: FieldCase,
+    message: message,
+  };
 
   const [errors, setErrors] = useState<{
     reportname?: string;
     year?: string;
     period?: string;
   }>({});
-
-  const getReport = async (id: string) => {
-    try {
-      console.log(id);
-      // const response = await ReportService.getById(id);
-      // console.log(response);
-      // setReport(response);
-      // setReportName(response?.name || "");
-      // setYear(response?.year || new Date());
-      // setPeriod(response?.period || "");
-      // setStartDate(response?.startTime || new Date());
-      // setEndDate(response?.endTime || new Date());
-      // setStatus(response?.active ? "Active" : "Inactive");
-      // setReport({
-      //   id: "1",
-      //   year: new Date("2025-01-01"),
-      //   name: "Báo cáo ATVSLD",
-      //   period: "Cả năm",
-      //   startTime: new Date("2024-01-01"),
-      //   endTime: new Date("2024-12-31"),
-      //   active: true,
-      // });
-      setReportName("rm1");
-      setPeriod("rp1");
-
-      setYear(new Date("2024"));
-      setStartDate(new Date("2024-01-01"));
-      setEndDate(new Date("2024-12-31"));
-      setStatus("Inactive");
-    } catch (error) {
-      console.error("Failed to get report with id:", error);
-      // setReport({
-      //   id: "1",
-      //   year: new Date("2024-01-01"),
-      //   name: "Báo cáo ATVSLD",
-      //   period: "Cả năm",
-      //   startTime: new Date("2024-01-01"),
-      //   endTime: new Date("2024-12-31"),
-      //   active: true,
-      // });
-      setReportName("rm1");
-      setYear(new Date("2025"));
-      setPeriod("Cả năm");
-      setStartDate(new Date("2024-01-01"));
-      setEndDate(new Date("2024-12-31"));
-      setStatus("Active");
+  useEffect(() => {
+    if (openDialog) {
+      setTimeout(() => {
+        setOpenDialog(false);
+      }, 3000);
     }
-  };
+  }, [openDialog]);
+
   useEffect(() => {
     if (isEdit && open && id) {
       console.log("Edit");
@@ -123,10 +105,73 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
     }
   }, [open, isCreate, isEdit, id]);
 
+  useEffect(() => {
+    if (reportName.trim()) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        reportname: "",
+      }));
+    }
+  }, [reportName]);
+
+  useEffect(() => {
+    if (period.trim()) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        period: "",
+      }));
+    }
+  }, [period]);
+
+  useEffect(() => {
+    if (!year) return;
+
+    if (isCreate) {
+      const delayDebounce = setTimeout(async () => {
+        const isYearExist = await ReportConfigService.checkYear(
+          Number(year?.getFullYear())
+        );
+
+        const notice = isYearExist ? "Năm đã tồn tại" : "";
+
+        setErrors((prev) => ({ ...prev, year: notice }));
+      }, 500);
+
+      return () => clearTimeout(delayDebounce);
+    }
+  }, [year]);
+
+  const getReport = async (id: string) => {
+    try {
+      const response = await ReportConfigService.getById(id);
+
+      console.log(response);
+      setReportName(response.name);
+      setYear(new Date(response.year));
+      setPeriod(response.period);
+      setStartDate(new Date(response.startDate));
+      setEndDate(new Date(response.endDate));
+      setStatus(response.active ? "Active" : "Inactive");
+    } catch (error) {
+      console.error("Failed to get report with id:", error);
+
+      setReportName("Báo cáo ATVSLD");
+      setYear(new Date("2025"));
+      setPeriod("Cả năm");
+      setStartDate(new Date("2024-01-01"));
+      setEndDate(new Date("2024-12-31"));
+      setStatus("Active");
+    }
+  };
+
   const handleDialogClose = () => {
     router.push("/dashboard/reportconfiguration");
     setReportName("");
     setPeriod("");
+    setYear(null);
+    setStartDate(new Date());
+    setEndDate(new Date());
+    setErrors({});
 
     onClose();
   };
@@ -150,19 +195,66 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
       newErrors.period = "Period  không được trống";
     }
 
+    if (!isEdit) {
+      if (!year || year === null) {
+        newErrors.year = "Year không được trống";
+      } else {
+        const isYearExist = await ReportConfigService.checkYear(
+          Number(year?.getFullYear())
+        );
+
+        const notice = isYearExist ? "Năm đã tồn tại" : "";
+
+        if (notice) {
+          newErrors.year = notice;
+        }
+      }
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
-    if (isEdit) console.log("Edit");
-    if (isCreate) console.log("Create");
+    if (isCreate) {
+      const response = await ReportConfigService.create({
+        name: reportName,
+        year: `${year?.getFullYear() ?? 0}`,
+        period: period as PeriodReport,
+        startDate: startDate,
+        endDate: endDate,
+        active: status === "Active" ? true : false,
+      });
+      console.log(response);
 
-    // const newReport: ReportModel = {
-    //   reportname: reportName,
-    //   year: year,
-    //   period: period,
-    // };
+      onCreateSuccess(response);
+
+      handleDialogClose();
+
+      setCase("Create_Success");
+      setType("success");
+      setMessage("Thêm cấu hình báo cáo thành công");
+      setOpenDialog(true);
+    }
+
+    if (isEdit) {
+      const response = await ReportConfigService.update(id!, {
+        startDate: startDate,
+        endDate: endDate,
+        active: status === "Active" ? true : false,
+      });
+
+      console.log(response);
+
+      onCreateSuccess(response);
+
+      handleDialogClose();
+
+      setCase("Update_Success");
+      setType("success");
+      setMessage("Chỉnh sửa cấu hình báo cáo thành công");
+      setOpenDialog(true);
+    }
   };
 
   return (
@@ -185,10 +277,10 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                   onChange={(e) => setReportName(e.target.value)}
                   error={Boolean(errors.reportname)}
                   helperText={errors.reportname}
-                  FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                  FormHelperTextProps={{ sx: { marginBottom: -2 } }}
                   disabled={isEdit}
                 >
-                  <MenuItem value="rm1">
+                  <MenuItem value="Báo cáo ATVSLD">
                     <em>Báo cáo ATVSLD</em>
                   </MenuItem>
                 </TextField>
@@ -203,8 +295,8 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                       if (newValue) setYear(newValue as Date);
                     }}
                     maxDate={new Date()}
-                    views={["year"]} // Add this line to specify only year view
-                    format="yyyy" // Change the format to display only the year
+                    views={["year"]}
+                    format="yyyy"
                     disabled={isEdit}
                     slotProps={{
                       textField: {
@@ -213,6 +305,7 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                         error: Boolean(errors.year),
                         helperText: errors.year,
                         required: true,
+                        sx: { marginBottom: -2 },
                       },
                     }}
                   />
@@ -230,10 +323,10 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                   onChange={(e) => setPeriod(e.target.value)}
                   error={Boolean(errors.period)}
                   helperText={errors.period}
-                  FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                  FormHelperTextProps={{ sx: { marginBottom: -2 } }}
                   disabled={isEdit}
                 >
-                  <MenuItem value="rp1">
+                  <MenuItem value="Cả năm">
                     <em>Cả năm</em>
                   </MenuItem>
                 </TextField>
@@ -247,13 +340,12 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                     onChange={(newValue) => {
                       if (newValue) setStartDate(newValue as Date);
                     }}
-                    maxDate={new Date()}
+                    maxDate={endDate}
                     format="dd/MM/yyyy"
                     slotProps={{
                       textField: { fullWidth: true, size: "small" },
                     }}
-
-                    //   disabled={isView}
+                    // disabled={isView}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -266,13 +358,12 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                     onChange={(newValue) => {
                       if (newValue) setEndDate(newValue as Date);
                     }}
-                    maxDate={new Date()}
+                    minDate={startDate}
                     format="dd/MM/yyyy"
                     slotProps={{
                       textField: { fullWidth: true, size: "small" },
                     }}
-
-                    //   disabled={isView}
+                    // disabled={isView}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -312,6 +403,7 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+      <NotificationDialog {...notificationDialogProps} />
     </>
   );
 };

@@ -39,6 +39,8 @@ const widthTableHead = {
   userEdit: 188,
 };
 const Content = () => {
+  const router = useRouter();
+
   const [status, setStatus] = useState<ReportStatus>(
     ReportStatus.PENDING_REPORT
   );
@@ -48,8 +50,6 @@ const Content = () => {
   const [periodReportSearch, setPeriodReportSearch] = useState<string>("");
   const [dayUpdateSearch, setDayUpdateSearch] = useState<Date | null>(null);
   const [userEditSearch, setUserEditSearch] = useState<string>("");
-
-  const router = useRouter();
 
   const reportData: ReportModel[] = Array.from({ length: 15 }, (_, i) => ({
     id: uuidv4(),
