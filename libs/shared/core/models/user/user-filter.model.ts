@@ -9,6 +9,8 @@ export class UserFilterModel extends PageFilter {
 
   jobTitle?: string;
 
+  departmentId?: string;
+
   roleId?: string;
 
   active?: boolean;
@@ -21,6 +23,7 @@ export class UserFilterModel extends PageFilter {
     account?: string,
     email?: string,
     jobTitle?: string,
+    departmentId?: string,
     roleId?: string,
     active?: boolean
   ) {
@@ -30,6 +33,7 @@ export class UserFilterModel extends PageFilter {
     this.email = email;
     this.account = account;
     this.jobTitle = jobTitle;
+    this.departmentId = departmentId;
     this.roleId = roleId;
     this.active = active;
   }

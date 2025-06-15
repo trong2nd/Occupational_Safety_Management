@@ -1,4 +1,5 @@
 "use client";
+import React, { useEffect, useState, useCallback } from "react"; // Import useCallback
 import {
   Autocomplete,
   Checkbox,
@@ -13,8 +14,9 @@ import {
   TextField,
   TablePagination,
   Button,
+  MenuItem,
+  AlertColor,
 } from "@mui/material";
-import React, { useEffect, useState, useCallback } from "react"; // Import useCallback
 import {
   boxSx,
   fieldSx,
@@ -29,16 +31,13 @@ import { Download, Key } from "@mui/icons-material";
 import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
 import AddUserDialog from "@libs/Antoanvesinhlaodong/components/User/UserDialog/UserDiaLog";
 import { useRouter } from "next/navigation";
-import NotificationDialog, {
-  FieldCase,
-  FieldType,
-} from "@libs/components/Dialog/NotificationDialog";
 import { UserFilterModel } from "@libs/shared/core/models/user/user-filter.model";
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { toUpper } from "lodash";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
+import NotificationDialog from "../../Dialog/ImportExportDialog";
 
 const widthTableHead = {
   checkBox: 73,
@@ -88,9 +87,7 @@ const Content: React.FC<ContentProps> = ({
 
   const [openDialogReset, setOpenDialogReset] = useState(false);
 
-  const [type, setType] = useState<FieldType>("success");
-
-  const [caseType, setCaseType] = useState<FieldCase>("Reset_Success");
+  const [title, setTitle] = useState<string>("");
 
   const [message, setMessage] = useState<string>("");
 
@@ -106,10 +103,16 @@ const Content: React.FC<ContentProps> = ({
     totalItems: 0,
   });
 
+  const notificationDialogProps = {
+    open: openDialogReset,
+    onClose: () => setOpenDialogReset(false),
+    title,
+    message,
+    severity: "info" as AlertColor,
+  };
+
   const search = async (filter: UserFilterModel) => {
     const response = await UserService.search(filter);
-
-    // console.log(response);
     setUsers(response.items || []);
     setUserPage(response);
 
@@ -121,27 +124,17 @@ const Content: React.FC<ContentProps> = ({
 
   const fetchUsers = useCallback(async () => {
     try {
-      const selectedRole = roles.find(
-        (role) => toUpper(role.name).trim() === toUpper(roleSearch).trim()
-      );
-      const roleId = selectedRole ? selectedRole.id : undefined;
-
-      // console.log(selectedRole);
-
-      // console.log(roleId);
-
-      // console.log(activeSearch);
-
       const filter = new UserFilterModel(
         page + 1 || 1,
         rowsPerPage || 10,
         "DESC",
-        fullnameSearch,
-        accountSearch,
-        emailSearch,
-        titleSearch,
-        roleId?.trim() || undefined,
-        activeSearch !== null ? activeSearch : undefined // Nếu null thì không truyền
+        fullnameSearch || undefined,
+        accountSearch || undefined,
+        emailSearch || undefined,
+        titleSearch || undefined,
+        departmentSearch || undefined,
+        roleSearch || undefined,
+        activeSearch !== null ? activeSearch : undefined
       );
 
       await search(filter);
@@ -155,10 +148,12 @@ const Content: React.FC<ContentProps> = ({
     accountSearch,
     emailSearch,
     titleSearch,
+    departmentSearch,
     roleSearch,
     activeSearch,
     roles,
   ]);
+
   const fetchRoles = useCallback(async () => {
     try {
       const response: RoleModel[] = await RoleService.getAll();
@@ -181,7 +176,6 @@ const Content: React.FC<ContentProps> = ({
   }, []);
 
   useEffect(() => {
-    // fetchUsers();
     fetchDepartments();
     fetchRoles();
   }, [fetchRoles]);
@@ -208,15 +202,6 @@ const Content: React.FC<ContentProps> = ({
     await UserService.active(id);
   };
 
-  // const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (event.target.checked) {
-  //     const newSelectedIds = users.map((user) => user.id);
-  //     setSelectedIds(newSelectedIds);
-  //     return;
-  //   }
-  //   setSelectedIds([]);
-  // };
-
   const handleClick = (id: string) => {
     const selectedIndex = selectedIds.indexOf(id);
     let newSelected: string[] = [];
@@ -241,21 +226,19 @@ const Content: React.FC<ContentProps> = ({
       const response = await UserService.resetPassword(id);
       if (response) {
         setOpenDialogReset(true);
-        setType("success");
-        setCaseType("Reset_Success");
-        setMessage(`Password restored to ${response}`);
+
+        setTitle("Success");
+        setMessage(`Password restored ${response}`);
       }
     } catch (error) {
       console.error("Failed to reset password", error);
-      setType("error");
-      setCaseType("Reset_Success");
-      setMessage(`Password restored failed to ${error}`);
+
+      setOpenDialogReset(true);
+
+      setTitle("Error");
+      setMessage("Failed to reset password");
       return false;
     }
-
-    setTimeout(() => {
-      setOpenDialogReset(false);
-    }, 3000);
   };
 
   const isSelected = (id: string) => selectedIds.indexOf(id) !== -1;
@@ -273,6 +256,7 @@ const Content: React.FC<ContentProps> = ({
       accountSearch,
       emailSearch,
       titleSearch,
+      departmentSearch,
       roleId?.trim() || undefined,
       activeSearch !== null ? activeSearch : undefined // Nếu null thì không truyền
     );
@@ -307,17 +291,7 @@ const Content: React.FC<ContentProps> = ({
                   sx={tableCellHeadSx}
                   width={widthTableHead.checkBox}
                   padding="checkbox"
-                >
-                  {/* <Checkbox
-                  indeterminate={
-                    selectedIds.length > 0 && selectedIds.length < users.length
-                  }
-                  checked={
-                    users.length > 0 && selectedIds.length === users.length
-                  }
-                  onChange={handleSelectAllClick}
-                /> */}
-                </TableCell>
+                ></TableCell>
 
                 <TableCell
                   sx={tableCellHeadSx}
@@ -384,6 +358,7 @@ const Content: React.FC<ContentProps> = ({
                     sx={{
                       fieldSx,
                       backgroundColor: "#ffffff",
+                      // width: widthTableHead.name,
                     }}
                     size="small"
                     fullWidth
@@ -397,6 +372,7 @@ const Content: React.FC<ContentProps> = ({
                     sx={{
                       fieldSx,
                       backgroundColor: "#ffffff",
+                      width: widthTableHead.account,
                     }}
                     size="small"
                     fullWidth
@@ -410,6 +386,7 @@ const Content: React.FC<ContentProps> = ({
                     sx={{
                       fieldSx,
                       backgroundColor: "#ffffff",
+                      width: widthTableHead.mail,
                     }}
                     size="small"
                     fullWidth
@@ -421,28 +398,52 @@ const Content: React.FC<ContentProps> = ({
                   width={widthTableHead.department}
                 >
                   <TextField
-                    value={departmentSearch}
-                    onChange={(e) => setDepartmentSearch(e.target.value)}
+                    select
+                    // fullWidth
+                    value={departmentSearch ?? ""}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      console.log(value);
+                      setDepartmentSearch(value);
+                    }}
                     sx={{
-                      fieldSx,
+                      ...fieldSx,
                       backgroundColor: "#ffffff",
+                      overflow: "hidden",
+                      width: widthTableHead.department,
                     }}
                     size="small"
-                    fullWidth
-                  />
+                  >
+                    <MenuItem value="">Department</MenuItem>
+                    {departments?.map((item) => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.role}>
                   <TextField
+                    select
                     onChange={(e) => setRoleSearch(e.target.value)}
                     value={roleSearch}
                     sx={{
                       fieldSx,
                       backgroundColor: "#ffffff",
+                      overflow: "hidden",
+                      width: widthTableHead.role,
                     }}
                     size="small"
-                    fullWidth
-                  />
+                    // fullWidth
+                  >
+                    <MenuItem value="">Role</MenuItem>
+                    {roles?.map((item) => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.title}>
@@ -452,6 +453,7 @@ const Content: React.FC<ContentProps> = ({
                     sx={{
                       fieldSx,
                       backgroundColor: "#ffffff",
+                      width: widthTableHead.title,
                     }}
                     size="small"
                     fullWidth
@@ -484,7 +486,7 @@ const Content: React.FC<ContentProps> = ({
                       width: "100%", // vẫn chiếm toàn bộ TableCell
                       "& .MuiInputBase-root": {
                         width: "100%",
-                        minWidth: widthTableHead.active, // Set minWidth to match the column's desired width
+                        minWidth: widthTableHead.active,
                       },
                     }}
                     renderInput={(params) => (
@@ -630,12 +632,12 @@ const Content: React.FC<ContentProps> = ({
           <TablePagination
             component="div"
             count={userPage.totalItems}
-            page={page} // Use the page prop directly for controlling the current page
+            page={page}
             onPageChange={(_, newPage) => setPage(newPage)}
             rowsPerPage={rowsPerPage}
             onRowsPerPageChange={(e) => {
               setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0); // Reset page to 0 when rowsPerPage changes
+              setPage(0);
             }}
             rowsPerPageOptions={[5, 10, 25, 50]}
             labelRowsPerPage="Số hàng mỗi trang"
@@ -648,20 +650,13 @@ const Content: React.FC<ContentProps> = ({
           onDeleted={handleDelete}
         />
       </Box>
-
       <AddUserDialog
         open={openDialog}
         onClose={() => setOpenDialog(false)}
         onCreateSuccess={onSaveSuccess}
       />
 
-      <NotificationDialog
-        open={openDialogReset}
-        onClose={() => setOpenDialogReset(false)}
-        type={type}
-        caseType={caseType}
-        message={message}
-      />
+      <NotificationDialog {...notificationDialogProps} />
     </>
   );
 };

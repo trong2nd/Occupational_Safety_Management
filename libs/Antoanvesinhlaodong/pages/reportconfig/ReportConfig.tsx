@@ -8,13 +8,7 @@ import Content from "@libs/Antoanvesinhlaodong/components/ReportConfig/Content/C
 // import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
 
 const ReportConfig = () => {
-  // const [reports, setReports] = useState<ReportModel[]>([]);
-  // const [page, setPage] = useState<number>(0);
   const [refreshFlag, setRefreshFlag] = useState(false);
-
-  // console.log(reports, setReports);
-  // console.log(page, setPage);
-  // console.log(refreshFlag, setRefreshFlag);
 
   return (
     <>

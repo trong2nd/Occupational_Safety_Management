@@ -101,7 +101,7 @@ const Content = () => {
       try {
         const response = await PermissionService.search(filter);
 
-        console.log(response);
+        // console.log(response);
         setPermissions(response.items || []);
 
         setPermissionPage(response);

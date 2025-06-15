@@ -37,10 +37,13 @@ import { CreateUserModel } from "@libs/shared/core/models/user/create-user.model
 import { UserType } from "@libs/shared/core/enums/user-type.enum";
 import { Gender } from "@libs/shared/core/enums/gender.enum";
 import AlertDialog from "@libs/components/Dialog/AlertDialog";
-import StatusDialog from "../../Dialog/StatusDialog";
 import { useRouter, useSearchParams } from "next/navigation";
 import { UserModel } from "@libs/shared/core/models/user/user.model";
 import { UpdateUserModel } from "@libs/shared/core/models/user/update-user.model";
+import NotificationDialog, {
+  FieldCase,
+  FieldType,
+} from "../../Dialog/NotificationDialog";
 
 interface AddUserDialogProps {
   open: boolean;
@@ -68,7 +71,7 @@ export default function AddUserDialog({
 
   const [id, setId] = useState<string>("");
   const [account, setAccount] = useState<string>("");
-  const [password, setPassword] = useState<string>("Abcd1@34");
+  const [password, setPassword] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [title, setTitle] = useState<string>("");
   const [typeUser, setTypeUser] = useState<UserType | "">("");
@@ -90,12 +93,18 @@ export default function AddUserDialog({
   const [openDialog, setOpenDialog] = useState(false);
   const [messageError, setMessageError] = useState<string>("");
 
-  // Dialog create
-  const [openDialogCreate, setOpenDialogCreate] = useState(false);
-  const [messageUser, setMessageUser] = useState<string>("");
-  const [severity, setSeverity] = useState<
-    "success" | "error" | "info" | "warning"
-  >("success");
+  const [openDialogSuccess, setOpenDialogSuccess] = useState<boolean>(false);
+  const [type, setType] = useState<FieldType>("success");
+  const [FieldCase, setCase] = useState<FieldCase>("Create_Success");
+  const [message, setMessage] = useState<string>("");
+
+  const notificationDialogProps = {
+    open: openDialogSuccess,
+    onClose: () => setOpenDialog(false),
+    type: type,
+    caseType: FieldCase,
+    message: message,
+  };
 
   const [errors, setErrors] = useState<{
     account?: string;
@@ -184,9 +193,17 @@ export default function AddUserDialog({
   }, [isEdit, open]);
 
   useEffect(() => {
+    if (openDialogSuccess) {
+      setTimeout(() => {
+        setOpenDialogSuccess(false);
+      }, 3000);
+    }
+  }, [openDialogSuccess]);
+
+  useEffect(() => {
     if (open) {
       setAccount("");
-      // setPassword("");
+      setPassword("Abcd1@34");
       setName("");
       setTitle("");
       setTypeUser("");
@@ -263,6 +280,7 @@ export default function AddUserDialog({
       setAvatarPreview(fileObjectURL);
 
       try {
+        // console.log("Uploading avatar...", file);
         const response = await DepartmentService.uploadFileUser(file);
 
         setAvatar(response as FileModel);
@@ -279,6 +297,23 @@ export default function AddUserDialog({
 
   const handleDialogClose = () => {
     router.push("/dashboard/users");
+
+    setAccount("");
+    setName("");
+    setTitle("");
+    setTypeUser("");
+    setDepartment("");
+    setRole("");
+    setDateOfBirth(new Date());
+    setGender("");
+    setEmail("");
+    setProvince("");
+    setDistrict("");
+    setWard("");
+    setAddress("");
+    setAvatar(null);
+    setAvatarPreview(null);
+
     onClose();
   };
 
@@ -304,7 +339,7 @@ export default function AddUserDialog({
     if (!name.trim()) newErrors.fullName = "Họ và trên không được trống";
     if (!title.trim()) newErrors.title = "Chức danh không được trống";
     if (!typeUser) newErrors.typeUser = "Kiểu người dùng không được trống";
-    if (!department.trim() && typeUser === UserType.BUSINESS)
+    if (!department && typeUser === UserType.BUSINESS)
       newErrors.listDepartment = "Doanh nghiệp không được trống";
     if (!role.trim() && typeUser === UserType.ADMIN)
       newErrors.role = "Vai trò không được trống";
@@ -334,83 +369,85 @@ export default function AddUserDialog({
       return;
     }
 
-    // console.log(typeUser);
+    if (isCreate) {
+      const user = new CreateUserModel(
+        account,
+        password,
+        name,
+        title,
+        typeUser as UserType,
+        gender as Gender,
+        new Date(dateOfBirth),
+        (avatar?.url as string) || userImgDefault,
+        email,
+        province,
+        district,
+        ward,
+        address,
+        department,
+        role
+      );
 
-    const user = isCreate
-      ? new CreateUserModel(
-          account,
-          password,
-          name,
-          title,
-          typeUser as UserType,
-          gender as Gender,
-          new Date(dateOfBirth),
-          (avatar?.url as string) || userImgDefault,
-          email,
-          province,
-          district,
-          ward,
-          address,
-          department,
-          role
-        )
-      : new UpdateUserModel(
-          name,
-          title,
-          new Date(dateOfBirth),
-          (avatar?.url as string) || userImgDefault,
-          province,
-          district,
-          ward,
-          address
-        );
-    console.log(user);
-
-    try {
       try {
-        if (isCreate && user instanceof CreateUserModel) {
-          const response = await UserService.create(user);
-          if (response) {
-            console.log(response);
-            setSeverity("success");
-            setMessageUser("Thêm người dùng thành công");
-            setOpenDialogCreate(true);
-            onCreateSuccess(response as UserModel);
+        const response = await UserService.create(user);
 
-            onClose();
-          } else {
-            throw new Error("Operation failed to return a valid response.");
-          }
-        } else if (!isCreate && user instanceof UpdateUserModel) {
-          const response = await UserService.update(id, user);
-          if (response) {
-            setSeverity("success");
-            setMessageUser("Sửa người dùng thành công");
-            setOpenDialogCreate(true);
-            console.table(response);
-            onCreateSuccess(response as UserModel);
-            console.table(response);
+        console.log(response);
+        if (response) {
+          onCreateSuccess(response as UserModel);
 
-            onClose();
-          } else {
-            throw new Error("Operation failed to return a valid response.");
-          }
-        } else {
-          console.error("Invalid user type");
+          handleDialogClose();
+
+          setCase("Create_Success");
+          setType("success");
+          setMessage("Thêm người dùng thành công");
         }
       } catch (error) {
         console.error("Failed to create user:", error);
-        setSeverity("error");
-        setMessageUser(`${isCreate ? "Tạo" : "Sửa"} người dùng thất bại`);
-        setOpenDialogCreate(true);
+        handleDialogClose();
+
+        setCase("Fail");
+        setType("error");
+        setMessage("Thêm người dùng không thành công");
       } finally {
-        router.push("/dashboard/users");
+        setOpenDialogSuccess(true);
       }
-    } catch (error) {
-      console.error("Error saving user:", error);
-      setSeverity("error");
-      setMessageUser(`${isCreate ? "Tạo" : "Sửa"} người dùng thất bại`);
-      setOpenDialogCreate(true);
+    }
+
+    if (!isCreate) {
+      const user = new UpdateUserModel(
+        name,
+        title,
+        new Date(dateOfBirth),
+        (avatar?.url as string) || userImgDefault,
+        province,
+        district,
+        ward,
+        address
+      );
+
+      try {
+        const response = await UserService.update(id, user);
+
+        console.log(response);
+        if (response) {
+          onCreateSuccess(response as UserModel);
+
+          handleDialogClose();
+
+          setCase("Update_Success");
+          setType("success");
+          setMessage("Chỉnh người dùng thành công");
+        }
+      } catch (error) {
+        console.error("Failed to update user:", error);
+        handleDialogClose();
+
+        setCase("Fail");
+        setType("error");
+        setMessage("Chỉnh người dùng không thành công");
+      } finally {
+        setOpenDialogSuccess(true);
+      }
     }
   };
 
@@ -852,14 +889,8 @@ export default function AddUserDialog({
           message={messageError}
         />
       </Dialog>
-      <StatusDialog
-        open={openDialogCreate}
-        onClose={() => setOpenDialogCreate(false)}
-        title="Thông báo"
-        message={messageUser}
-        severity={severity}
-        okText="OK"
-      />
+
+      <NotificationDialog {...notificationDialogProps} />
     </>
   );
 }

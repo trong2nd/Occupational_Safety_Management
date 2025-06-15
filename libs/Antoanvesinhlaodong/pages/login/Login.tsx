@@ -86,15 +86,14 @@ const Login: React.FC<FieldProps> = ({
         return;
       }
 
-      // console.log(res);
+      console.log(res);
 
       Cookies.set("accessToken", res.access_token, {
-        expires: 1, // 1 ngày
-        path: "/", // Bắt buộc phải có nếu muốn middleware đọc
-        sameSite: "lax", // Nên có
-        secure: false, // Phải là `true` nếu chạy production với HTTPS
+        expires: 1,
+        path: "/",
+        sameSite: "lax",
+        secure: false,
       });
-      // Cookies.set("refresh_token", response.data.refresh_token, { expires: 7 }); // expires: 7 days
 
       if (remember) {
         const encryptedPassword = CryptoJS.AES.encrypt(
@@ -208,24 +207,6 @@ const Login: React.FC<FieldProps> = ({
                 <h2 className="font-roboto font-semibold text-[16px] text-[var(--color-primary)] ml-[20px]">
                   ĐĂNG NHẬP
                 </h2>
-                {/* <div className="m-4">
-                <Input
-                  type="select"
-                  multiple
-                  label="Đơn vị"
-                  name="department"
-                  placeholder="Chọn đơn vị"
-                  option={departments.map(d => ({ value: d.id, label: d.name }))}
-                  value={selectedDepartments.map(d => d.id)}
-                  onChange={(e) => {
-                    const target = e.target as HTMLSelectElement; // 👈 Ép kiểu tại đây
-                    const selectedIds = Array.from(target.selectedOptions, opt => opt.value);
-                    const newSelection = departments.filter(d => selectedIds.includes(d.id));
-                    setSelectedDepartments(newSelection);
-                  }}
-                  required
-                />
-              </div> */}
                 <div className="m-4">
                   <Input
                     type="text"

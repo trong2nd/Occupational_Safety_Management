@@ -35,6 +35,7 @@ import { DepartmentFilterModel } from "@libs/shared/core/models/department/depar
 import NotificationDialog from "@libs/components/Dialog/ImportExportDialog";
 import { tableCellHeadSx } from "../../Roles/content/Content";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 
 // Styles
 const typographySx = {
@@ -174,6 +175,8 @@ const tableWidthSx = {
 const ManageDepartment = () => {
   const router = useRouter();
 
+  const { hasPermission, isLoading } = useAuth();
+
   const [departmentPage, setDepartmentPage] = useState<
     PageResponse<DepartmentModel>
   >({
@@ -307,9 +310,15 @@ const ManageDepartment = () => {
 
   // Handle status toggle
   const handleToggleStatus = async (id: string) => {
+    if (!hasPermission("ADMIN_C_DEPARTMENT_UPDATE")) {
+      setTitle("Thông báo");
+      setMessage("Bạn không có quyền thay đổi trạng thái");
+      setSeverity(severityType.error);
+      handleOpen();
+      return;
+    }
     const res = await DepartmentService.activate(id);
     if (!res) return;
-
     setDepartmentPage((prev) => ({
       ...prev,
       items: prev.items.map((item) =>
@@ -318,23 +327,27 @@ const ManageDepartment = () => {
     }));
   };
 
-  // Handle file upload
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
+    if (!hasPermission("ADMIN_C_DEPARTMENT_CREATE")) {
+      setTitle("Thông báo");
+      setMessage("Bạn không có quyền nhập file");
+      setSeverity(severityType.error);
+      handleOpen();
+      return;
+    }
     const files = event.target.files;
     if (files && files.length > 0) {
       const file = files[0];
       const res = await DepartmentService.import(file);
-
       if (res) {
         setTitle(contentTitle);
         setMessage(messages.importSuccess);
         setSeverity(severityType.success);
         handleOpen();
-        // Tạo filter dựa trên state hiện tại
         const filter = new DepartmentFilterModel(
-          departmentPage.page + 1, // 1-indexed for backend
+          departmentPage.page + 1,
           departmentPage.limit,
           selectBussinessTaxCode,
           selectedBussinessName,
@@ -343,7 +356,7 @@ const ManageDepartment = () => {
           selectedDistrict || undefined,
           selectedWard || undefined
         );
-        fetchData(filter); // Làm mới dữ liệu với filter đã tạo
+        fetchData(filter);
       } else {
         setTitle(contentTitle);
         setMessage(messages.importError);
@@ -353,8 +366,14 @@ const ManageDepartment = () => {
     }
   };
 
-  // Handle export
   const handleExportList = async () => {
+    if (!hasPermission("ADMIN_C_DEPARTMENT_VIEW")) {
+      setTitle("Thông báo");
+      setMessage("Bạn không có quyền xuất danh sách");
+      setSeverity(severityType.error);
+      handleOpen();
+      return;
+    }
     try {
       await DepartmentService.exportExcel(selectedIds);
       setTitle(contentTitle);
@@ -370,34 +389,41 @@ const ManageDepartment = () => {
     }
   };
 
+  if (isLoading) {
+    return <Box>Đang tải...</Box>;
+  }
+
   return (
     <Box p={2} width="100%" height="100vh" overflow="auto" sx={boxSxMain}>
       <Box sx={boxHeaderSxOut}>
         <Typography sx={typographyHeaderSx}>Danh sách doanh nghiệp</Typography>
-
         <Box sx={boxHeaderSxIn}>
-          <Button onClick={handleExportList} sx={buttonExportListSx}>
-            Xuất danh sách
-          </Button>
-
-          <Button
-            variant="outlined"
-            component="label"
-            startIcon={<PublishIcon />}
-            sx={buttonAddFromFileSx}
-          >
-            Thêm từ file
-            <input type="file" hidden onChange={handleFileChange} />
-          </Button>
-
-          <Button
-            onClick={() => router.push(`/dashboard/departments?add=true`)}
-            variant="contained"
-            startIcon={<Add />}
-            sx={buttonNewAddSx}
-          >
-            Thêm mới
-          </Button>
+          {hasPermission("ADMIN_C_DEPARTMENT_VIEW") && (
+            <Button onClick={handleExportList} sx={buttonExportListSx}>
+              Xuất danh sách
+            </Button>
+          )}
+          {hasPermission("ADMIN_C_DEPARTMENT_CREATE") && (
+            <Button
+              variant="outlined"
+              component="label"
+              startIcon={<PublishIcon />}
+              sx={buttonAddFromFileSx}
+            >
+              Thêm từ file
+              <input type="file" hidden onChange={handleFileChange} />
+            </Button>
+          )}
+          {hasPermission("ADMIN_C_DEPARTMENT_CREATE") && (
+            <Button
+              onClick={() => router.push(`/dashboard/departments?add=true`)}
+              variant="contained"
+              startIcon={<Add />}
+              sx={buttonNewAddSx}
+            >
+              Thêm mới
+            </Button>
+          )}
         </Box>
       </Box>
 
@@ -575,7 +601,7 @@ const ManageDepartment = () => {
               </TableRow>
             </TableHead>
 
-            <TableBody>
+            {/* <TableBody>
               {departmentPage?.items?.map((row) => (
                 <TableRow key={row.id} sx={tableBodySx}>
                   <TableCell width={tableWidthSx.checkBox}>
@@ -622,6 +648,71 @@ const ManageDepartment = () => {
                     >
                       <Edit />
                     </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {departmentPage.items.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={9} align="center">
+                    Không có dữ liệu
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody> */}
+
+            <TableBody>
+              {departmentPage?.items?.map((row) => (
+                <TableRow key={row.id} sx={tableBodySx}>
+                  <TableCell width={tableWidthSx.checkBox}>
+                    <Checkbox
+                      sx={{ width: "24px", height: "24px" }}
+                      checked={selectedIds.includes(row.id)}
+                      onChange={() => handleSelect(row.id)}
+                    />
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>{row.name}</TableCell>
+                  <TableCell width={tableWidthSx.name}>{row.taxForm}</TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    {row.businessType}
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    {row.businessMain}
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    {row.district}
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>{row.ward}</TableCell>
+                  <TableCell width={tableWidthSx.status}>
+                    {hasPermission("ADMIN_C_DEPARTMENT_UPDATE") && (
+                      <Switch
+                        checked={row.active}
+                        onChange={() => handleToggleStatus(row.id)}
+                      />
+                    )}
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    {hasPermission("ADMIN_C_DEPARTMENT_VIEW") && (
+                      <IconButton
+                        onClick={() =>
+                          router.push(
+                            `/dashboard/departments?view=true&id=${row.id}`
+                          )
+                        }
+                      >
+                        <Visibility />
+                      </IconButton>
+                    )}
+                    {hasPermission("ADMIN_C_DEPARTMENT_UPDATE") && (
+                      <IconButton
+                        onClick={() =>
+                          router.push(
+                            `/dashboard/departments?edit=true&id=${row.id}`
+                          )
+                        }
+                      >
+                        <Edit />
+                      </IconButton>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

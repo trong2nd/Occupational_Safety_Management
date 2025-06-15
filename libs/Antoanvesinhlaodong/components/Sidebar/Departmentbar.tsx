@@ -20,53 +20,94 @@ import {
 } from "@mui/icons-material";
 import PermDataSettingIcon from "@mui/icons-material/PermDataSetting";
 import { useRouter, usePathname } from "next/navigation";
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
 
-const menuItems = [
-  {
-    label: "Quản lý Doanh nghiệp",
-    icon: <Business />,
-    path: "/dashboard/department",
-  },
+type MenuItem = {
+  label: string;
+  icon: React.ReactNode;
+  path: string;
+  permissions: RoleType[];
+};
+
+const allMenuItems: MenuItem[] = [
   {
     label: "Quản lý Doanh nghiệp",
     icon: <Business />,
     path: "/dashboard/departments",
+    permissions: [
+      RoleType.ADMIN_G_DEPARTMENT_VIEW,
+      RoleType.ADMIN_G_DEPARTMENT_CREATE,
+      RoleType.ADMIN_G_DEPARTMENT_UPDATE,
+      RoleType.ADMIN_G_DEPARTMENT_DELETE,
+    ],
   },
   {
     label: "Phân quyền",
     icon: <Security />,
     path: "/dashboard/permission",
+    permissions: [], // Không giới hạn quyền
   },
   {
     label: "Vai trò",
     icon: <People />,
     path: "/dashboard/roles",
+    permissions: [
+      RoleType.ADMIN_C_ROLE_VIEW,
+      RoleType.ADMIN_C_ROLE_CREATE,
+      RoleType.ADMIN_C_ROLE_UPDATE,
+      RoleType.ADMIN_C_ROLE_DELETE,
+    ],
   },
   {
     label: "Tài khoản",
     icon: <AccountCircle />,
     path: "/dashboard/users",
+    permissions: [
+      RoleType.ADMIN_G_USER_VIEW,
+      RoleType.ADMIN_G_USER_CREATE,
+      RoleType.ADMIN_G_USER_UPDATE,
+      RoleType.ADMIN_G_USER_DELETE,
+    ],
   },
   {
     label: "Cấu hình báo cáo",
     icon: <PermDataSettingIcon />,
     path: "/dashboard/reportconfiguration",
+    permissions: [
+      RoleType.ADMIN_G_REPORT_VIEW,
+      RoleType.ADMIN_G_REPORT_CREATE,
+      RoleType.ADMIN_G_REPORT_UPDATE,
+    ],
   },
   {
     label: "Báo cáo ATVSLĐ",
     icon: <Report />,
     path: "/dashboard/reports",
+    permissions: [RoleType.ADMIN_G_REPORT_VIEW],
   },
 ];
+
+// Hàm kiểm tra xem user có bất kỳ quyền nào phù hợp không
+const hasPermission = (required: RoleType[], userPerms: string[]): boolean => {
+  if (required.length === 0) return true;
+  return required.some((r) => userPerms.includes(r));
+};
 
 const Departmentbar = () => {
   const [open, setOpen] = React.useState(true);
   const router = useRouter();
   const pathname = usePathname();
+  const { user } = useAuth();
 
-  const toggleSubMenu = () => {
-    setOpen(!open);
-  };
+  const userPermissions: string[] =
+    user?.role?.subPermissions?.map((p) => p.code) ?? [];
+
+  const visibleMenuItems = allMenuItems.filter((item) =>
+    hasPermission(item.permissions, userPermissions)
+  );
+
+  const toggleSubMenu = () => setOpen(!open);
 
   return (
     <List component="nav">
@@ -80,9 +121,8 @@ const Departmentbar = () => {
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
-          {menuItems.map((item) => {
+          {visibleMenuItems.map((item) => {
             const isActive = pathname === item.path;
-
             return (
               <ListItemButton
                 key={item.path}

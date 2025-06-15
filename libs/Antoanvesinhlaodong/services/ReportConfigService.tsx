@@ -1,38 +1,33 @@
 "use client";
 
-import axios from "axios";
+import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { ReportConfigFilterModel } from "@libs/shared/core/models/report-config/report-config-filter.model";
 import { ReportConfigModel } from "@libs/shared/core/models/report-config/report-config.model";
-import Cookies from "js-cookie";
 import { CreateReportConfigModel } from "@libs/shared/core/models/report-config/create-report-config.model";
 import { UpdateReportConfigModel } from "@libs/shared/core/models/report-config/update-report-config.model";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const TOKEN = Cookies.get("accessToken");
-
 const ReportConfigService = {
-  // getAll: async (): Promise<ReportModel[]> => {
-  //   try {
-  //     const response = await axios.get(`${API_URL}/api/report-configs`);
+  getAll: async (): Promise<ReportConfigModel[]> => {
+    try {
+      const response = await axiosInstance.get(`${API_URL}/api/report-configs`);
 
-  //     console.table(response);
+      console.table(response);
 
-  //     return response.data;
-  //   } catch (error) {
-  //     console.error("Fail to get all report", error);
-  //     return [];
-  //   }
-  // },
+      return response.data;
+    } catch (error) {
+      console.error("Fail to get all report", error);
+      return [];
+    }
+  },
   getById: async (id: string): Promise<ReportConfigModel> => {
     try {
-      const response = await axios.get(`${API_URL}/api/report-configs/${id}`, {
-        headers: {
-          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
-        },
-      });
+      const response = await axiosInstance.get(
+        `${API_URL}/api/report-configs/${id}`
+      );
       console.log(response);
       return response.data;
     } catch (error) {
@@ -42,11 +37,10 @@ const ReportConfigService = {
   },
   create: async (data: CreateReportConfigModel): Promise<ReportConfigModel> => {
     try {
-      const response = await axios.post(`${API_URL}/api/report-configs`, data, {
-        headers: {
-          Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
-        },
-      });
+      const response = await axiosInstance.post(
+        `${API_URL}/api/report-configs`,
+        data
+      );
       console.table(response);
       return response.data;
     } catch (error) {
@@ -56,15 +50,10 @@ const ReportConfigService = {
   },
   checkYear: async (year: number): Promise<boolean> => {
     try {
-      const response = await axios.post(
+      const response = await axiosInstance.post(
         `${API_URL}/api/report-configs/check-year`,
         {
           year: year,
-        },
-        {
-          headers: {
-            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
-          },
         }
       );
 
@@ -80,14 +69,9 @@ const ReportConfigService = {
     data: UpdateReportConfigModel
   ): Promise<ReportConfigModel> => {
     try {
-      const response = await axios.put(
+      const response = await axiosInstance.put(
         `${API_URL}/api/report-configs/${id}`,
-        data,
-        {
-          headers: {
-            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
-          },
-        }
+        data
       );
       console.table(response);
       return response.data;
@@ -98,14 +82,8 @@ const ReportConfigService = {
   },
   active: async (id: string): Promise<boolean> => {
     try {
-      const response = await axios.put(
-        `${API_URL}/api/report-configs/${id}/active`,
-        {},
-        {
-          headers: {
-            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
-          },
-        }
+      const response = await axiosInstance.put(
+        `${API_URL}/api/report-configs/${id}/active`
       );
 
       console.log("active");
@@ -129,12 +107,9 @@ const ReportConfigService = {
         }).filter(([, val]) => val !== undefined)
       );
 
-      const response = await axios.get<PageResponse<ReportConfigModel>>(
+      const response = await axiosInstance.get<PageResponse<ReportConfigModel>>(
         `${API_URL}/api/report-configs/search`,
         {
-          headers: {
-            Authorization: TOKEN ? `Bearer ${TOKEN}` : "",
-          },
           params,
         }
       );

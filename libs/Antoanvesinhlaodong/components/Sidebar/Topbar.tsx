@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+
 import Image from "next/image";
 import LogoCNXH from "@images/logo_CHXHCNVN.png";
 
@@ -9,17 +10,23 @@ import { Menu } from "@mui/icons-material";
 import Departmentbar from "@libs/components/Sidebar/Departmentbar";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 
-import Cookies from "js-cookie";
+// import AuthContext from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+
 import { useRouter } from "next/navigation";
+
+import Cookies from "js-cookie";
 
 const boxInfoSx = {
   display: "flex",
   alignItems: "center",
-  justifyContent: "space-around",
+  justifyContent: "space-evenly",
   gap: 1,
   borderTop: "1px solid #ccc",
   borderBottom: "1px solid #ccc",
   padding: "10px 0",
+  borderradius: "8px",
 };
 
 const drawerSx = {
@@ -38,25 +45,9 @@ const typographySx = {
   alignItems: "center",
 };
 export default function Topbar() {
-  // const [role, setRole] = React.useState("user");
   const router = useRouter();
 
-  const logout = () => {
-    try {
-      // Xóa accessToken khỏi cookie
-      Cookies.remove("accessToken");
-
-      // (Tùy chọn) Xóa các cookie khác nếu cần
-      // Cookies.remove('refreshToken'); // Ví dụ: nếu có refreshToken
-
-      // (Tùy chọn) Chuyển hướng về trang đăng nhập
-      router.push("/login");
-
-      console.log("Đã đăng xuất thành công và xóa token.");
-    } catch (error) {
-      console.error("Lỗi khi đăng xuất:", error);
-    }
-  };
+  const { user } = useAuth();
 
   return (
     <Drawer variant="permanent" anchor="left" sx={drawerSx}>
@@ -78,14 +69,47 @@ export default function Topbar() {
 
       {/* Info */}
       <Box sx={boxInfoSx}>
-        <Button onClick={logout}>
-          <Image src={LogoCNXH} alt="Logo" width={40} height={40} />
+        <Button
+          onClick={() => {
+            Cookies.remove("accessToken");
+
+            Cookies.remove("refresh_token");
+
+            router.push("/login");
+          }}
+          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+        >
+          <Image
+            src={user?.avatar ?? LogoCNXH}
+            alt="Logo"
+            width={40}
+            height={40}
+            style={{ borderRadius: "50%" }}
+          />
           <Typography fontSize={14} fontWeight="bold" sx={{ display: "flex" }}>
-            Phan Thanh Tung
+            {user?.fullName}
           </Typography>
           <ArrowForwardIosIcon />
         </Button>
       </Box>
+
+      {/* <Box sx={boxInfoSx}>
+        <Button
+          onClick={() => {
+            Cookies.remove("accessToken");
+
+            Cookies.remove("refresh_token");
+
+            router.push("/login");
+          }}
+        >
+          <Image src={LogoCNXH ?? ""} alt="Logo" width={40} height={40} />
+          <Typography fontSize={14} fontWeight="bold" sx={{ display: "flex" }}>
+            {"Nguyen Thanh Tung"}
+          </Typography>
+          <ArrowForwardIosIcon />
+        </Button>
+      </Box> */}
     </Drawer>
   );
 }

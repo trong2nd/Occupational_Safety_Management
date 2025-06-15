@@ -12,10 +12,7 @@ const Departments = () => {
   const isCofirm = searchParams.get("confirm");
   const isView = searchParams.get("view");
 
-  useEffect(() => {
-    // console.log("isAdd:", isAdd); // Debug giá trị isAdd
-    // console.log("isAdd:", isCofirm); // Debug giá trị is
-  }, [isAdd, isCofirm]);
+  useEffect(() => {}, [isAdd, isCofirm]);
 
   return (
     <>

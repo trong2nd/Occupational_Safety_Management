@@ -31,7 +31,6 @@ import { ReportConfigModel } from "@libs/shared/core/models/report-config/report
 import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
 
 import { formatInTimeZone } from "date-fns-tz";
-import { set } from "lodash";
 
 export const tableCellHeadSx = {
   fontSize: "14px",
@@ -254,6 +253,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                       } else if (!isNaN(Number(val))) {
                         setYearReportSearch(Number(val));
                       }
+                      setPage(0);
                     }}
                     value={yearReportSearch}
                     sx={{ fieldSx, backgroundcolor: "#ffffff" }}
@@ -272,7 +272,10 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                     size="small"
                     sx={{ fieldSx, backgroundcolor: "#ffffff" }}
                     value={nameReportSearch}
-                    onChange={(e) => setNameReportSearch(e.target.value)}
+                    onChange={(e) => {
+                      setNameReportSearch(e.target.value);
+                      setPage(0);
+                    }}
                     FormHelperTextProps={{ sx: { marginBottom: -1 } }}
                   >
                     <MenuItem value="">Tên báo cáo</MenuItem>
@@ -293,9 +296,10 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                     size="small"
                     sx={{ fieldSx, backgroundcolor: "#ffffff" }}
                     value={periodReportSearch}
-                    onChange={(e) =>
-                      setPeriodReportSearch(e.target.value as PeriodReport)
-                    }
+                    onChange={(e) => {
+                      setPeriodReportSearch(e.target.value as PeriodReport);
+                      setPage(0);
+                    }}
                     FormHelperTextProps={{ sx: { marginBottom: -1 } }}
                   >
                     <MenuItem value="">Kỳ báo cáo</MenuItem>
@@ -313,9 +317,10 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                       value={startTimeSearch}
-                      onChange={(newValue) =>
-                        setStartTimeSearch(newValue as Date)
-                      }
+                      onChange={(newValue) => {
+                        setStartTimeSearch(newValue as Date);
+                        setPage(0);
+                      }}
                       sx={fieldSx}
                       format="dd/MM/yyyy"
                       slotProps={{
@@ -334,9 +339,10 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                       value={endTimeSearch}
-                      onChange={(newValue) =>
-                        setEndTimeSearch(newValue as Date)
-                      }
+                      onChange={(newValue) => {
+                        setEndTimeSearch(newValue as Date);
+                        setPage(0);
+                      }}
                       sx={fieldSx}
                       format="dd/MM/yyyy"
                       slotProps={{
@@ -351,7 +357,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
-                  {/* <Autocomplete
+                  <Autocomplete
                     disablePortal
                     options={["Active", "Inactive"]}
                     value={
@@ -359,7 +365,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                         ? "Active"
                         : activeSearch === false
                         ? "Inactive"
-                        : undefined // hoặc "", tránh dùng null
+                        : ""
                     }
                     onChange={(_, newValue) => {
                       if (newValue === "Active") {
@@ -369,49 +375,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                       } else {
                         setActiveSearch(null);
                       }
-                    }}
-                    sx={{
-                      width: "100%", // vẫn chiếm toàn bộ TableCell
-                      "& .MuiInputBase-root": {
-                        width: "100%",
-                        minWidth: 120, // đảm bảo độ rộng tối thiểu không thay đổi
-                      },
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        size="small"
-                        fullWidth
-                        placeholder="Trạng thái"
-                        sx={{
-                          ...fieldSx,
-                          "& .MuiInputBase-input": {
-                            textOverflow: "ellipsis",
-                          },
-                        }}
-                      />
-                    )}
-                    isOptionEqualToValue={(option, value) => option === value}
-                  /> */}
-
-                  <Autocomplete
-                    disablePortal
-                    options={["Active", "Inactive"]}
-                    value={
-                      activeSearch === true
-                        ? "Active"
-                        : activeSearch === false
-                        ? "Inactive"
-                        : "" // Change undefined to "" for consistent controlled behavior
-                    }
-                    onChange={(_, newValue) => {
-                      if (newValue === "Active") {
-                        setActiveSearch(true);
-                      } else if (newValue === "Inactive") {
-                        setActiveSearch(false);
-                      } else {
-                        setActiveSearch(null); // Still set to null, but Autocomplete handles "" as unselected controlled
-                      }
+                      setPage(0);
                     }}
                     sx={{
                       width: "100%",

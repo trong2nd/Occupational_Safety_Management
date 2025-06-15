@@ -1,5 +1,5 @@
 "use client";
-import axios from "axios";
+import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { UserModel } from "@libs/shared/core/models/user/user.model";
 import { CreateUserModel } from "@libs/shared/core/models/user/create-user.model";
@@ -14,7 +14,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const UserService = {
   getAll: async (): Promise<UserModel[]> => {
     try {
-      const response = await axios.get(`${API_URL}/api/users`);
+      const response = await axiosInstance.get(`${API_URL}/api/users`);
 
       // console.table(response.data);
       return response.data;
@@ -25,7 +25,8 @@ const UserService = {
   },
   getById: async (id: string): Promise<UserModel> => {
     try {
-      const response = await axios.get(`${API_URL}/api/users/${id}`);
+      const response = await axiosInstance.get(`${API_URL}/api/users/${id}`);
+
       // console.log(response);
       return response.data;
     } catch (error) {
@@ -35,7 +36,7 @@ const UserService = {
   },
   create: async (data: CreateUserModel): Promise<UserModel> => {
     try {
-      const response = await axios.post(`${API_URL}/api/users`, data);
+      const response = await axiosInstance.post(`${API_URL}/api/users`, data);
       return response.data;
     } catch (error) {
       console.error("Failed to create user:", error);
@@ -44,9 +45,12 @@ const UserService = {
   },
   checkEmail: async (email: string): Promise<boolean> => {
     try {
-      const response = await axios.post(`${API_URL}/api/users/check-email`, {
-        email: email,
-      });
+      const response = await axiosInstance.post(
+        `${API_URL}/api/users/check-email`,
+        {
+          email: email,
+        }
+      );
 
       console.log(response.data);
 
@@ -58,9 +62,12 @@ const UserService = {
   },
   checkAccount: async (account: string): Promise<boolean> => {
     try {
-      const response = await axios.post(`${API_URL}/api/users/check-account`, {
-        account: account,
-      });
+      const response = await axiosInstance.post(
+        `${API_URL}/api/users/check-account`,
+        {
+          account: account,
+        }
+      );
 
       // console.log(response.data);
 
@@ -75,7 +82,10 @@ const UserService = {
     update: UpdateUserModel
   ): Promise<UpdateUserModel> => {
     try {
-      const response = await axios.put(`${API_URL}/api/users/${id}`, update);
+      const response = await axiosInstance.put(
+        `${API_URL}/api/users/${id}`,
+        update
+      );
 
       return response.data;
     } catch (error) {
@@ -85,7 +95,9 @@ const UserService = {
   },
   active: async (id: string): Promise<boolean> => {
     try {
-      const response = await axios.put(`${API_URL}/api/users/${id}/active`);
+      const response = await axiosInstance.put(
+        `${API_URL}/api/users/${id}/active`
+      );
 
       // console.log("active");
       return response.data;
@@ -96,7 +108,7 @@ const UserService = {
   },
   resetPassword: async (id: string): Promise<ChangePwUserModel> => {
     try {
-      const response = await axios.put(
+      const response = await axiosInstance.put(
         `${API_URL}/api/users/${id}/reset-password`
       );
 
@@ -109,7 +121,7 @@ const UserService = {
   },
   delete: async (selectedIds: string[]): Promise<boolean> => {
     try {
-      await axios.delete(`${API_URL}/api/users`, {
+      await axiosInstance.delete(`${API_URL}/api/users`, {
         data: { ids: selectedIds },
       });
       return true;
@@ -130,7 +142,7 @@ const UserService = {
         }).filter(([, val]) => val !== undefined)
       );
 
-      const response = await axios.get<PageResponse<UserModel>>(
+      const response = await axiosInstance.get<PageResponse<UserModel>>(
         `${API_URL}/api/users/search`,
         {
           params,
@@ -148,7 +160,7 @@ const UserService = {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await axios.post(
+      const response = await axiosInstance.post(
         `${API_URL}/api/users/import/excel`,
         formData,
         {
@@ -178,14 +190,16 @@ const UserService = {
   exportExcel: async (selectedIds: string[]): Promise<boolean> => {
     // console.log(selectedIds);
     try {
-      const response = await axios.get(`${API_URL}/api/users/export/excel`, {
-        params: { ids: selectedIds }, // gửi danh sách id như query string
-        paramsSerializer: (params) => {
-          // Tùy backend, nếu nó nhận kiểu: ?ids=1&ids=2&ids=3
-          return params.ids.map((id: string) => `ids=${id}`).join("&");
-        },
-        responseType: "blob",
-      });
+      const response = await axiosInstance.get(
+        `${API_URL}/api/users/export/excel`,
+        {
+          params: { ids: selectedIds },
+          paramsSerializer: (params) => {
+            return params.ids.map((id: string) => `ids=${id}`).join("&");
+          },
+          responseType: "blob",
+        }
+      );
 
       const blob = new Blob([response.data], {
         type: response.headers["content-type"],
@@ -246,30 +260,3 @@ const UserService = {
 };
 
 export default UserService;
-
-// const handleExport = async () => {
-//   const blob = await UserService.exportExcel({
-//     page: 1,
-//     limit: 100,
-//     sortBy: "fullName",
-//     sortOrder: "asc",
-//     fullName: "",
-//     account: "",
-//     email: "",
-//     jobTitle: "",
-//     roleId: "some-role-id",
-//     active: true,
-//   });
-
-//   if (blob) {
-//     const url = window.URL.createObjectURL(new Blob([blob]));
-//     const link = document.createElement("a");
-//     link.href = url;
-//     link.setAttribute("download", "users.xlsx");
-//     document.body.appendChild(link);
-//     link.click();
-//     link.remove();
-//   } else {
-//     alert("Export thất bại!");
-//   }
-// };
