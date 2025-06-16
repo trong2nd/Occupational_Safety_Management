@@ -22,6 +22,9 @@ import CryptoJS from "crypto-js";
 import Cookies from "js-cookie";
 
 import { useRouter } from "next/navigation";
+import { jwtDecode } from "jwt-decode";
+import { DecodedToken } from "../../../../middleware";
+import { UserType } from "@libs/shared/core/enums/user-type.enum";
 
 const Secret_key = process.env.SECRET_KEY ?? "default-secret-key";
 
@@ -69,26 +72,34 @@ const Login: React.FC<FieldProps> = ({
 
   const handleLogin = async () => {
     if (!username || !password) {
+      console.log("Missing username or password");
       setDisplayField(DisplayFieldType.MissUsernamePassword);
       return;
     }
 
+    if (password.length < 8) {
+      console.log("Password must be at least 8 characters");
+      setDisplayField(DisplayFieldType.PasswordLength);
+      return;
+    }
+
     try {
-      const data = new LoginModel(username, password);
+      const loginData = new LoginModel(username.trim(), password.trim());
 
-      const res = await AuthService.login(data);
+      const response = await AuthService.login(loginData);
 
-      if (!res) {
+      if (!response || !response.access_token) {
         setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
-        setUsername("");
-        setPassword("");
-
         return;
       }
 
-      console.log(res);
+      console.log(" Login", username, password);
 
-      Cookies.set("accessToken", res.access_token, {
+      console.log("Access token: Login", response.access_token);
+
+      Cookies.remove("accessToken");
+
+      Cookies.set("accessToken", response.access_token, {
         expires: 1,
         path: "/",
         sameSite: "lax",
@@ -97,11 +108,10 @@ const Login: React.FC<FieldProps> = ({
 
       if (remember) {
         const encryptedPassword = CryptoJS.AES.encrypt(
-          data.password,
+          password,
           Secret_key
         ).toString();
-
-        localStorage.setItem("savedAccount", data.account);
+        localStorage.setItem("savedAccount", username);
         localStorage.setItem("savedPassword", encryptedPassword);
         localStorage.setItem("savedRemember", "true");
       } else {
@@ -110,7 +120,15 @@ const Login: React.FC<FieldProps> = ({
         localStorage.removeItem("savedRemember");
       }
 
-      router.push("/dashboard/departments");
+      const user = jwtDecode<DecodedToken>(response.access_token);
+
+      if (user.type === UserType.ADMIN) {
+        router.push("/dashboard/departments");
+        return;
+      }
+      router.push("/dashboard/reports");
+
+      // router.refresh();
     } catch (error) {
       console.error(error);
       setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
@@ -119,6 +137,7 @@ const Login: React.FC<FieldProps> = ({
       setPassword("");
     }
   };
+
   const styleLogin =
     "flex xl:justify-center items-center justify-center m-auto verscroll-y-none fixed inset-0 w-screen h-screen overflow-hidden bg-white z-60";
 
@@ -136,6 +155,14 @@ const Login: React.FC<FieldProps> = ({
             onClose={() => setDisplayField("")}
           />
         </>
+      )}
+      {displayField === DisplayFieldType.PasswordLength && (
+        <Field
+          type={status}
+          message={FieldMessages.PasswordLength}
+          caseType={DisplayFieldType.PasswordLength}
+          onClose={() => setDisplayField("")}
+        />
       )}
 
       {displayField === DisplayFieldType.IncorrectUsernamePassword && (

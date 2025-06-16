@@ -7,6 +7,8 @@ import { PageResponse } from "@libs/shared/core/models/page/page-response.model"
 import { UpdateDepartmentModel } from "@libs/shared/core/models/department/update-department.model";
 import { FileResponseModel } from "@libs/shared/core/models/file/file-response.model";
 
+import Cookies from "js-cookie";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const DepartmentService = {
@@ -149,6 +151,8 @@ export const DepartmentService = {
           page: filters.page ?? 1,
         }).filter(([v]) => v !== undefined)
       );
+
+      console.log("token axios 3 ", Cookies.get("accessToken"));
 
       const response = await axiosInstance.get<PageResponse<DepartmentModel>>(
         `${API_URL}/api/departments/search`,

@@ -32,6 +32,9 @@ import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
 
 import { formatInTimeZone } from "date-fns-tz";
 
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+
 export const tableCellHeadSx = {
   fontSize: "14px",
   fontWeight: "bold",
@@ -49,6 +52,15 @@ const widthTableHead = {
   status: 125,
 };
 
+const tableCellColumnSx = {
+  ...tableCellSx,
+  color: "#919EABCC",
+  width: 34,
+  height: 34,
+  cursor: "pointer",
+  "&:hover": { color: "var(--color-primary)" },
+};
+
 interface ContentProps {
   refreshFlag: boolean;
   setRefreshFlag: React.Dispatch<React.SetStateAction<boolean>>;
@@ -56,6 +68,8 @@ interface ContentProps {
 
 const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
   const router = useRouter();
+
+  const { hasPermission } = useAuth();
 
   const [page, setPage] = useState<number>(0); // 0-based index
   const [limit, setLimit] = useState<number>(10);
@@ -191,7 +205,6 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                 <TableCell
                   sx={tableCellHeadSx}
                   width={widthTableHead.operation}
-                  // padding="checkbox"
                 >
                   Thao tác
                 </TableCell>
@@ -403,31 +416,32 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                 </TableCell>
               </TableRow>
             </TableHead>
+
             <TableBody>
               {reportconfig?.items?.map((row) => {
                 return (
                   // Column edit
                   <TableRow key={row.id}>
-                    <TableCell
-                      sx={{
-                        ...tableCellSx,
-                        color: "#919EABCC",
-                        width: 34,
-                        height: 34,
-                        cursor: "pointer",
-                        "&:hover": { color: "var(--color-primary)" },
-                      }}
-                      onClick={() => {
-                        router.push(
-                          "/dashboard/reportconfiguration?edit&id=" + row.id
-                        );
+                    {hasPermission(RoleType.ADMIN_G_REPORT_UPDATE) ? (
+                      <TableCell
+                        sx={tableCellColumnSx}
+                        width={widthTableHead.operation}
+                        onClick={() => {
+                          router.push(
+                            "/dashboard/reportconfiguration?edit&id=" + row.id
+                          );
 
-                        setOpenDialog(true);
-                      }}
-                      width={widthTableHead.operation}
-                    >
-                      <CreateIcon />
-                    </TableCell>
+                          setOpenDialog(true);
+                        }}
+                      >
+                        <CreateIcon />
+                      </TableCell>
+                    ) : (
+                      <TableCell
+                        sx={tableCellColumnSx}
+                        width={widthTableHead.operation}
+                      ></TableCell>
+                    )}
                     {/* Column years */}
                     <TableCell
                       sx={tableCellSx}
@@ -464,12 +478,14 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                     </TableCell>
 
                     <TableCell sx={tableCellSx} width={widthTableHead.status}>
-                      <Switch
-                        checked={row.active}
-                        onChange={() => {
-                          handleStatus(row.id);
-                        }}
-                      />
+                      {hasPermission(RoleType.ADMIN_G_REPORT_UPDATE) && (
+                        <Switch
+                          checked={row.active}
+                          onChange={() => {
+                            handleStatus(row.id);
+                          }}
+                        />
+                      )}
                     </TableCell>
                   </TableRow>
                 );

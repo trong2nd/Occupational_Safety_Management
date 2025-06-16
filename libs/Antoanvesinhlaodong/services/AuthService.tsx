@@ -35,10 +35,12 @@ export const AuthService = {
 
       return response.data;
     } catch (error) {
-      console.error(error);
+      console.log(error);
+
       return {} as JwtResponse;
     }
   },
+
   refeshToken: async (): Promise<JwtResponse> => {
     try {
       const response = await axios.post(

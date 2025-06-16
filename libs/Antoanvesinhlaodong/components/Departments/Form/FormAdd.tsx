@@ -243,8 +243,10 @@ const FormAdd = () => {
 
     console.log(isValidTax);
 
-    if ((isValidTax && isAdd) || !isView)
+    if ((isValidTax && isAdd) || isView) {
+      console.log("isValidTax");
       newErrors.taxForm = "Mã số thuế đã tồn tại";
+    }
 
     const isEmailExists = await DepartmentService.checkEmail(email);
 

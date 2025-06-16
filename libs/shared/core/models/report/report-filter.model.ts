@@ -1,55 +1,50 @@
-import { IsDate, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
-import { PageFilter } from 'libs/shared/core/models/page/page-filter.model';
-import { ApiProperty } from '@nestjs/swagger';
-import { PeriodReport } from 'libs/shared/core/enums/period-report.enum';
-import { Type } from 'class-transformer';
-import { ReportStatus } from 'libs/shared/core/enums/report-status.enum';
+import { PageFilter } from "@libs/shared/core/models/page/page-filter.model";
+import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
+
+import { ReportStatus } from "@libs/shared/core/enums/report-status.enum";
 
 export class ReportFilterModel extends PageFilter {
-  @ApiProperty()
-  @IsUUID()
   departmentId: string;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
-  year?: string;
+  year: string;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
   departmentName?: string;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsEnum(PeriodReport)
   period?: PeriodReport;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsEnum(ReportStatus)
   status?: ReportStatus;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsDate()
-  @Type(() => Date)
   startDate?: Date;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsDate()
-  @Type(() => Date)
   endDate?: Date;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsDate()
-  @Type(() => Date)
   updatedDate?: Date;
 
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
   updatedBy?: string;
+
+  constructor(
+    departmentId: string,
+    year: string,
+    page?: number,
+    limit?: number,
+    sortOrder?: "ASC" | "DESC",
+    departmentName?: string,
+    period?: PeriodReport,
+    status?: ReportStatus,
+    startDate?: Date,
+    endDate?: Date,
+    updatedDate?: Date,
+    updatedBy?: string
+  ) {
+    super(page, limit, sortOrder);
+    this.departmentId = departmentId;
+    this.year = year;
+    this.departmentName = departmentName;
+    this.period = period;
+    this.status = status;
+    this.startDate = startDate;
+    this.endDate = endDate;
+    this.updatedDate = updatedDate;
+    this.updatedBy = updatedBy;
+  }
 }

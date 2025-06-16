@@ -33,12 +33,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UserInfoModel | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  //   const router = useRouter();
 
   useEffect(() => {
     const fetchUserInfo = async () => {
       try {
         const token = Cookies.get("accessToken");
+
         if (!token) {
           setIsLoading(false);
           return;

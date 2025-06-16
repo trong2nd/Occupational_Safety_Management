@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation";
 import ReportConfigDialog from "../Dialog/ReportConfigDialog";
 import { ReportConfigModel } from "@libs/shared/core/models/report-config/report-config.model";
 
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+
 const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -65,37 +68,7 @@ const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
   const router = useRouter();
   const [openDialog, setOpenDialog] = useState(false);
 
-  // Dialog notification
-  //   const [openDialogImport, setOpenDialogImport] = useState(false);
-  //   const [messageError, setMessageError] = useState<string>("");
-
-  //   const search = async (filter: UserFilterModel) => {
-  //     const response = await UserService.search(filter);
-
-  //     // console.log(response);
-  //     // onImportSuccess(response.items || []);
-  //     // setUsers(response.items || []);
-  //     // setUserPage(response);
-
-  //     // setPage(response.page - 1);
-  //     // setRowsPerPage(response.limit);
-  //   };
-
-  //   const handleSearch = () => {
-  //     const filter = new UserFilterModel(
-  //       1,
-  //       10,
-  //       "DESC",
-  //       "",
-  //       "",
-  //       "",
-  //       "",
-  //       undefined,
-  //       undefined // Nếu null thì không truyền
-  //     );
-
-  //     search(filter);
-  //   };
+  const { hasPermission } = useAuth();
 
   return (
     <>
@@ -105,17 +78,19 @@ const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
         </Typography>
 
         <Box sx={boxHeaderSxIn}>
-          <Button
-            onClick={() => {
-              router.push(`/dashboard/reportconfiguration?add`);
-              setOpenDialog(true);
-            }}
-            variant="contained"
-            startIcon={<Add />}
-            sx={buttonNewAddSx}
-          >
-            Thêm mới
-          </Button>
+          {hasPermission(RoleType.ADMIN_G_REPORT_CREATE) && (
+            <Button
+              onClick={() => {
+                router.push(`/dashboard/reportconfiguration?add`);
+                setOpenDialog(true);
+              }}
+              variant="contained"
+              startIcon={<Add />}
+              sx={buttonNewAddSx}
+            >
+              Thêm mới
+            </Button>
+          )}
         </Box>
       </Box>
 

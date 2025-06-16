@@ -5,10 +5,16 @@ import { boxSx } from "../role/Role";
 import { Box } from "@mui/material";
 import Header from "@libs/Antoanvesinhlaodong/components/ReportConfig/Header/Header";
 import Content from "@libs/Antoanvesinhlaodong/components/ReportConfig/Content/Content";
-// import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
-
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import LoadingScreen from "@libs/Antoanvesinhlaodong/components/Dialog/LoadingScreen";
 const ReportConfig = () => {
   const [refreshFlag, setRefreshFlag] = useState(false);
+
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return <LoadingScreen isLoading={isLoading} />;
+  }
 
   return (
     <>

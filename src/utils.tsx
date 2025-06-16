@@ -11,4 +11,30 @@ function isValidPhone(phone: string): boolean {
   return true;
 }
 
-export { isValidEmail, isValidPhone };
+function isTodayWithinRangeRaw(startDate: string, endDate: string): boolean {
+  const today = new Date();
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  return today > start && today < end;
+}
+
+function isPrevEndDateOfBussinessDay(
+  dateCreated: Date,
+  endDate: Date
+): boolean {
+  return dateCreated < endDate;
+}
+function isNextEndDateOfBussinessDay(
+  dateCreated: Date,
+  endDate: Date
+): boolean {
+  return dateCreated > endDate;
+}
+
+export {
+  isValidEmail,
+  isValidPhone,
+  isTodayWithinRangeRaw,
+  isPrevEndDateOfBussinessDay,
+  isNextEndDateOfBussinessDay,
+};

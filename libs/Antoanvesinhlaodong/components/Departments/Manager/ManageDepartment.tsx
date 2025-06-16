@@ -35,8 +35,12 @@ import { DepartmentFilterModel } from "@libs/shared/core/models/department/depar
 import NotificationDialog from "@libs/components/Dialog/ImportExportDialog";
 import { tableCellHeadSx } from "../../Roles/content/Content";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+
 import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 
+import Cookies from "js-cookie";
+import LoadingScreen from "../../Dialog/LoadingScreen";
 // Styles
 const typographySx = {
   fontSize: "14px",
@@ -236,8 +240,26 @@ const ManageDepartment = () => {
       setDepartmentPage(res);
     }
   };
+
+  const loutOut = () => {
+    Cookies.remove("accessToken");
+
+    Cookies.remove("refresh_token");
+
+    router.push("/login");
+  };
+
   useEffect(() => {
-    fetchData(new DepartmentFilterModel(1, 10));
+    // loutOut();
+    if (
+      Cookies.get("accessToken") !== undefined &&
+      Cookies.get("accessToken") !== null
+    ) {
+      console.log("token axios 2 ", Cookies.get("accessToken"));
+      fetchData(new DepartmentFilterModel(1, 10));
+    } else {
+      loutOut();
+    }
   }, []);
 
   // Xử lý tìm kiếm khi triggerSearch hoặc phân trang thay đổi
@@ -310,7 +332,7 @@ const ManageDepartment = () => {
 
   // Handle status toggle
   const handleToggleStatus = async (id: string) => {
-    if (!hasPermission("ADMIN_C_DEPARTMENT_UPDATE")) {
+    if (!hasPermission(RoleType.ADMIN_G_DEPARTMENT_UPDATE)) {
       setTitle("Thông báo");
       setMessage("Bạn không có quyền thay đổi trạng thái");
       setSeverity(severityType.error);
@@ -330,7 +352,7 @@ const ManageDepartment = () => {
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (!hasPermission("ADMIN_C_DEPARTMENT_CREATE")) {
+    if (!hasPermission(RoleType.ADMIN_G_DEPARTMENT_CREATE)) {
       setTitle("Thông báo");
       setMessage("Bạn không có quyền nhập file");
       setSeverity(severityType.error);
@@ -367,7 +389,7 @@ const ManageDepartment = () => {
   };
 
   const handleExportList = async () => {
-    if (!hasPermission("ADMIN_C_DEPARTMENT_VIEW")) {
+    if (!hasPermission(RoleType.ADMIN_G_DEPARTMENT_VIEW)) {
       setTitle("Thông báo");
       setMessage("Bạn không có quyền xuất danh sách");
       setSeverity(severityType.error);
@@ -389,219 +411,223 @@ const ManageDepartment = () => {
     }
   };
 
-  if (isLoading) {
-    return <Box>Đang tải...</Box>;
-  }
-
   return (
-    <Box p={2} width="100%" height="100vh" overflow="auto" sx={boxSxMain}>
-      <Box sx={boxHeaderSxOut}>
-        <Typography sx={typographyHeaderSx}>Danh sách doanh nghiệp</Typography>
-        <Box sx={boxHeaderSxIn}>
-          {hasPermission("ADMIN_C_DEPARTMENT_VIEW") && (
-            <Button onClick={handleExportList} sx={buttonExportListSx}>
-              Xuất danh sách
-            </Button>
-          )}
-          {hasPermission("ADMIN_C_DEPARTMENT_CREATE") && (
-            <Button
-              variant="outlined"
-              component="label"
-              startIcon={<PublishIcon />}
-              sx={buttonAddFromFileSx}
-            >
-              Thêm từ file
-              <input type="file" hidden onChange={handleFileChange} />
-            </Button>
-          )}
-          {hasPermission("ADMIN_C_DEPARTMENT_CREATE") && (
-            <Button
-              onClick={() => router.push(`/dashboard/departments?add=true`)}
-              variant="contained"
-              startIcon={<Add />}
-              sx={buttonNewAddSx}
-            >
-              Thêm mới
-            </Button>
-          )}
+    <LoadingScreen isLoading={isLoading}>
+      <Box p={2} width="100%" height="100vh" overflow="auto" sx={boxSxMain}>
+        <Box sx={boxHeaderSxOut}>
+          <Typography sx={typographyHeaderSx}>
+            Danh sách doanh nghiệp
+          </Typography>
+          <Box sx={boxHeaderSxIn}>
+            {hasPermission(RoleType.ADMIN_G_DEPARTMENT_VIEW) && (
+              <Button onClick={handleExportList} sx={buttonExportListSx}>
+                Xuất danh sách
+              </Button>
+            )}
+            {hasPermission(RoleType.ADMIN_G_DEPARTMENT_CREATE) && (
+              <Button
+                variant="outlined"
+                component="label"
+                startIcon={<PublishIcon />}
+                sx={buttonAddFromFileSx}
+              >
+                Thêm từ file
+                <input type="file" hidden onChange={handleFileChange} />
+              </Button>
+            )}
+            {hasPermission(RoleType.ADMIN_G_DEPARTMENT_CREATE) && (
+              <Button
+                onClick={() => router.push(`/dashboard/departments?add=true`)}
+                variant="contained"
+                startIcon={<Add />}
+                sx={buttonNewAddSx}
+              >
+                Thêm mới
+              </Button>
+            )}
+          </Box>
         </Box>
-      </Box>
 
-      {/* Search */}
-      <Box sx={boxTableSx}>
-        <TableContainer
-          component={Paper}
-          sx={{ width: "100%", height: "630px" }}
-        >
-          <Table>
-            <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
-              <TableRow>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.checkBox}>
-                  <Checkbox
-                    checked={
-                      selectedIds.length === departmentPage.items.length &&
-                      departmentPage.items.length > 0
-                    }
-                    onChange={handleSelectAll}
-                    sx={{ width: "30x", height: "30px" }}
-                  />
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
-                  <Typography sx={typographySx}>Tên doanh nghiệp</Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
-                  <Typography sx={typographySx}>Mã số thuế</Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
-                  <Typography sx={typographySx}>
-                    Loại hình kinh doanh
-                  </Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
-                  <Typography sx={typographySx}>
-                    Ngành nghề kinh doanh
-                  </Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
-                  <Typography sx={typographySx}>Quận/ huyện</Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
-                  <Typography sx={typographySx}>Phường/ xã</Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width={tableWidthSx.status}>
-                  <Typography sx={typographySx}>Trạng thái</Typography>
-                </TableCell>
-                <TableCell sx={tableCellHeadSx} width="auto">
-                  <Typography sx={typographySx}>Thao tác</Typography>
-                </TableCell>
-              </TableRow>
+        {/* Search */}
+        <Box sx={boxTableSx}>
+          <TableContainer
+            component={Paper}
+            sx={{ width: "100%", height: "630px" }}
+          >
+            <Table>
+              <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+                <TableRow>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.checkBox}>
+                    {hasPermission(RoleType.ADMIN_G_DEPARTMENT_DELETE) && (
+                      <Checkbox
+                        checked={
+                          selectedIds.length === departmentPage.items.length &&
+                          departmentPage.items.length > 0
+                        }
+                        onChange={handleSelectAll}
+                        sx={{ width: "30x", height: "30px" }}
+                      />
+                    )}
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                    <Typography sx={typographySx}>Tên doanh nghiệp</Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                    <Typography sx={typographySx}>Mã số thuế</Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                    <Typography sx={typographySx}>
+                      Loại hình kinh doanh
+                    </Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                    <Typography sx={typographySx}>
+                      Ngành nghề kinh doanh
+                    </Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                    <Typography sx={typographySx}>Quận/ huyện</Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.name}>
+                    <Typography sx={typographySx}>Phường/ xã</Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width={tableWidthSx.status}>
+                    <Typography sx={typographySx}>Trạng thái</Typography>
+                  </TableCell>
+                  <TableCell sx={tableCellHeadSx} width="auto">
+                    <Typography sx={typographySx}>Thao tác</Typography>
+                  </TableCell>
+                </TableRow>
 
-              <TableRow>
-                <TableCell width={tableWidthSx.checkBox}>
-                  <TextField hidden size="small" fullWidth />
-                </TableCell>
-                <TableCell width={tableWidthSx.name}>
-                  <TextField
-                    value={selectedBussinessName}
-                    onChange={(e) => {
-                      setSelectedBussinessName(e.target.value);
-                      setDepartmentPage((prev) => ({
-                        ...prev,
-                        page: 0,
-                      }));
-                      setTriggerSearch(true);
-                    }}
-                    sx={inputSx}
-                    size="small"
-                    fullWidth
-                  />
-                </TableCell>
-                <TableCell width={tableWidthSx.name}>
-                  <TextField
-                    sx={inputSx}
-                    size="small"
-                    fullWidth
-                    value={selectBussinessTaxCode}
-                    onChange={(e) => {
-                      setSelectBussinessTaxCode(e.target.value);
-                      setDepartmentPage((prev) => ({
-                        ...prev,
-                        page: 0,
-                      }));
-                      setTriggerSearch(true);
-                    }}
-                  />
-                </TableCell>
-                <TableCell width={tableWidthSx.name}>
-                  <FormControl sx={inputSx} size="small" fullWidth>
-                    <Select
-                      value={businessType ?? ""}
+                <TableRow>
+                  <TableCell width={tableWidthSx.checkBox}>
+                    <TextField hidden size="small" fullWidth />
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    <TextField
+                      value={selectedBussinessName}
                       onChange={(e) => {
-                        setBusinessType(e.target.value as BusinessType);
+                        setSelectedBussinessName(e.target.value);
                         setDepartmentPage((prev) => ({
                           ...prev,
                           page: 0,
                         }));
                         setTriggerSearch(true);
                       }}
-                      displayEmpty
-                      inputProps={{ "aria-label": "Without label" }}
-                    >
-                      <MenuItem value="">
-                        <em>Tất cả</em>
-                      </MenuItem>
-                      {Object.entries(BusinessType).map(([key, value]) => (
-                        <MenuItem key={key} value={value}>
-                          {value}
+                      sx={inputSx}
+                      size="small"
+                      fullWidth
+                    />
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    <TextField
+                      sx={inputSx}
+                      size="small"
+                      fullWidth
+                      value={selectBussinessTaxCode}
+                      onChange={(e) => {
+                        setSelectBussinessTaxCode(e.target.value);
+                        setDepartmentPage((prev) => ({
+                          ...prev,
+                          page: 0,
+                        }));
+                        setTriggerSearch(true);
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    <FormControl sx={inputSx} size="small" fullWidth>
+                      <Select
+                        value={businessType ?? ""}
+                        onChange={(e) => {
+                          setBusinessType(e.target.value as BusinessType);
+                          setDepartmentPage((prev) => ({
+                            ...prev,
+                            page: 0,
+                          }));
+                          setTriggerSearch(true);
+                        }}
+                        displayEmpty
+                        inputProps={{ "aria-label": "Without label" }}
+                      >
+                        <MenuItem value="">
+                          <em>Tất cả</em>
                         </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </TableCell>
-                <TableCell width={tableWidthSx.name}>
-                  <TextField
-                    sx={inputSx}
-                    size="small"
-                    fullWidth
-                    value={businessField}
-                    onChange={(e) => {
-                      setBusinessField(e.target.value);
-                      setDepartmentPage((prev) => ({
-                        ...prev,
-                        page: 0,
-                      }));
-                      setTriggerSearch(true);
-                    }}
-                  />
-                </TableCell>
-                <TableCell width={tableWidthSx.name}>
-                  <FormControl sx={inputSx} fullWidth>
-                    <Autocomplete
+                        {Object.entries(BusinessType).map(([key, value]) => (
+                          <MenuItem key={key} value={value}>
+                            {value}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    <TextField
+                      sx={inputSx}
                       size="small"
-                      options={hcmDistricts}
-                      value={selectedDistrict || null}
-                      onChange={(_, value) => {
-                        setSelectedDistrict(value);
-                        setSelectedWard(null); // Reset ward when district changes
+                      fullWidth
+                      value={businessField}
+                      onChange={(e) => {
+                        setBusinessField(e.target.value);
                         setDepartmentPage((prev) => ({
                           ...prev,
                           page: 0,
                         }));
                         setTriggerSearch(true);
                       }}
-                      renderInput={(params) => (
-                        <TextField {...params} placeholder="Chọn quận/huyện" />
-                      )}
                     />
-                  </FormControl>
-                </TableCell>
-                <TableCell width={tableWidthSx.name}>
-                  <FormControl sx={inputSx} fullWidth>
-                    <Autocomplete
-                      size="small"
-                      options={wardOptions}
-                      value={selectedWard || null}
-                      onChange={(_, value) => {
-                        setSelectedWard(value);
-                        setDepartmentPage((prev) => ({
-                          ...prev,
-                          page: 0,
-                        }));
-                        setTriggerSearch(true);
-                      }}
-                      disabled={!selectedDistrict}
-                      renderInput={(params) => (
-                        <TextField {...params} placeholder="Chọn phường/xã" />
-                      )}
-                    />
-                  </FormControl>
-                </TableCell>
-                <TableCell width={tableWidthSx.status}></TableCell>
-                <TableCell width="auto"></TableCell>
-              </TableRow>
-            </TableHead>
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    <FormControl sx={inputSx} fullWidth>
+                      <Autocomplete
+                        size="small"
+                        options={hcmDistricts}
+                        value={selectedDistrict || null}
+                        onChange={(_, value) => {
+                          setSelectedDistrict(value);
+                          setSelectedWard(null); // Reset ward when district changes
+                          setDepartmentPage((prev) => ({
+                            ...prev,
+                            page: 0,
+                          }));
+                          setTriggerSearch(true);
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="Chọn quận/huyện"
+                          />
+                        )}
+                      />
+                    </FormControl>
+                  </TableCell>
+                  <TableCell width={tableWidthSx.name}>
+                    <FormControl sx={inputSx} fullWidth>
+                      <Autocomplete
+                        size="small"
+                        options={wardOptions}
+                        value={selectedWard || null}
+                        onChange={(_, value) => {
+                          setSelectedWard(value);
+                          setDepartmentPage((prev) => ({
+                            ...prev,
+                            page: 0,
+                          }));
+                          setTriggerSearch(true);
+                        }}
+                        disabled={!selectedDistrict}
+                        renderInput={(params) => (
+                          <TextField {...params} placeholder="Chọn phường/xã" />
+                        )}
+                      />
+                    </FormControl>
+                  </TableCell>
+                  <TableCell width={tableWidthSx.status}></TableCell>
+                  <TableCell width="auto"></TableCell>
+                </TableRow>
+              </TableHead>
 
-            {/* <TableBody>
+              {/* <TableBody>
               {departmentPage?.items?.map((row) => (
                 <TableRow key={row.id} sx={tableBodySx}>
                   <TableCell width={tableWidthSx.checkBox}>
@@ -660,112 +686,117 @@ const ManageDepartment = () => {
               )}
             </TableBody> */}
 
-            <TableBody>
-              {departmentPage?.items?.map((row) => (
-                <TableRow key={row.id} sx={tableBodySx}>
-                  <TableCell width={tableWidthSx.checkBox}>
-                    <Checkbox
-                      sx={{ width: "24px", height: "24px" }}
-                      checked={selectedIds.includes(row.id)}
-                      onChange={() => handleSelect(row.id)}
-                    />
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>{row.name}</TableCell>
-                  <TableCell width={tableWidthSx.name}>{row.taxForm}</TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {row.businessType}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {row.businessMain}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {row.district}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>{row.ward}</TableCell>
-                  <TableCell width={tableWidthSx.status}>
-                    {hasPermission("ADMIN_C_DEPARTMENT_UPDATE") && (
-                      <Switch
-                        checked={row.active}
-                        onChange={() => handleToggleStatus(row.id)}
-                      />
-                    )}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {hasPermission("ADMIN_C_DEPARTMENT_VIEW") && (
-                      <IconButton
-                        onClick={() =>
-                          router.push(
-                            `/dashboard/departments?view=true&id=${row.id}`
-                          )
-                        }
-                      >
-                        <Visibility />
-                      </IconButton>
-                    )}
-                    {hasPermission("ADMIN_C_DEPARTMENT_UPDATE") && (
-                      <IconButton
-                        onClick={() =>
-                          router.push(
-                            `/dashboard/departments?edit=true&id=${row.id}`
-                          )
-                        }
-                      >
-                        <Edit />
-                      </IconButton>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {departmentPage.items.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={9} align="center">
-                    Không có dữ liệu
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+              <TableBody>
+                {departmentPage?.items?.map((row) => (
+                  <TableRow key={row.id} sx={tableBodySx}>
+                    <TableCell width={tableWidthSx.checkBox}>
+                      {hasPermission(RoleType.ADMIN_G_DEPARTMENT_DELETE) && (
+                        <Checkbox
+                          sx={{ width: "24px", height: "24px" }}
+                          checked={selectedIds.includes(row.id)}
+                          onChange={() => handleSelect(row.id)}
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell width={tableWidthSx.name}>{row.name}</TableCell>
+                    <TableCell width={tableWidthSx.name}>
+                      {row.taxForm}
+                    </TableCell>
+                    <TableCell width={tableWidthSx.name}>
+                      {row.businessType}
+                    </TableCell>
+                    <TableCell width={tableWidthSx.name}>
+                      {row.businessMain}
+                    </TableCell>
+                    <TableCell width={tableWidthSx.name}>
+                      {row.district}
+                    </TableCell>
+                    <TableCell width={tableWidthSx.name}>{row.ward}</TableCell>
+                    <TableCell width={tableWidthSx.status}>
+                      {hasPermission(RoleType.ADMIN_G_DEPARTMENT_UPDATE) && (
+                        <Switch
+                          checked={row.active}
+                          onChange={() => handleToggleStatus(row.id)}
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell width={tableWidthSx.name}>
+                      {hasPermission(RoleType.ADMIN_G_DEPARTMENT_VIEW) && (
+                        <IconButton
+                          onClick={() =>
+                            router.push(
+                              `/dashboard/departments?view=true&id=${row.id}`
+                            )
+                          }
+                        >
+                          <Visibility />
+                        </IconButton>
+                      )}
+                      {hasPermission(RoleType.ADMIN_G_DEPARTMENT_UPDATE) && (
+                        <IconButton
+                          onClick={() =>
+                            router.push(
+                              `/dashboard/departments?edit=true&id=${row.id}`
+                            )
+                          }
+                        >
+                          <Edit />
+                        </IconButton>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {departmentPage.items.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={9} align="center">
+                      Không có dữ liệu
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
 
-        <Box sx={boxPagination}>
-          <TablePagination
-            component="div"
-            count={departmentPage.totalItems}
-            page={departmentPage.page - 1}
-            onPageChange={handleChangePage}
-            rowsPerPage={departmentPage.limit}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-            labelRowsPerPage="Số hàng mỗi trang"
-            rowsPerPageOptions={[5, 10, 20, 50]}
-          />
+          <Box sx={boxPagination}>
+            <TablePagination
+              component="div"
+              count={departmentPage.totalItems}
+              page={departmentPage.page - 1}
+              onPageChange={handleChangePage}
+              rowsPerPage={departmentPage.limit}
+              onRowsPerPageChange={handleChangeRowsPerPage}
+              labelRowsPerPage="Số hàng mỗi trang"
+              rowsPerPageOptions={[5, 10, 20, 50]}
+            />
+          </Box>
         </Box>
+
+        <PopUp
+          setSelectedIds={setSelectedIds}
+          selectedIds={selectedIds}
+          onDeleted={() => {
+            fetchData(new DepartmentFilterModel(1, 10));
+          }}
+          // onDeleted={() => {
+          //   const newPage =
+          //     departmentPage.items.length === selectedIds.length &&
+          //     departmentPage.page > 0
+          //       ? departmentPage.page - 1
+          //       : departmentPage.page;
+          //   setDepartmentPage((prev) => ({ ...prev, page: newPage }));
+          //   setSelectedIds([]); // Clear selected IDs after deletion
+          // }}
+        />
+
+        <NotificationDialog
+          open={open}
+          onClose={handleClose}
+          title={title}
+          message={message}
+          severity={severity as AlertColor}
+        />
       </Box>
-
-      <PopUp
-        setSelectedIds={setSelectedIds}
-        selectedIds={selectedIds}
-        onDeleted={() => {
-          fetchData(new DepartmentFilterModel(1, 10));
-        }}
-        // onDeleted={() => {
-        //   const newPage =
-        //     departmentPage.items.length === selectedIds.length &&
-        //     departmentPage.page > 0
-        //       ? departmentPage.page - 1
-        //       : departmentPage.page;
-        //   setDepartmentPage((prev) => ({ ...prev, page: newPage }));
-        //   setSelectedIds([]); // Clear selected IDs after deletion
-        // }}
-      />
-
-      <NotificationDialog
-        open={open}
-        onClose={handleClose}
-        title={title}
-        message={message}
-        severity={severity as AlertColor}
-      />
-    </Box>
+    </LoadingScreen>
   );
 };
 

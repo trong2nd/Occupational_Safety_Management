@@ -21,6 +21,8 @@ import PopUp from "../../Department/Form/Popup/PopUp";
 import { useRouter } from "next/navigation";
 import AddRoleDialog from "../RoleDialog/AddDialog";
 import { RoleFilterModel } from "@libs/shared/core/models/role/role-filter.model";
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
 
 export const tableCellHeadSx = {
   fontSize: "14px",
@@ -50,6 +52,15 @@ export const boxSx = {
   justifyContent: "space-between",
 };
 
+const tableCellCreateSx = {
+  ...tableCellSx,
+  color: "#919EABCC",
+  width: 34,
+  height: 34,
+  cursor: "pointer",
+  "&:hover": { color: "var(--color-primary)" },
+};
+
 interface ContentProps {
   roles: RoleModel[];
   setRoles: React.Dispatch<React.SetStateAction<RoleModel[]>>;
@@ -65,6 +76,8 @@ const Content: React.FC<ContentProps> = ({
   page,
   setPage,
 }) => {
+  const { hasPermission, isLoading } = useAuth();
+
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [openDialog, setOpenDialog] = useState(false);
@@ -110,6 +123,10 @@ const Content: React.FC<ContentProps> = ({
     );
   };
 
+  if (isLoading) {
+    return <Box>Đang tải...</Box>;
+  }
+
   return (
     <>
       <Box sx={boxSx}>
@@ -118,14 +135,16 @@ const Content: React.FC<ContentProps> = ({
             <TableHead sx={{ backgroundcolor: "#F4F6F8" }}>
               <TableRow>
                 <TableCell sx={tableCellHeadSx} width={57}>
-                  <Checkbox
-                    checked={
-                      selectedIds.length === rolePage.items.length &&
-                      rolePage.items.length > 0
-                    }
-                    onChange={handleSelectAll}
-                    sx={{ width: 30, height: 30 }}
-                  />
+                  {hasPermission(RoleType.ADMIN_G_ROLE_DELETE) && (
+                    <Checkbox
+                      checked={
+                        selectedIds.length === rolePage.items.length &&
+                        rolePage.items.length > 0
+                      }
+                      onChange={handleSelectAll}
+                      sx={{ width: 30, height: 30 }}
+                    />
+                  )}
                 </TableCell>
                 <TableCell sx={tableCellHeadSx} width={57}></TableCell>
                 <TableCell sx={tableCellHeadSx} width={318}>
@@ -161,34 +180,35 @@ const Content: React.FC<ContentProps> = ({
               {roles?.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell sx={{ cursor: "pointer" }} width={73}>
-                    <Checkbox
-                      checked={selectedIds.includes(row.id)}
-                      onChange={(e) => {
-                        setSelectedIds((prev) =>
-                          e.target.checked
-                            ? [...prev, row.id]
-                            : prev.filter((id) => id !== row.id)
-                        );
-                      }}
-                    />
+                    {hasPermission(RoleType.ADMIN_G_ROLE_DELETE) && (
+                      <Checkbox
+                        checked={selectedIds.includes(row.id)}
+                        onChange={(e) => {
+                          setSelectedIds((prev) =>
+                            e.target.checked
+                              ? [...prev, row.id]
+                              : prev.filter((id) => id !== row.id)
+                          );
+                        }}
+                      />
+                    )}
                   </TableCell>
-                  <TableCell
-                    sx={{
-                      ...tableCellSx,
-                      color: "#919EABCC",
-                      width: 34,
-                      height: 34,
-                      cursor: "pointer",
-                      "&:hover": { color: "var(--color-primary)" },
-                    }}
-                    onClick={() => {
-                      router.push("/dashboard/roles?edit&id=" + row.id);
 
-                      setOpenDialog(true);
-                    }}
-                  >
-                    <CreateIcon />
-                  </TableCell>
+                  {hasPermission(RoleType.ADMIN_G_ROLE_UPDATE) ? (
+                    <TableCell
+                      sx={tableCellCreateSx}
+                      onClick={() => {
+                        router.push("/dashboard/roles?edit&id=" + row.id);
+
+                        setOpenDialog(true);
+                      }}
+                    >
+                      <CreateIcon />
+                    </TableCell>
+                  ) : (
+                    <TableCell sx={tableCellCreateSx}></TableCell>
+                  )}
+
                   <TableCell sx={tableCellSx} width={157}>
                     {row.code}
                   </TableCell>

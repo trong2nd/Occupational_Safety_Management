@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   IconButton,
@@ -9,7 +9,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
   TextField,
 } from "@mui/material";
@@ -19,14 +18,22 @@ import { boxSx, fieldSx, tableCellSx } from "../../Roles/content/Content";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-// import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
-import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { useRouter } from "next/navigation";
-import { tableCellHeadSx } from "../../ReportConfig/Content/Content";
-import { ReportStatus } from "@libs/shared/core/models/fake/enums/report-status.enum";
-import { v4 as uuidv4 } from "uuid";
-import { ReportModel } from "@libs/shared/core/models/fake/report/report.model";
+import { ReportStatus } from "@libs/shared/core/enums/report-status.enum";
+
 import { Edit, Visibility } from "@mui/icons-material";
+
+import ReportService from "@libs/Antoanvesinhlaodong/services/ReportService";
+
+import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
+import { ReportFilterModel } from "@libs/shared/core/models/report/report-filter.model";
+
+import { tableCellHeadSx } from "../../ReportConfig/Content/Content";
+
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { ReportEveryModel } from "@libs/shared/core/models/report/report-every.mode";
+import LoadingScreen from "../../Dialog/LoadingScreen";
+import { isTodayWithinRangeRaw } from "@/utils";
 
 const widthTableHead = {
   operation: 88,
@@ -38,12 +45,16 @@ const widthTableHead = {
   dayUpdate: 170,
   userEdit: 188,
 };
-const Content = () => {
+
+interface ContentProps {
+  year: Date;
+}
+const Content: React.FC<ContentProps> = ({ year }) => {
   const router = useRouter();
 
-  const [status, setStatus] = useState<ReportStatus>(
-    ReportStatus.PENDING_REPORT
-  );
+  const { user, isLoading } = useAuth();
+
+  const [status, setStatus] = useState<ReportStatus>(ReportStatus.WAITING);
   const [nameDepartmentSearch, setNameDepartmentSearch] = useState<string>("");
   const [startTimeSearch, setStartTimeSearch] = useState<Date | null>(null);
   const [endTimeSearch, setEndTimeSearch] = useState<Date | null>(null);
@@ -51,23 +62,51 @@ const Content = () => {
   const [dayUpdateSearch, setDayUpdateSearch] = useState<Date | null>(null);
   const [userEditSearch, setUserEditSearch] = useState<string>("");
 
-  const reportData: ReportModel[] = Array.from({ length: 15 }, (_, i) => ({
-    id: uuidv4(),
-    name: `Báo cáo ATVSLĐ`,
-    status: Object.values(ReportStatus)[i % 3], // luân phiên giữa 3 trạng thái
-    startTime: new Date(2025, 5, 1 + i),
-    endTime: new Date(2025, 5, 10 + i),
-    period: `Cả năm`,
-    dayUpdate: new Date(),
-    userEdit: `user-${i + 1}`,
-  }));
-  const [reports, setReports] = useState<PageResponse<ReportModel>>({
-    items: reportData,
+  const [reports, setReports] = useState<PageResponse<ReportEveryModel>>({
+    items: [],
     page: 1,
     limit: 10,
-    totalPages: 22,
-    totalItems: reportData.length,
+    totalPages: 0,
+    totalItems: 0,
   });
+
+  useEffect(() => {
+    console.log("User in useEffect:", user);
+    if (user?.departmentId) {
+      search(
+        new ReportFilterModel(user.departmentId, year.getFullYear().toString())
+      );
+    } else {
+      console.warn("departmentId not available, skipping initial search.");
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (user?.departmentId) {
+      search(
+        new ReportFilterModel(user.departmentId, year.getFullYear().toString())
+      );
+    } else {
+      console.warn("departmentId not available, skipping initial search.");
+    }
+  }, [year]);
+
+  const search = async (filter: ReportFilterModel) => {
+    try {
+      const response = await ReportService.search(filter);
+
+      setReports(response);
+    } catch (error) {
+      console.error("Failed to search user", error);
+      setReports({
+        items: [],
+        page: 1,
+        limit: 10,
+        totalPages: 0,
+        totalItems: 0,
+      });
+    }
+  };
 
   const handleViewReport =
     (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -83,366 +122,399 @@ const Content = () => {
 
   return (
     <>
-      <Box sx={boxSx}>
-        <TableContainer>
-          <Table>
-            <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
-              <TableRow sx={{ height: 56 }}>
-                <TableCell
-                  sx={{
-                    ...tableCellHeadSx,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                  width={widthTableHead.operation}
-                  // padding="checkbox"
-                >
-                  Thao tác
-                </TableCell>
-
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
-                  Trạng thái
-                </TableCell>
-
-                <TableCell
-                  sx={{
-                    ...tableCellHeadSx,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                  width={widthTableHead.nameDepartment}
-                >
-                  Tên doanh nghiệp
-                </TableCell>
-
-                <TableCell
-                  sx={tableCellHeadSx}
-                  width={widthTableHead.startTime}
-                >
-                  Ngày bắt đầu
-                </TableCell>
-
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.endTime}>
-                  Ngày kết thúc
-                </TableCell>
-
-                <TableCell
-                  sx={{
-                    ...tableCellHeadSx,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                  width={widthTableHead.periodReport}
-                >
-                  Kỳ báo cáo
-                </TableCell>
-
-                <TableCell
-                  sx={tableCellHeadSx}
-                  width={widthTableHead.dayUpdate}
-                >
-                  Ngày cập nhật
-                </TableCell>
-
-                <TableCell
-                  sx={{
-                    ...tableCellHeadSx,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                  width={widthTableHead.userEdit}
-                >
-                  Người chỉnh sửa
-                </TableCell>
-              </TableRow>
-
-              <TableRow sx={{ height: 56 }}>
-                {/* Thao tác */}
-                <TableCell
-                  sx={{ ...tableCellHeadSx }}
-                  width={widthTableHead.operation}
-                ></TableCell>
-
-                {/*Trạng thái */}
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
-                  <TextField
-                    fullWidth
-                    select
-                    label="Trạng thái"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as ReportStatus)}
-                    size="small"
+      <LoadingScreen isLoading={isLoading}>
+        <Box sx={boxSx}>
+          <TableContainer>
+            <Table>
+              <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+                <TableRow sx={{ height: 56 }}>
+                  <TableCell
                     sx={{
-                      width: widthTableHead.status,
-                      backgroundColor: "#ffffff",
+                      ...tableCellHeadSx,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
+                    width={widthTableHead.operation}
+                    // padding="checkbox"
                   >
-                    {Object.entries(ReportStatus).map(([key, value]) => (
-                      <MenuItem key={key} value={value}>
-                        {value}
+                    Thao tác
+                  </TableCell>
+
+                  <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
+                    Trạng thái
+                  </TableCell>
+
+                  <TableCell
+                    sx={{
+                      ...tableCellHeadSx,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                    width={widthTableHead.nameDepartment}
+                  >
+                    Tên doanh nghiệp
+                  </TableCell>
+
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.startTime}
+                  >
+                    Ngày bắt đầu
+                  </TableCell>
+
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.endTime}
+                  >
+                    Ngày kết thúc
+                  </TableCell>
+
+                  <TableCell
+                    sx={{
+                      ...tableCellHeadSx,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                    width={widthTableHead.periodReport}
+                  >
+                    Kỳ báo cáo
+                  </TableCell>
+
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.dayUpdate}
+                  >
+                    Ngày cập nhật
+                  </TableCell>
+
+                  <TableCell
+                    sx={{
+                      ...tableCellHeadSx,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                    width={widthTableHead.userEdit}
+                  >
+                    Người chỉnh sửa
+                  </TableCell>
+                </TableRow>
+
+                <TableRow sx={{ height: 56 }}>
+                  {/* Thao tác */}
+                  <TableCell
+                    sx={{ ...tableCellHeadSx }}
+                    width={widthTableHead.operation}
+                  ></TableCell>
+
+                  {/*Trạng thái */}
+                  <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
+                    <TextField
+                      fullWidth
+                      select
+                      label="Trạng thái"
+                      value={status}
+                      onChange={(e) =>
+                        setStatus(e.target.value as ReportStatus)
+                      }
+                      size="small"
+                      sx={{
+                        width: widthTableHead.status,
+                        backgroundColor: "#ffffff",
+                      }}
+                    >
+                      {Object.entries(ReportStatus).map(([key, value]) => (
+                        <MenuItem key={key} value={value}>
+                          {value}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </TableCell>
+
+                  {/* Tên báo cáo */}
+                  <TableCell
+                    sx={{ ...tableCellHeadSx }}
+                    width={widthTableHead.nameDepartment}
+                  >
+                    <TextField
+                      fullWidth
+                      size="small"
+                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
+                      value={nameDepartmentSearch}
+                      onChange={(e) => setNameDepartmentSearch(e.target.value)}
+                      FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                      disabled={true}
+                    ></TextField>
+                  </TableCell>
+
+                  {/* Thời gian bắt đầu  */}
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.startTime}
+                  >
+                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                      <DatePicker
+                        value={startTimeSearch}
+                        onChange={(newValue) => {
+                          if (newValue) setStartTimeSearch(newValue as Date);
+                        }}
+                        sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
+                        maxDate={new Date()}
+                        format="dd/MM/yyyy"
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            ...fieldSx,
+                            disabled: true,
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
+                  </TableCell>
+                  {/* Thời gian kết thúc */}
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.endTime}
+                  >
+                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                      <DatePicker
+                        value={endTimeSearch}
+                        onChange={(newValue) => {
+                          if (newValue) setEndTimeSearch(newValue as Date);
+                        }}
+                        sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
+                        maxDate={new Date()}
+                        format="dd/MM/yyyy"
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            ...fieldSx,
+                            disabled: true,
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
+                  </TableCell>
+
+                  {/* Kỳ báo cáo */}
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.periodReport}
+                  >
+                    <TextField
+                      fullWidth
+                      select
+                      size="small"
+                      sx={{
+                        ...fieldSx,
+                        backgroundColor: "#ffffff",
+                        width: widthTableHead.periodReport,
+                      }}
+                      value={periodReportSearch}
+                      onChange={(e) => setPeriodReportSearch(e.target.value)}
+                      FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                      disabled={true}
+                    >
+                      <MenuItem value=""></MenuItem>
+                      <MenuItem value="Cả năm">
+                        <em>Cả năm</em>
                       </MenuItem>
-                    ))}
-                  </TextField>
-                </TableCell>
+                    </TextField>
+                  </TableCell>
 
-                {/* Tên báo cáo */}
-                <TableCell
-                  sx={{ ...tableCellHeadSx }}
-                  width={widthTableHead.nameDepartment}
-                >
-                  <TextField
-                    fullWidth
-                    size="small"
-                    sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                    value={nameDepartmentSearch}
-                    onChange={(e) => setNameDepartmentSearch(e.target.value)}
-                    FormHelperTextProps={{ sx: { marginBottom: -1 } }}
-                  ></TextField>
-                </TableCell>
-
-                {/* Thời gian bắt đầu  */}
-                <TableCell
-                  sx={tableCellHeadSx}
-                  width={widthTableHead.startTime}
-                >
-                  <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <DatePicker
-                      value={startTimeSearch}
-                      onChange={(newValue) => {
-                        if (newValue) setStartTimeSearch(newValue as Date);
-                      }}
-                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                      maxDate={new Date()}
-                      format="dd/MM/yyyy"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          ...fieldSx,
-                        },
-                      }}
-                    />
-                  </LocalizationProvider>
-                </TableCell>
-                {/* Thời gian kết thúc */}
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.endTime}>
-                  <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <DatePicker
-                      value={endTimeSearch}
-                      onChange={(newValue) => {
-                        if (newValue) setEndTimeSearch(newValue as Date);
-                      }}
-                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                      maxDate={new Date()}
-                      format="dd/MM/yyyy"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          ...fieldSx,
-                        },
-                      }}
-                    />
-                  </LocalizationProvider>
-                </TableCell>
-
-                {/* Kỳ báo cáo */}
-                <TableCell
-                  sx={tableCellHeadSx}
-                  width={widthTableHead.periodReport}
-                >
-                  <TextField
-                    fullWidth
-                    select
-                    size="small"
-                    sx={{
-                      ...fieldSx,
-                      backgroundColor: "#ffffff",
-                      width: widthTableHead.periodReport,
-                    }}
-                    value={periodReportSearch}
-                    onChange={(e) => setPeriodReportSearch(e.target.value)}
-                    // error={Boolean(errors.period)}
-                    // helperText={errors.period}
-                    FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                  <TableCell
+                    sx={tableCellHeadSx}
+                    width={widthTableHead.endTime}
                   >
-                    <MenuItem value=""></MenuItem>
-                    <MenuItem value="rp1">
-                      <em>Cả năm</em>
-                    </MenuItem>
-                  </TextField>
-                </TableCell>
+                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                      <DatePicker
+                        value={dayUpdateSearch}
+                        onChange={(newValue) => {
+                          if (newValue) setDayUpdateSearch(newValue as Date);
+                        }}
+                        sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
+                        maxDate={new Date()}
+                        format="dd/MM/yyyy"
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            ...fieldSx,
+                          },
+                        }}
+                        disabled={true}
+                      />
+                    </LocalizationProvider>
+                  </TableCell>
 
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.endTime}>
-                  <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <DatePicker
-                      value={dayUpdateSearch}
-                      onChange={(newValue) => {
-                        if (newValue) setDayUpdateSearch(newValue as Date);
-                      }}
+                  {/* Người chỉnh sửa */}
+                  <TableCell
+                    sx={{ ...tableCellHeadSx }}
+                    width={widthTableHead.userEdit}
+                  >
+                    <TextField
+                      fullWidth
+                      size="small"
                       sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                      maxDate={new Date()}
-                      format="dd/MM/yyyy"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          ...fieldSx,
-                        },
-                      }}
+                      value={userEditSearch}
+                      onChange={(e) => setUserEditSearch(e.target.value)}
+                      FormHelperTextProps={{ sx: { marginBottom: -1 } }}
+                      disabled={true}
+                    ></TextField>
+                  </TableCell>
+                </TableRow>
+              </TableHead>
 
-                      //   disabled={isView}
-                    />
-                  </LocalizationProvider>
-                </TableCell>
-
-                {/* Người chỉnh sửa */}
-                <TableCell
-                  sx={{ ...tableCellHeadSx }}
-                  width={widthTableHead.userEdit}
-                >
-                  <TextField
-                    fullWidth
-                    size="small"
-                    sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                    value={userEditSearch}
-                    onChange={(e) => setUserEditSearch(e.target.value)}
-                    FormHelperTextProps={{ sx: { marginBottom: -1 } }}
-                  ></TextField>
-                </TableCell>
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {reports?.items?.map((row) => {
-                return (
-                  <TableRow key={row.id}>
-                    <TableCell
-                      width={widthTableHead.operation}
-                      sx={{
-                        ...tableCellSx,
-                        padding: "8px",
-                      }}
-                    >
-                      <IconButton
-                        size="small"
-                        sx={{
-                          ...tableCellSx,
-                          color: "#919EABCC",
-                          width: 34,
-                          height: 34,
-                          cursor: "pointer",
-                          "&:hover": { color: "var(--color-primary)" },
-                        }}
-                        onClick={handleViewReport(row.id)}
-                      >
-                        <Visibility />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        sx={{
-                          ...tableCellSx,
-                          color: "#919EABCC",
-                          width: 34,
-                          height: 34,
-                          cursor: "pointer",
-                          "&:hover": { color: "var(--color-primary)" },
-                        }}
-                        onClick={handleEditReport(row.id)}
-                      >
-                        <Edit />
-                      </IconButton>
-                    </TableCell>
-
-                    <TableCell
-                      sx={{
-                        ...tableCellSx,
-                      }}
-                      width={widthTableHead.status}
-                    >
-                      {row.status}
-                    </TableCell>
-
-                    <TableCell
-                      sx={tableCellSx}
-                      width={widthTableHead.nameDepartment}
-                    >
-                      {row.name}
-                    </TableCell>
-
-                    <TableCell
-                      sx={tableCellSx}
-                      width={widthTableHead.startTime}
-                    >
-                      {row.startTime?.toLocaleDateString("vi-VN")}
-                    </TableCell>
-
-                    <TableCell sx={tableCellSx} width={widthTableHead.endTime}>
-                      {row.endTime?.toLocaleDateString("vi-VN")}
-                    </TableCell>
-
-                    <TableCell
-                      sx={tableCellSx}
-                      width={widthTableHead.periodReport}
-                    >
-                      {row.period}
-                    </TableCell>
-
-                    <TableCell
-                      sx={tableCellSx}
-                      width={widthTableHead.dayUpdate}
-                    >
-                      {row.dayUpdate?.toLocaleDateString("vi-VN")}
-                    </TableCell>
-
-                    <TableCell sx={tableCellSx} width={widthTableHead.userEdit}>
-                      {row.userEdit}
+              <TableBody>
+                {reports?.items?.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={10} sx={{ textAlign: "center" }}>
+                      Chưa có báo cáo
                     </TableCell>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                )}
 
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "flex-end",
-            alignItems: "center",
-          }}
-        >
-          <TablePagination
-            component="div"
-            count={reports?.totalItems || 0}
-            page={reports.page}
-            onPageChange={(_, newPage) => {
-              console.log(newPage);
-              setReports((prev) => ({ ...prev, page: newPage }));
-            }}
-            rowsPerPage={10}
-            onRowsPerPageChange={(e) => {
-              setReports((prev) => ({
-                ...prev,
-                limit: Number(e.target.value),
-              }));
-              setReports((prev) => ({ ...prev, page: 0 }));
-            }}
-            rowsPerPageOptions={[5, 10, 25, 50]}
-            labelRowsPerPage="Số hàng mỗi trang"
-          />
-        </Box>
+                {reports?.items?.map((row) => {
+                  const notReport = isTodayWithinRangeRaw(
+                    row.reportConfig.startDate.toString(),
+                    row.reportConfig.endDate.toString()
+                  );
 
-        {/* <ReportConfigDialog
+                  return (
+                    <>
+                      {notReport ? (
+                        <TableRow key={row.id}>
+                          <TableCell
+                            width={widthTableHead.operation}
+                            sx={{
+                              ...tableCellSx,
+                              padding: "8px",
+                            }}
+                          >
+                            <IconButton
+                              size="small"
+                              sx={{
+                                ...tableCellSx,
+                                color: "#919EABCC",
+                                width: 34,
+                                height: 34,
+                                cursor: "pointer",
+                                "&:hover": { color: "var(--color-primary)" },
+                              }}
+                              onClick={handleViewReport(row.id)}
+                            >
+                              <Visibility />
+                            </IconButton>
+                            <IconButton
+                              size="small"
+                              sx={{
+                                ...tableCellSx,
+                                color: "#919EABCC",
+                                width: 34,
+                                height: 34,
+                                cursor: "pointer",
+                                "&:hover": { color: "var(--color-primary)" },
+                              }}
+                              onClick={handleEditReport(row.id)}
+                            >
+                              <Edit />
+                            </IconButton>
+                          </TableCell>
+
+                          <TableCell
+                            sx={{
+                              ...tableCellSx,
+                            }}
+                            width={widthTableHead.status}
+                          >
+                            {row.status}
+                          </TableCell>
+
+                          <TableCell
+                            sx={tableCellSx}
+                            width={widthTableHead.nameDepartment}
+                          >
+                            {row.department.name}
+                          </TableCell>
+
+                          <TableCell
+                            sx={tableCellSx}
+                            width={widthTableHead.startTime}
+                          >
+                            {/* {row?.reportConfig?.startDate?.toLocaleDateString(
+                        "vi-VN"
+                      )} */}
+                            {row?.reportConfig?.startDate
+                              ? new Date(
+                                  row.reportConfig.startDate
+                                ).toLocaleDateString("vi-VN")
+                              : "--"}
+                          </TableCell>
+
+                          <TableCell
+                            sx={tableCellSx}
+                            width={widthTableHead.endTime}
+                          >
+                            {/* {row?.reportConfig.endDate?.toLocaleDateString("vi-VN")} */}
+                            {row?.reportConfig?.endDate
+                              ? new Date(
+                                  row.reportConfig.endDate
+                                ).toLocaleDateString("vi-VN")
+                              : "--"}
+                          </TableCell>
+
+                          <TableCell
+                            sx={tableCellSx}
+                            width={widthTableHead.periodReport}
+                          >
+                            {row?.reportConfig?.period}
+                          </TableCell>
+
+                          <TableCell
+                            sx={tableCellSx}
+                            width={widthTableHead.dayUpdate}
+                          >
+                            {row?.updatedDate?.toLocaleDateString("vi-VN")}
+                          </TableCell>
+
+                          <TableCell
+                            sx={tableCellSx}
+                            width={widthTableHead.userEdit}
+                          >
+                            {row?.updatedBy}
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        <>
+                          <TableRow>
+                            <TableCell
+                              colSpan={10}
+                              sx={{ textAlign: "center" }}
+                            >
+                              Chưa đến ngày báo cáo
+                            </TableCell>
+                          </TableRow>
+                        </>
+                      )}
+                    </>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          {/* <ReportConfigDialog
           open={openDialog}
           onClose={() => setOpenDialog(false)}
           onCreateSuccess={() => {}}
         /> */}
-      </Box>
+        </Box>
+      </LoadingScreen>
     </>
   );
 };

@@ -4,6 +4,11 @@ import React, { useState } from "react";
 import AddRoleDialog from "../RoleDialog/AddDialog";
 import { useRouter } from "next/navigation";
 import { RoleModel } from "@libs/shared/core/models/role/role.model";
+
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+
 const boxHeaderSxOut = {
   width: "98%",
   // overflow: "hidden",
@@ -59,23 +64,31 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
   const router = useRouter();
   const [openDialog, setOpenDialog] = useState(false);
+
+  const { hasPermission, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <Box>Đang tải...</Box>;
+  }
   return (
     <>
       <Box sx={boxHeaderSxOut}>
         <Typography sx={typographyHeaderSx}>Danh sách vai trò</Typography>
 
         <Box sx={boxHeaderSxIn}>
-          <Button
-            onClick={() => {
-              router.push("/dashboard/roles?add");
-              setOpenDialog(true);
-            }}
-            variant="contained"
-            startIcon={<Add />}
-            sx={buttonNewAddSx}
-          >
-            Thêm mới
-          </Button>
+          {hasPermission(RoleType.ADMIN_G_ROLE_CREATE) && (
+            <Button
+              onClick={() => {
+                router.push("/dashboard/roles?add");
+                setOpenDialog(true);
+              }}
+              variant="contained"
+              startIcon={<Add />}
+              sx={buttonNewAddSx}
+            >
+              Thêm mới
+            </Button>
+          )}
         </Box>
       </Box>
 

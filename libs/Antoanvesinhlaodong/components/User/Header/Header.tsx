@@ -10,6 +10,9 @@ import AlertDialog from "../../Dialog/AlertDialog";
 import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
 import { UserFilterModel } from "@libs/shared/core/models/user/user-filter.model";
 
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+
 const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -85,6 +88,8 @@ const Header: React.FC<HeaderProps> = ({
   onCreateSuccess,
   onImportSuccess,
 }) => {
+  const { hasPermission, isLoading } = useAuth();
+
   const [openDialog, setOpenDialog] = useState(false);
 
   // Dialog notification
@@ -115,7 +120,7 @@ const Header: React.FC<HeaderProps> = ({
       "",
       "",
       undefined,
-      undefined // Nếu null thì không truyền
+      undefined
     );
 
     search(filter);
@@ -139,31 +144,6 @@ const Header: React.FC<HeaderProps> = ({
       try {
         const response = await UserService.importExcel(file);
 
-        console.log(response);
-
-        // Example 1
-        // if (response?.data?.errors?.length > 0) {
-        //   setMessageError(
-        //     response?.data?.errors
-        //       .map((error) => `${error.error} - ${error.data.account}`)
-        //       .join("\n")
-        //   );
-
-        //   setMessageError((prevMessage) => {
-        //     return (
-        //       prevMessage + `\n${response?.data?.failed} người dùng không tạo`
-        //     );
-        //   });
-        // }
-
-        // if (response?.data?.success > 0) {
-        //   setMessageError((prevMessage) => {
-        //     return (
-        //       prevMessage + `\n${response?.data?.success} người dùng được tạo`
-        //     );
-        //   });
-        // }
-
         // Example2
         const messages: string[] = [];
 
@@ -173,14 +153,14 @@ const Header: React.FC<HeaderProps> = ({
           );
           messages.push(...errorMessages);
           messages.push(`${response.data.failed} người dùng không tạo`);
-          messages.push("\n");
+          messages.push("</br>");
         }
 
         if (response?.data?.success > 0) {
           messages.push(`${response.data.success} người dùng được tạo`);
         }
 
-        setMessageError(messages.join("\n"));
+        setMessageError(messages.join("<br/>"));
         setOpenDialogImport(true);
 
         handleSearch();
@@ -191,34 +171,47 @@ const Header: React.FC<HeaderProps> = ({
       }
     }
   };
+
+  if (isLoading) {
+    return (
+      <Box sx={boxHeaderSxOut}>
+        <Typography sx={typographyHeaderSx}>Danh sách người dùng</Typography>
+      </Box>
+    );
+  }
+
   return (
     <>
       <Box sx={boxHeaderSxOut}>
         <Typography sx={typographyHeaderSx}>Danh sách người dùng</Typography>
 
         <Box sx={boxHeaderSxIn}>
-          <Button
-            variant="outlined"
-            component="label"
-            startIcon={<PublishIcon />}
-            sx={buttonAddFromFileSx}
-          >
-            Import
-            <input type="file" hidden onChange={handleFileChange} />
-          </Button>
+          {hasPermission(RoleType.ADMIN_G_USER_CREATE) && (
+            <>
+              <Button
+                variant="outlined"
+                component="label"
+                startIcon={<PublishIcon />}
+                sx={buttonAddFromFileSx}
+              >
+                Import
+                <input type="file" hidden onChange={handleFileChange} />
+              </Button>
 
-          <Button
-            onClick={() => {
-              router.push(`/dashboard/users?add`);
-              //   setStep("container");
-              setOpenDialog(true);
-            }}
-            variant="contained"
-            startIcon={<Add />}
-            sx={buttonNewAddSx}
-          >
-            Thêm mới
-          </Button>
+              <Button
+                onClick={() => {
+                  router.push(`/dashboard/users?add`);
+                  //   setStep("container");
+                  setOpenDialog(true);
+                }}
+                variant="contained"
+                startIcon={<Add />}
+                sx={buttonNewAddSx}
+              >
+                Thêm mới
+              </Button>
+            </>
+          )}
         </Box>
       </Box>
 

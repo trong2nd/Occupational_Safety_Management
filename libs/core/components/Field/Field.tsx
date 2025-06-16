@@ -1,13 +1,15 @@
 "use  client";
+import { JSX } from "react";
+
 import { MdError } from "react-icons/md";
 import { IoMdClose } from "react-icons/io";
 import { FaCircleCheck } from "react-icons/fa6";
-import { JSX } from "react";
 
 // Định nghĩa union type cho các trường hợp
 export type FieldCase =
   | "Miss_Username_Password"
   | "Incorect_Username_Password"
+  | "Password_Length"
   | "SendEmailSuccess"
   | "NotExistEmailInSystem"
   | "FormatEmail"
@@ -23,6 +25,7 @@ const widthMap: Record<FieldCase, string> = {
   FormatEmail: "w-[621px]",
   Successful_declaration: "w-[500px]",
   Update_Success: "w-[500px]",
+  Password_Length: "w-[500px]",
 };
 
 const colorTextMap: Record<FieldCase, string> = {
@@ -33,6 +36,7 @@ const colorTextMap: Record<FieldCase, string> = {
   FormatEmail: "var(--color-fail-text)",
   Successful_declaration: "var(--color-success-text)",
   Update_Success: "var(--color-success-text)",
+  Password_Length: "var(--color-fail-text)",
 };
 
 // Định nghĩa loại Field
@@ -45,6 +49,7 @@ export const DisplayFieldType = {
   SuccessfulDeclaration: "Successful_declaration",
   LoginSuccess: "Login_Success",
   UpdateSuccess: "Update_Success",
+  PasswordLength: "Password_Length",
 } as const;
 
 export type DisplayFieldTypeKey = keyof typeof DisplayFieldType;
@@ -62,6 +67,7 @@ export const FieldMessages = {
   SuccessfulDeclaration: "Khai báo thành công",
   SendEmailSuccess: "Gửi email thành công",
   UpdateSuccess: "Cập nhật thành công",
+  PasswordLength: "Mật khâu phải nhất 8 ký tự",
 };
 
 // Map icon theo từng loại Field

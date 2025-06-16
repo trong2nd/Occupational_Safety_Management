@@ -1,10 +1,13 @@
 "use client";
 
-import { ReportModel } from "@libs/shared/core/models/fake/reportconfig/report.model";
+import React from "react";
 
-import { Box, MenuItem, TextField, Typography } from "@mui/material";
-import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+// import { useRouter } from "next/navigation";
+
 const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -42,33 +45,22 @@ const boxHeaderSxIn = {
   marginRight: 2,
 };
 
-// const buttonNewAddSx = {
-//   height: "37px",
-//   fontSize: "14px",
-//   fontWeight: "bold",
-//   lineHeight: "24px",
-//   borderRadius: "8px",
-//   textTransform: "none",
-//   backgroundColor: "var(--color-primary)",
-//   whiteSpace: "nowrap",
-//   overflow: "hidden",
-//   textOverflow: "ellipsis",
-// };
 interface HeaderProps {
-  onCreateSuccess: (newUser: ReportModel) => void;
-  //   onImportSuccess: (users: UserModel[]) => void;
+  // onCreateSuccess: (newUser: ReportModel) => void;
+  year: Date;
+  setYear: React.Dispatch<React.SetStateAction<Date>>;
 }
 
-const Header: React.FC<HeaderProps> = (
-  {
-    //  onCreateSuccess
-  }
-) => {
-  const router = useRouter();
+const Header: React.FC<HeaderProps> = ({
+  //  onCreateSuccess
+  year,
+  setYear,
+}) => {
+  // const router = useRouter();
 
-  const [year, setYear] = useState<Date>(new Date());
+  // const [year, setYear] = useState<Date>(new Date());
 
-  console.log(router);
+  // console.log(router);
   return (
     <>
       <Box sx={boxHeaderSxOut}>
@@ -77,38 +69,27 @@ const Header: React.FC<HeaderProps> = (
         </Typography>
 
         <Box sx={boxHeaderSxIn}>
-          {/* <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DatePicker
+              views={["year"]}
               value={year}
               onChange={(newValue) => {
                 if (newValue) setYear(newValue as Date);
               }}
-              maxDate={new Date()}
-              views={["year"]} // Add this line to specify only year view
-              format="yyyy" // Change the format to display only the year
+              format="yyyy"
               slotProps={{
                 textField: {
-                  fullWidth: true,
+                  // fullWidth: true,
                   size: "small",
                   required: true,
+                  sx: { marginBottom: -2, width: 120 },
+                  InputProps: {
+                    endAdornment: null,
+                  },
                 },
               }}
             />
-          </LocalizationProvider> */}
-
-          <TextField
-            fullWidth
-            required
-            select
-            size="small"
-            value={new Date(year).getFullYear()}
-            onChange={(e) => setYear(new Date(e.target.value))}
-            FormHelperTextProps={{ sx: { marginBottom: -1 } }}
-          >
-            <MenuItem value="2023">
-              <Typography>2023</Typography>
-            </MenuItem>
-          </TextField>
+          </LocalizationProvider>
         </Box>
       </Box>
     </>

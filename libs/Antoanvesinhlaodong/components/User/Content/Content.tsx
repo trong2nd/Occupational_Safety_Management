@@ -16,6 +16,7 @@ import {
   Button,
   MenuItem,
   AlertColor,
+  CircularProgress,
 } from "@mui/material";
 import {
   boxSx,
@@ -39,6 +40,9 @@ import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/Department
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import NotificationDialog from "../../Dialog/ImportExportDialog";
 
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+
 const widthTableHead = {
   checkBox: 73,
   edit: 55,
@@ -49,6 +53,15 @@ const widthTableHead = {
   role: 133,
   title: 120,
   active: 170,
+};
+
+const tableUpdateSx = {
+  ...tableCellSx,
+  color: "#919EABCC",
+  width: 34,
+  height: 34,
+  cursor: "pointer",
+  "&:hover": { color: "var(--color-primary)" },
 };
 
 interface ContentProps {
@@ -68,6 +81,8 @@ const Content: React.FC<ContentProps> = ({
   setUsers,
   onSaveSuccess,
 }) => {
+  const { hasPermission, isLoading } = useAuth();
+
   const router = useRouter();
   const [fullnameSearch, setFullnameSearch] = useState<string>("");
   const [accountSearch, setAccountSearch] = useState<string>("");
@@ -279,6 +294,14 @@ const Content: React.FC<ContentProps> = ({
     //   window.URL.revokeObjectURL(url);
     // }
   };
+
+  if (isLoading) {
+    return (
+      <Box sx={{ width: "100%", display: "flex", justifyContent: "center" }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <>
@@ -508,6 +531,7 @@ const Content: React.FC<ContentProps> = ({
                 </TableCell>
               </TableRow>
             </TableHead>
+
             <TableBody>
               {userPage.items?.map((row) => {
                 const isItemSelected = isSelected(row.id);
@@ -519,45 +543,51 @@ const Content: React.FC<ContentProps> = ({
                       width={widthTableHead.checkBox}
                       padding="checkbox"
                     >
-                      <Checkbox
-                        checked={isItemSelected}
-                        onChange={() => handleClick(row.id)}
-                      />
+                      {hasPermission(RoleType.ADMIN_G_USER_DELETE) && (
+                        <Checkbox
+                          checked={isItemSelected}
+                          onChange={() => handleClick(row.id)}
+                        />
+                      )}
                     </TableCell>
-                    <TableCell
-                      sx={{
-                        ...tableCellSx,
-                        color: "#919EABCC",
-                        width: 34,
-                        height: 34,
-                        cursor: "pointer",
-                        "&:hover": { color: "var(--color-primary)" },
-                      }}
-                      onClick={() => {
-                        router.push("/dashboard/users?edit&id=" + row.id);
 
-                        setOpenDialog(true);
-                      }}
-                      width={widthTableHead.edit}
-                    >
-                      <CreateIcon />
-                    </TableCell>
-                    <TableCell sx={tableCellSx} width={widthTableHead.edit}>
-                      <Key
+                    {hasPermission(RoleType.ADMIN_G_USER_UPDATE) ? (
+                      <TableCell
+                        sx={tableUpdateSx}
                         onClick={() => {
-                          handleResetPassword(row.id);
+                          router.push("/dashboard/users?edit&id=" + row.id);
+
+                          setOpenDialog(true);
                         }}
-                        sx={{
-                          ...tableCellSx,
-                          color: "#919EABCC",
-                          width: 34,
-                          height: 34,
-                          cursor: "pointer",
-                          "&:hover": { color: "var(--color-primary)" },
-                          transform: " scaleX(-1)",
-                          rotate: "315deg",
-                        }}
-                      />
+                        width={widthTableHead.edit}
+                      >
+                        <CreateIcon />
+                      </TableCell>
+                    ) : (
+                      <TableCell
+                        sx={tableUpdateSx}
+                        width={widthTableHead.edit}
+                      ></TableCell>
+                    )}
+
+                    <TableCell sx={tableCellSx} width={widthTableHead.edit}>
+                      {hasPermission(RoleType.ADMIN_G_USER_UPDATE) && (
+                        <Key
+                          onClick={() => {
+                            handleResetPassword(row.id);
+                          }}
+                          sx={{
+                            ...tableCellSx,
+                            color: "#919EABCC",
+                            width: 34,
+                            height: 34,
+                            cursor: "pointer",
+                            "&:hover": { color: "var(--color-primary)" },
+                            transform: " scaleX(-1)",
+                            rotate: "315deg",
+                          }}
+                        />
+                      )}
                     </TableCell>
 
                     <TableCell sx={tableCellSx} width={widthTableHead.name}>
@@ -611,24 +641,31 @@ const Content: React.FC<ContentProps> = ({
         <Box
           sx={{
             display: "flex",
-            justifyContent: "space-between",
+            justifyContent: `${
+              hasPermission(RoleType.ADMIN_G_USER_VIEW)
+                ? "space-between"
+                : "flex-end"
+            }`,
             alignItems: "center",
           }}
         >
-          <Button
-            onClick={() => {
-              handleExport(selectedIdUsers);
-            }}
-            sx={{
-              color: "#A4A3A3",
-              border: "1px solid #A4A3A3",
-              "&hover": { color: "var(--primary)" },
-            }}
-            variant="outlined"
-            startIcon={<Download />}
-          >
-            Export Data
-          </Button>
+          {hasPermission(RoleType.ADMIN_G_USER_VIEW) && (
+            <Button
+              onClick={() => {
+                handleExport(selectedIdUsers);
+              }}
+              sx={{
+                color: "#A4A3A3",
+                border: "1px solid #A4A3A3",
+                "&hover": { color: "var(--primary)" },
+              }}
+              variant="outlined"
+              startIcon={<Download />}
+            >
+              Export Data
+            </Button>
+          )}
+
           <TablePagination
             component="div"
             count={userPage.totalItems}
@@ -650,6 +687,7 @@ const Content: React.FC<ContentProps> = ({
           onDeleted={handleDelete}
         />
       </Box>
+
       <AddUserDialog
         open={openDialog}
         onClose={() => setOpenDialog(false)}
