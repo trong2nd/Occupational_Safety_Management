@@ -52,6 +52,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             data?.role?.subPermissions?.map((p: PermissionModel) => p.code) ||
               []
           );
+
+          //  console.log(data);
         } else {
           setUser(null);
           setPermissions([]);
@@ -67,6 +69,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     fetchUserInfo();
   }, []);
+
+  // useEffect(() => {
+  //   console.log(permissions);
+  // }, [permissions]);
 
   const hasPermission = (code: string) => {
     return permissions.includes(code);

@@ -111,8 +111,8 @@ const Departmentbar = () => {
 
   const { user, isLoading } = useAuth();
 
-  if (isLoading || !user || !user.role || !user.role.subPermissions) {
-    return <LoadingScreen isLoading={true} />;
+  if (isLoading) {
+    return <LoadingScreen isLoading={isLoading} />;
   }
 
   const userPermissions: string[] =
@@ -130,9 +130,8 @@ const Departmentbar = () => {
 
   const toggleSubMenu = () => setOpen(!open);
 
-  // Handle case where user data is not yet available
   if (!user && !isLoading) {
-    return null; // Or render an error message/redirect
+    return null;
   }
 
   return (

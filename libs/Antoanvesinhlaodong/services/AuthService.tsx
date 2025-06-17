@@ -57,6 +57,7 @@ export const AuthService = {
   getUserInfo: async () => {
     try {
       const response = await axiosInstance.get(API_BASE_URL + "/api/auth/me");
+
       return response.data;
     } catch (error) {
       console.error(error);

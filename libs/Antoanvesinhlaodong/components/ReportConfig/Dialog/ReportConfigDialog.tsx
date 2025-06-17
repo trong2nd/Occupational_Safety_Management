@@ -83,6 +83,7 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
     reportname?: string;
     year?: string;
     period?: string;
+    startDate?: string;
   }>({});
   useEffect(() => {
     if (openDialog) {
@@ -141,6 +142,20 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
     }
   }, [year]);
 
+  useEffect(() => {
+    if (startDate > endDate) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        startDate: "Ngày bắt đầu phải trước ngày kết thúc",
+      }));
+    } else {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        startDate: "",
+      }));
+    }
+  }, [startDate, endDate]);
+
   const getReport = async (id: string) => {
     try {
       const response = await ReportConfigService.getById(id);
@@ -181,6 +196,7 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
       reportname?: string;
       year?: string;
       period?: string;
+      startDate?: string;
     } = {};
 
     if (!reportName) {
@@ -193,6 +209,10 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
 
     if (!period) {
       newErrors.period = "Period  không được trống";
+    }
+
+    if (startDate > endDate) {
+      newErrors.startDate = "Ngày bắt đầu phải trước ngày kết thúc";
     }
 
     if (!isEdit) {
@@ -340,12 +360,19 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                     onChange={(newValue) => {
                       if (newValue) setStartDate(newValue as Date);
                     }}
-                    maxDate={endDate}
+                    // maxDate={endDate}
                     format="dd/MM/yyyy"
                     slotProps={{
-                      textField: { fullWidth: true, size: "small" },
+                      textField: {
+                        fullWidth: true,
+                        size: "small",
+
+                        error: Boolean(errors.startDate),
+                        helperText: errors.startDate,
+                        required: true,
+                        sx: { marginBottom: -2 },
+                      },
                     }}
-                    // disabled={isView}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -358,7 +385,7 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                     onChange={(newValue) => {
                       if (newValue) setEndDate(newValue as Date);
                     }}
-                    minDate={startDate}
+                    // minDate={startDate}
                     format="dd/MM/yyyy"
                     slotProps={{
                       textField: { fullWidth: true, size: "small" },

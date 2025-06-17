@@ -4,8 +4,9 @@ import Header from "@libs/Antoanvesinhlaodong/components/Report/Header/Header";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { boxSx } from "../role/Role";
+import { NextPage } from "next";
 
-const Report = () => {
+const Report: NextPage = () => {
   const [year, setYear] = useState<Date>(new Date());
 
   useEffect(() => {}, [year]);

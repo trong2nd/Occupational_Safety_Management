@@ -73,7 +73,7 @@ const ReportConfigService = {
         `${API_URL}/api/report-configs/${id}`,
         data
       );
-      console.table(response);
+      // console.table(response);
       return response.data;
     } catch (error) {
       console.error("Failed to update user:", error);

@@ -255,7 +255,7 @@ const ManageDepartment = () => {
       Cookies.get("accessToken") !== undefined &&
       Cookies.get("accessToken") !== null
     ) {
-      console.log("token axios 2 ", Cookies.get("accessToken"));
+      // console.log("token axios 2 ", Cookies.get("accessToken"));
       fetchData(new DepartmentFilterModel(1, 10));
     } else {
       loutOut();

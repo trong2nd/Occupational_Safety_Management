@@ -15,7 +15,18 @@ function isTodayWithinRangeRaw(startDate: string, endDate: string): boolean {
   const today = new Date();
   const start = new Date(startDate);
   const end = new Date(endDate);
+
   return today > start && today < end;
+}
+
+function isTodayWithinRange_Start(startDate: Date): boolean {
+  const today = new Date();
+  return today < startDate;
+}
+
+function isTodayWithinRange_End(endDate: Date): boolean {
+  const today = new Date();
+  return today > endDate;
 }
 
 function isPrevEndDateOfBussinessDay(
@@ -24,6 +35,14 @@ function isPrevEndDateOfBussinessDay(
 ): boolean {
   return dateCreated < endDate;
 }
+
+function isPrevStartDateOfBussinessDay(
+  dateCreated: Date,
+  startDate: Date
+): boolean {
+  return dateCreated < startDate;
+}
+
 function isNextEndDateOfBussinessDay(
   dateCreated: Date,
   endDate: Date
@@ -37,4 +56,7 @@ export {
   isTodayWithinRangeRaw,
   isPrevEndDateOfBussinessDay,
   isNextEndDateOfBussinessDay,
+  isTodayWithinRange_Start,
+  isTodayWithinRange_End,
+  isPrevStartDateOfBussinessDay,
 };

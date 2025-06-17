@@ -33,7 +33,7 @@ import { tableCellHeadSx } from "../../ReportConfig/Content/Content";
 import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { ReportEveryModel } from "@libs/shared/core/models/report/report-every.mode";
 import LoadingScreen from "../../Dialog/LoadingScreen";
-import { isTodayWithinRangeRaw } from "@/utils";
+import { isNextEndDateOfBussinessDay, isTodayWithinRangeRaw } from "@/utils";
 
 const widthTableHead = {
   operation: 88,
@@ -71,7 +71,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
   });
 
   useEffect(() => {
-    console.log("User in useEffect:", user);
+    // console.log("User in useEffect:", user);
     if (user?.departmentId) {
       search(
         new ReportFilterModel(user.departmentId, year.getFullYear().toString())
@@ -371,6 +371,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
               </TableHead>
 
               <TableBody>
+                {/* Chưa có báo cáo */}
                 {reports?.items?.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={10} sx={{ textAlign: "center" }}>
@@ -379,15 +380,25 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                   </TableRow>
                 )}
 
+                {/* Chưa  đến ngày báo  cáo */}
                 {reports?.items?.map((row) => {
-                  const notReport = isTodayWithinRangeRaw(
+                  const isAfterDepartmentCreate = !isNextEndDateOfBussinessDay(
+                    row.department.createdAt,
+                    row.reportConfig.endDate
+                  );
+
+                  const active = row.reportConfig.active;
+
+                  const expired = !isTodayWithinRangeRaw(
                     row.reportConfig.startDate.toString(),
                     row.reportConfig.endDate.toString()
                   );
 
+                  console.log(expired);
+
                   return (
-                    <>
-                      {notReport ? (
+                    <React.Fragment key={row.id}>
+                      {isAfterDepartmentCreate && active ? (
                         <TableRow key={row.id}>
                           <TableCell
                             width={widthTableHead.operation}
@@ -410,20 +421,24 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             >
                               <Visibility />
                             </IconButton>
-                            <IconButton
-                              size="small"
-                              sx={{
-                                ...tableCellSx,
-                                color: "#919EABCC",
-                                width: 34,
-                                height: 34,
-                                cursor: "pointer",
-                                "&:hover": { color: "var(--color-primary)" },
-                              }}
-                              onClick={handleEditReport(row.id)}
-                            >
-                              <Edit />
-                            </IconButton>
+                            {expired ?? (
+                              <IconButton
+                                size="small"
+                                sx={{
+                                  ...tableCellSx,
+                                  color: "#919EABCC",
+                                  width: 34,
+                                  height: 34,
+                                  cursor: "pointer",
+                                  "&:hover": {
+                                    color: "var(--color-primary)",
+                                  },
+                                }}
+                                onClick={handleEditReport(row.id)}
+                              >
+                                <Edit />
+                              </IconButton>
+                            )}
                           </TableCell>
 
                           <TableCell
@@ -446,9 +461,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             sx={tableCellSx}
                             width={widthTableHead.startTime}
                           >
-                            {/* {row?.reportConfig?.startDate?.toLocaleDateString(
-                        "vi-VN"
-                      )} */}
                             {row?.reportConfig?.startDate
                               ? new Date(
                                   row.reportConfig.startDate
@@ -460,7 +472,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             sx={tableCellSx}
                             width={widthTableHead.endTime}
                           >
-                            {/* {row?.reportConfig.endDate?.toLocaleDateString("vi-VN")} */}
                             {row?.reportConfig?.endDate
                               ? new Date(
                                   row.reportConfig.endDate
@@ -490,18 +501,9 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        <>
-                          <TableRow>
-                            <TableCell
-                              colSpan={10}
-                              sx={{ textAlign: "center" }}
-                            >
-                              Chưa đến ngày báo cáo
-                            </TableCell>
-                          </TableRow>
-                        </>
+                        <></>
                       )}
-                    </>
+                    </React.Fragment>
                   );
                 })}
               </TableBody>

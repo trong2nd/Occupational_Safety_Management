@@ -22,9 +22,12 @@ import CryptoJS from "crypto-js";
 import Cookies from "js-cookie";
 
 import { useRouter } from "next/navigation";
-import { jwtDecode } from "jwt-decode";
-import { DecodedToken } from "../../../../middleware";
-import { UserType } from "@libs/shared/core/enums/user-type.enum";
+// import { jwtDecode } from "jwt-decode";
+// import { DecodedToken } from "../../../../middleware";
+
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+
+import { UserInfoModel } from "@libs/shared/core/models/user/user-info.model";
 
 const Secret_key = process.env.SECRET_KEY ?? "default-secret-key";
 
@@ -43,7 +46,11 @@ const Login: React.FC<FieldProps> = ({
   const [password, setPassword] = useState<string>("");
   const [remember, setRemember] = useState<boolean>(false);
 
+  const [userCurrent, setUserCurrent] = useState<UserInfoModel | null>(null);
+
   const router = useRouter();
+
+  const { user, setUser } = useAuth();
   useEffect(() => {
     const savedAccount = localStorage.getItem("savedAccount");
     const encryptedPassword = localStorage.getItem("savedPassword");
@@ -69,6 +76,13 @@ const Login: React.FC<FieldProps> = ({
       return () => clearTimeout(timer);
     }
   }, [displayField]);
+
+  useEffect(() => {
+    if (userCurrent) {
+      console.log("userCurrent", userCurrent);
+      setUser(userCurrent);
+    }
+  }, [userCurrent, setUserCurrent]);
 
   const handleLogin = async () => {
     if (!username || !password) {
@@ -120,15 +134,15 @@ const Login: React.FC<FieldProps> = ({
         localStorage.removeItem("savedRemember");
       }
 
-      const user = jwtDecode<DecodedToken>(response.access_token);
+      const user_res = await AuthService.getUserInfo();
 
-      if (user.type === UserType.ADMIN) {
-        router.push("/dashboard/departments");
-        return;
-      }
-      router.push("/dashboard/reports");
+      console.log("User info:", user_res);
 
-      // router.refresh();
+      setUserCurrent(user_res);
+
+      router.push("/dashboard");
+
+      router.refresh();
     } catch (error) {
       console.error(error);
       setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
@@ -137,6 +151,12 @@ const Login: React.FC<FieldProps> = ({
       setPassword("");
     }
   };
+
+  useEffect(() => {
+    if (user) {
+      router.push("/dashboard");
+    }
+  }, [user]);
 
   const styleLogin =
     "flex xl:justify-center items-center justify-center m-auto verscroll-y-none fixed inset-0 w-screen h-screen overflow-hidden bg-white z-60";
