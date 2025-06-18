@@ -6,6 +6,7 @@ import { DepartmentFilterModel } from "@libs/shared/core/models/department/depar
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { UpdateDepartmentModel } from "@libs/shared/core/models/department/update-department.model";
 import { FileResponseModel } from "@libs/shared/core/models/file/file-response.model";
+
 import { ImportResponse } from "@libs/shared/core/models/import/import-response.model";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -129,6 +130,49 @@ export const DepartmentService = {
     } catch (error) {
       console.error("Failed to export Excel file:", error);
       alert("Xuất Excel thất bại!");
+    }
+  },
+  export: async (filters: DepartmentFilterModel): Promise<boolean> => {
+    try {
+      const paramsCleaned = Object.fromEntries(
+        Object.entries({
+          ...filters,
+          page: filters.page ?? 1,
+        }).filter(([v]) => v !== undefined)
+      );
+
+      console.log(paramsCleaned);
+
+      const response = await axiosInstance.get(
+        `${API_URL}/api/departments/export/excel`,
+        {
+          params: paramsCleaned,
+        }
+      );
+
+      const blob = new Blob([response.data], {
+        type: response.headers["content-type"],
+      });
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+
+      const contentDisposition = response.headers["content-disposition"];
+      const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
+      const fileName = fileNameMatch?.[1] || "departments.xlsx";
+
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      return true;
+    } catch (error) {
+      console.error("Failed to export Excel file:", error);
+      return false;
     }
   },
 

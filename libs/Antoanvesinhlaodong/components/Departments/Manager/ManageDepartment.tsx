@@ -298,7 +298,7 @@ const ManageDepartment = () => {
         selectedWard || undefined
       );
       fetchData(filter);
-      setTriggerSearch(false); // Reset trigger
+      setTriggerSearch(false);
     }
   }, [
     triggerSearch,
@@ -434,10 +434,28 @@ const ManageDepartment = () => {
       return;
     }
     try {
-      await DepartmentService.exportExcel(selectedIds);
-      setTitle(contentTitle);
-      setMessage(messages.exportSuccess);
-      setSeverity(severityType.success);
+      const filter = new DepartmentFilterModel(
+        page + 1,
+        rowPerPage,
+        selectBussinessTaxCode,
+        selectedBussinessName,
+        businessType,
+        businessField,
+        selectedDistrict || undefined,
+        selectedWard || undefined
+      );
+
+      const res = await DepartmentService.export(filter);
+
+      if (!res) {
+        setTitle(contentTitle);
+        setMessage(messages.exportError);
+        setSeverity(severityType.error);
+      } else {
+        setTitle(contentTitle);
+        setMessage(messages.exportSuccess);
+        setSeverity(severityType.success);
+      }
       handleOpen();
     } catch (error) {
       console.error("Export failed:", error);
