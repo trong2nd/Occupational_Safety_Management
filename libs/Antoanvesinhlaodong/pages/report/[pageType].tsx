@@ -1,4 +1,4 @@
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
 
 const ReportDetail = () => {
@@ -10,10 +10,13 @@ const ReportDetail = () => {
   const isCreate = pageType?.pageType === "create";
   const isEdit = pageType?.pageType === "edit";
 
-  useEffect(() => {
-    setId(pageType?.id?.toString());
+  const query = useSearchParams();
 
-    console.log(pageType?.id?.toString());
+  useEffect(() => {
+    const id = query.get("id");
+    if (id) {
+      setId(id);
+    }
   }, [id]);
 
   if (id) return <div>id</div>;

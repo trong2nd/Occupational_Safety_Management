@@ -246,27 +246,27 @@ const UserService = {
 
       console.log(response.data);
 
-      // const blob = new Blob([response.data], {
-      //   type: response.headers["content-type"],
-      // });
-      // const url = window.URL.createObjectURL(blob);
+      const blob = new Blob([response.data], {
+        type: response.headers["content-type"],
+      });
+      const url = window.URL.createObjectURL(blob);
 
-      // const link = document.createElement("a");
-      // link.href = url;
+      const link = document.createElement("a");
+      link.href = url;
 
-      // const contentDisposition = response.headers["content-disposition"];
+      const contentDisposition = response.headers["content-disposition"];
 
-      // const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
+      const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
 
-      // const fileName =
-      //   fileNameMatch?.[1] || `uuser_export-${new Date().getTime()}.xlsx`;
+      const fileName =
+        fileNameMatch?.[1] || `uuser_export-${new Date().getTime()}.xlsx`;
 
-      // link.setAttribute("download", fileName);
-      // document.body.appendChild(link);
-      // link.click();
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
 
-      // document.body.removeChild(link);
-      // window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
 
       return true;
     } catch (error) {

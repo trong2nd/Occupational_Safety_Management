@@ -52,6 +52,7 @@ axiosInstance.interceptors.request.use(async (req) => {
   );
 
   const newToken = response.data.access_Token;
+
   Cookies.set("accessToken", newToken);
 
   req.headers.Authorization = `Bearer ${newToken}`;
