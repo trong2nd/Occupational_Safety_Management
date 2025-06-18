@@ -38,7 +38,6 @@ import NotificationDialog, {
   FieldCase,
   FieldType,
 } from "@libs/components/Dialog/NotificationDialog";
-import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 
 const closeIconWidth = 24;
 const paperSx = {
@@ -161,7 +160,7 @@ const FormAdd = () => {
   const [leaderName, setLeaderName] = React.useState<string>("");
   const [leaderPhone, setLeaderPhone] = React.useState<string>("");
 
-  const [files, setFiles] = React.useState<FileModel[]>([]);
+  // const [files, setFiles] = React.useState<FileModel[]>([]);
 
   const [fileGPKD, setFileGPKD] = React.useState<FileModel | null>(null);
   const [fileGiayTo, setFileGiayTo] = React.useState<FileModel | null>(null);
@@ -176,42 +175,120 @@ const FormAdd = () => {
     ward?: string;
     email?: string;
     phone?: string;
+    address?: string;
   }>({});
 
-  const loadData = async () => {
-    const departmentModel: DepartmentModel | null =
-      await DepartmentService.getById(id ?? "");
+  // const loadData = async () => {
+  //   const departmentModel: DepartmentModel | null =
+  //     await DepartmentService.getById(id ?? "");
 
-    console.log(departmentModel);
+  //   // console.log(departmentModel);
 
-    setName(departmentModel?.name ?? "");
-    setTaxForm(departmentModel?.taxForm ?? "");
-    setBusinessMain(departmentModel?.businessMain ?? "");
-    setBusinessType(departmentModel?.businessType ?? "");
-    setProvince(departmentModel?.province ?? "");
-    setDistrict(departmentModel?.district ?? "");
-    setWard(departmentModel?.ward ?? "");
-    setAddress(departmentModel?.address ?? "");
-    setForeignName(departmentModel?.detail?.name ?? "");
-    setEmail(departmentModel?.detail?.email ?? "");
-    setPhone(departmentModel?.detail?.phone ?? "");
-    setBusinessProvince(departmentModel?.detail?.province ?? "");
-    setBusinessDistrict(departmentModel?.detail?.district ?? "");
-    setBusinessWard(departmentModel?.detail?.ward ?? "");
-    setBusinessAddress(departmentModel?.detail?.address ?? "");
-    setLeaderName(departmentModel?.detail?.name ?? "");
-    setLeaderPhone(departmentModel?.detail?.phone ?? "");
+  //   setName(departmentModel?.name ?? "");
+  //   setTaxForm(departmentModel?.taxForm ?? "");
+  //   setBusinessMain(departmentModel?.businessMain ?? "");
+  //   setBusinessType(departmentModel?.businessType ?? "");
+  //   setProvince(departmentModel?.province ?? "");
+  //   setDistrict(departmentModel?.district ?? "");
+  //   setWard(departmentModel?.ward ?? "");
+  //   setAddress(departmentModel?.address ?? "");
+  //   setForeignName(departmentModel?.detail?.name ?? "");
+  //   setEmail(departmentModel?.detail?.email ?? "");
+  //   setPhone(departmentModel?.detail?.phone ?? "");
+  //   setBusinessProvince(departmentModel?.detail?.province ?? "");
+  //   setBusinessDistrict(departmentModel?.detail?.district ?? "");
+  //   setBusinessWard(departmentModel?.detail?.ward ?? "");
+  //   setBusinessAddress(departmentModel?.detail?.address ?? "");
+  //   setLeaderName(departmentModel?.detail?.name ?? "");
+  //   setLeaderPhone(departmentModel?.detail?.phone ?? "");
 
-    setFiles(departmentModel?.files ?? []);
+  //   // setFiles(departmentModel?.files ?? []);
 
-    console.log(departmentModel?.files);
-  };
+  //   console.log(departmentModel?.files);
+
+  //   const fileGPKD = departmentModel?.files?.find(
+  //     (file) => file.information === "GPKD"
+  //   );
+  //   const fileGiayTo = departmentModel?.files?.find(
+  //     (file) => file.information === "GiayTo"
+  //   );
+
+  //   setFileGPKD(fileGPKD ?? null);
+  //   setFileGiayTo(fileGiayTo ?? null);
+
+  //   console.log(departmentModel?.files);
+  // };
+
+  // useEffect(() => {
+  //   if (isView || isEdit) {
+  //     loadData();
+  //   }
+  // }, []);
 
   useEffect(() => {
-    if (isView || isEdit) {
-      loadData();
-    }
-  }, []);
+    const loadData = async () => {
+      if (isView || isEdit) {
+        // Tải dữ liệu từ server khi xem hoặc chỉnh sửa
+        const departmentModel = await DepartmentService.getById(id ?? "");
+        setName(departmentModel?.name ?? "");
+        setTaxForm(departmentModel?.taxForm ?? "");
+        setBusinessMain(departmentModel?.businessMain ?? "");
+        setBusinessType(departmentModel?.businessType ?? "");
+        setProvince(departmentModel?.province ?? "");
+        setDistrict(departmentModel?.district ?? "");
+        setWard(departmentModel?.ward ?? "");
+        setAddress(departmentModel?.address ?? "");
+        setForeignName(departmentModel?.detail?.name ?? "");
+        setEmail(departmentModel?.detail?.email ?? "");
+        setPhone(departmentModel?.detail?.phone ?? "");
+        setBusinessProvince(departmentModel?.detail?.province ?? "");
+        setBusinessDistrict(departmentModel?.detail?.district ?? "");
+        setBusinessWard(departmentModel?.detail?.ward ?? "");
+        setBusinessAddress(departmentModel?.detail?.address ?? "");
+        setLeaderName(departmentModel?.detail?.name ?? "");
+        setLeaderPhone(departmentModel?.detail?.phone ?? "");
+
+        const fileGPKD = departmentModel?.files?.find(
+          (file) => file.information === "GPKD"
+        );
+        const fileGiayTo = departmentModel?.files?.find(
+          (file) => file.information === "GiayTo"
+        );
+        setFileGPKD(fileGPKD ?? null);
+        setFileGiayTo(fileGiayTo ?? null);
+      } else if (isCofirm) {
+        // Khôi phục dữ liệu từ local storage khi ở chế độ xác nhận
+        const savedData = localStorage.getItem("departmentFormData");
+        if (savedData) {
+          const formData = JSON.parse(savedData);
+          setName(formData.name || "");
+          setTaxForm(formData.taxForm || "");
+          setBusinessType(formData.businessType || "");
+          setBusinessMain(formData.businessMain || "");
+          setLicenseDate(
+            formData.licenseDate ? new Date(formData.licenseDate) : new Date()
+          );
+          setProvince(formData.province || "");
+          setDistrict(formData.district || "");
+          setWard(formData.ward || "");
+          setAddress(formData.address || "");
+          setForeignName(formData.foreignName || "");
+          setEmail(formData.email || "");
+          setPhone(formData.phone || "");
+          setBusinessProvince(formData.businessProvince || "");
+          setBusinessDistrict(formData.businessDistrict || "");
+          setBusinessWard(formData.businessWard || "");
+          setBusinessAddress(formData.businessAddress || "");
+          setLeaderName(formData.leaderName || "");
+          setLeaderPhone(formData.leaderPhone || "");
+          setFileGPKD(formData.fileGPKD || null);
+          setFileGiayTo(formData.fileGiayTo || null);
+        }
+      }
+    };
+
+    loadData();
+  }, [isView, isEdit, isCofirm, id]);
 
   const handleConfirm = async () => {
     const newErrors: {
@@ -224,6 +301,7 @@ const FormAdd = () => {
       ward?: string;
       email?: string;
       phone?: string;
+      address?: string;
     } = {};
 
     if (!name.trim()) newErrors.name = "Vui lòng nhập tên doanh nghiệp";
@@ -235,6 +313,8 @@ const FormAdd = () => {
     if (!province.trim()) newErrors.province = "Vui lòng chọn tỉnh/thành phố";
     if (!district.trim()) newErrors.district = "Vui lòng chọn quận/huyện";
     if (!ward.trim()) newErrors.ward = "Vui lòng chọn phường/xã";
+
+    if (!address.trim()) newErrors.address = "Vui lòng nhập địa chỉ";
 
     if (!email.trim()) newErrors.email = "Vui lòng nhập email";
     if (!phone.trim()) newErrors.phone = "Vui lòng nhập số điện thoại cơ quan";
@@ -256,7 +336,7 @@ const FormAdd = () => {
       newErrors.phone = "Số điện thoại phải có 10 số";
 
     // console.log("halllo");
-    console.log(newErrors);
+    // console.log(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
       // console.log("halllo");
@@ -267,9 +347,35 @@ const FormAdd = () => {
 
     setErrors({});
 
+    const formData = {
+      name,
+      taxForm,
+      businessType,
+      businessMain,
+      licenseDate,
+      province,
+      district,
+      ward,
+      address,
+      foreignName,
+      email,
+      phone,
+      businessProvince,
+      businessDistrict,
+      businessWard,
+      businessAddress,
+      leaderName,
+      leaderPhone,
+      fileGPKD,
+      fileGiayTo,
+    };
+    localStorage.setItem("departmentFormData", JSON.stringify(formData));
+
     setConfirm(true);
 
-    router.push("/dashboard/departments?confirm=true");
+    router.push(
+      `/dashboard/departments?confirm=true${isEdit ? `&id=${id}` : ""}`
+    );
   };
 
   const handleFileChange = async (
@@ -316,27 +422,31 @@ const FormAdd = () => {
   useEffect(() => {
     if (!taxForm) return;
 
+    if (isView || isEdit) return;
+
     if (taxForm) {
       setErrors((prev) => ({ ...prev, taxForm: "" }));
     }
 
-    const delayDebounce = setTimeout(async () => {
-      const isValidTax = await DepartmentService.checkTaxCode(taxForm);
+    if (isAdd) {
+      const delayDebounce = setTimeout(async () => {
+        const isValidTax = await DepartmentService.checkTaxCode(taxForm);
 
-      console.log(isValidTax);
+        console.log(isValidTax);
 
-      const notice = !isValidTax || isView ? "" : "Mã số thuế đã tồn tại";
+        const notice = !isValidTax || isView ? "" : "Mã số thuế đã tồn tại";
 
-      setErrors((prev) => ({ ...prev, taxForm: notice }));
-    }, 500); // debounce 500ms
+        setErrors((prev) => ({ ...prev, taxForm: notice }));
+      }, 500); // debounce 500ms
 
-    return () => clearTimeout(delayDebounce);
+      return () => clearTimeout(delayDebounce);
+    }
   }, [taxForm]);
 
   useEffect(() => {
     if (!email) return;
 
-    if (isView) return;
+    if (isView || isEdit) return;
 
     if (email) {
       setErrors((prev) => ({ ...prev, email: "" }));
@@ -403,6 +513,85 @@ const FormAdd = () => {
     }
   }, [phone]);
 
+  // const handleSubmit = async () => {
+  //   if (isAdd || isCofirm) {
+  //     const departmentDetail = new DepartmentDetailModel(
+  //       foreignName,
+  //       email,
+  //       phone,
+  //       businessProvince,
+  //       businessDistrict,
+  //       businessWard,
+  //       businessAddress,
+  //       leaderName
+  //     );
+
+  //     const updatedFiles = [fileGPKD, fileGiayTo].filter(
+  //       (file): file is FileModel => file !== null
+  //     );
+
+  //     const departmentModel = id
+  //       ? new UpdateDepartmentModel(
+  //           name,
+  //           businessType as BusinessType,
+  //           businessMain,
+  //           licenseDate,
+  //           province,
+  //           district,
+  //           ward,
+  //           address,
+  //           departmentDetail,
+  //           updatedFiles
+  //         )
+  //       : new CreateDepartmentModel(
+  //           name,
+  //           taxForm,
+  //           businessType as BusinessType,
+  //           businessMain,
+  //           licenseDate,
+  //           province,
+  //           district,
+  //           ward,
+  //           address,
+  //           departmentDetail,
+  //           updatedFiles
+  //         );
+
+  //     try {
+  //       const response = await (id
+  //         ? DepartmentService.update(id, departmentModel)
+  //         : DepartmentService.create(departmentModel as CreateDepartmentModel));
+
+  //       if (!response) {
+  //         setMessage("Doanh nghiệp không được tạo.");
+  //         setType("error");
+  //         setOpenDialog(true);
+  //         setCaseType("Fail");
+  //       }
+
+  //       const notice = id ? "cập nhật" : "tạo";
+
+  //       if (response) {
+  //         setMessage("Doanh nghiệp được " + notice + " thành công.");
+  //         setType("success");
+  //         setOpenDialog(true);
+  //         setCaseType(
+  //           notice === "cập nhật" ? "Update_Success" : "Create_Success"
+  //         );
+  //       }
+  //     } catch (error) {
+  //       console.log("error", error);
+  //       setMessage("Doanh nghiệp không được tạo.");
+  //       setType("error");
+  //       setOpenDialog(true);
+  //       setCaseType("Fail");
+  //     }
+  //     router.push("/dashboard/departments");
+  //   } else {
+  //     router.push("/dashboard/departments?add=true");
+  //     setConfirm(false);
+  //   }
+  // };
   const handleSubmit = async () => {
     if (isAdd || isCofirm) {
       const departmentDetail = new DepartmentDetailModel(
@@ -417,12 +606,8 @@ const FormAdd = () => {
       );
 
       const updatedFiles = [fileGPKD, fileGiayTo].filter(
-        (file): file is FileModel => file !== null
+        (file) => file !== null
       );
-
-      setFiles(updatedFiles);
-
-      console.log(files);
 
       const departmentModel = id
         ? new UpdateDepartmentModel(
@@ -456,33 +641,37 @@ const FormAdd = () => {
           ? DepartmentService.update(id, departmentModel)
           : DepartmentService.create(departmentModel as CreateDepartmentModel));
 
-        if (!response) {
+        if (response) {
+          localStorage.removeItem("departmentFormData");
+          setMessage(
+            "Doanh nghiệp được " + (id ? "cập nhật" : "tạo") + " thành công."
+          );
+          setType("success");
+
+          setCaseType(id ? "Update_Success" : "Create_Success");
+        } else {
           setMessage("Doanh nghiệp không được tạo.");
           setType("error");
-          setOpenDialog(true);
-          setCaseType("Fail");
-        }
 
-        if (response) {
-          setMessage("Doanh nghiệp được tạo.");
-          setType("success");
-          setOpenDialog(true);
-          setCaseType("Update_Success");
+          setCaseType("Fail");
         }
       } catch (error) {
         console.log("error", error);
         setMessage("Doanh nghiệp không được tạo.");
         setType("error");
-        setOpenDialog(true);
+
         setCaseType("Fail");
       }
-      router.push("/dashboard/departments");
+      setOpenDialog(true);
+
+      setTimeout(() => {
+        router.push("/dashboard/departments");
+      }, 1000);
     } else {
       router.push("/dashboard/departments?add=true");
       setConfirm(false);
     }
   };
-
   return (
     <>
       <Paper sx={paperSx}>
@@ -797,8 +986,6 @@ const FormAdd = () => {
                     </Grid>
                   </Grid>
 
-                  {/* <Divider sx={{ my: 3 }} /> */}
-
                   {/* File đinh kem */}
                   <Box
                     sx={{
@@ -807,22 +994,21 @@ const FormAdd = () => {
                       borderRadius: "8px",
                     }}
                   >
-                    {(!confirm || !isCofirm) && (
-                      <Typography
-                        variant="h6"
-                        sx={{
-                          typographyAttachedFileSx,
-                        }}
-                      >
-                        File đính kèm
-                      </Typography>
-                    )}
-
                     <Table size="small" sx={{ borderRadius: "8px" }}>
                       <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
                         <TableRow>
-                          <TableCell>Tên file</TableCell>
-                          <TableCell>Thông tin file</TableCell>
+                          <TableCell sx={{ width: 200 }}>Tên file</TableCell>
+                          <TableCell
+                            sx={{
+                              width: 300,
+                              maxWidth: 300,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            Thông tin file
+                          </TableCell>
                           <TableCell>Thao tác</TableCell>
                         </TableRow>
                       </TableHead>
@@ -830,12 +1016,22 @@ const FormAdd = () => {
                       {/* Giấy phép kinh doanh */}
                       <TableBody>
                         <TableRow>
-                          <TableCell>Giấy phép kinh doanh</TableCell>
-                          <TableCell>
+                          <TableCell sx={{ width: 200 }}>
+                            Giấy phép kinh doanh
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              width: 300,
+                              maxWidth: 300,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
                             {fileGPKD?.name ? fileGPKD.name : "Chưa có file"}
                           </TableCell>
 
-                          <TableCell>
+                          <TableCell sx={{ width: 150 }}>
                             <IconButton
                               disabled={isView}
                               onClick={() => {
@@ -881,12 +1077,16 @@ const FormAdd = () => {
 
                         {/* Giấy tờ khác */}
                         <TableRow>
-                          <TableCell>Giấy tờ khác</TableCell>
+                          <TableCell sx={{ width: 200 }}>
+                            Giấy tờ khác
+                          </TableCell>
                           <TableCell
                             sx={{
-                              wordBreak: "break-word",
-                              maxWidth: "300px",
-                              whiteSpace: "normal",
+                              width: 300,
+                              maxWidth: 300,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
                             }}
                           >
                             {fileGiayTo?.name
@@ -957,7 +1157,13 @@ const FormAdd = () => {
                     <Button
                       onClick={() => {
                         if (isCofirm) {
-                          router.push("/dashboard/departments?add=true");
+                          if (id) {
+                            router.push(
+                              `/dashboard/departments?edit=true&id=${id}`
+                            );
+                          } else {
+                            router.push("/dashboard/departments?add=true");
+                          }
                           setConfirm(false);
                         } else {
                           router.push("/dashboard/departments");
@@ -1002,14 +1208,7 @@ const FormAdd = () => {
             ) : (
               // form add
               <>
-                <Box
-                  sx={
-                    {
-                      // height: "500px",
-                      // overflow: "-moz-hidden-unscrollable",
-                    }
-                  }
-                >
+                <Box>
                   <Box sx={boxBusSx}>
                     <Typography variant="h6" sx={typograpgyAddBussinessSx}>
                       Thêm mới doanh nghiệp
@@ -1039,7 +1238,7 @@ const FormAdd = () => {
                           required
                           error={Boolean(errors.taxForm)}
                           helperText={errors.taxForm}
-                          disabled={isView}
+                          disabled={isView || isEdit}
                           FormHelperTextProps={{ sx: { marginBottom: -3 } }}
                         />
                       </Grid>
@@ -1101,7 +1300,6 @@ const FormAdd = () => {
                         )}
                       </Grid>
 
-                      {/* <Grid container spacing={2}> */}
                       {/* Tỉnh/Thành phố */}
                       <Grid size={4}>
                         <TextField
@@ -1184,6 +1382,9 @@ const FormAdd = () => {
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
                           disabled={isView}
+                          error={Boolean(errors.address)}
+                          helperText={errors.address}
+                          FormHelperTextProps={{ sx: { marginBottom: -3 } }}
                         />
                       </Grid>
                     </Grid>
@@ -1207,12 +1408,12 @@ const FormAdd = () => {
                         <TextField
                           fullWidth
                           required
-                          label="Email "
+                          label="Email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           error={Boolean(errors.email)}
                           helperText={errors.email}
-                          disabled={isView}
+                          disabled={isView || isEdit}
                           FormHelperTextProps={{ sx: { marginBottom: -2 } }}
                         />
                       </Grid>
@@ -1342,26 +1543,48 @@ const FormAdd = () => {
                       <Table size="small" sx={{ borderRadius: "8px" }}>
                         <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
                           <TableRow>
-                            <TableCell>Tên file</TableCell>
-                            <TableCell>Thông tin file</TableCell>
+                            <TableCell sx={{ width: 200 }}>Tên file</TableCell>
+                            <TableCell
+                              sx={{
+                                width: 300,
+                                maxWidth: 300,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              Thông tin file
+                            </TableCell>
                             <TableCell>Thao tác</TableCell>
                           </TableRow>
                         </TableHead>
 
                         {/* Giấy phép kinh doanh */}
+
                         <TableBody>
                           <TableRow>
-                            <TableCell>Giấy phép kinh doanh</TableCell>
-                            <TableCell>
+                            <TableCell sx={{ width: 200 }}>
+                              Giấy phép kinh doanh
+                            </TableCell>
+
+                            <TableCell
+                              sx={{
+                                width: 300,
+                                maxWidth: 300,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
                               {fileGPKD?.name ? fileGPKD.name : "Chưa có file"}
                             </TableCell>
 
-                            <TableCell>
+                            <TableCell sx={{ width: 150 }}>
                               <IconButton
-                                disabled={isView}
-                                onClick={() => {
-                                  handleViewFile(fileGPKD?.url || "");
-                                }}
+                                // disabled={isView}
+                                onClick={() =>
+                                  handleViewFile(fileGPKD?.url || "")
+                                }
                               >
                                 <Visibility fontSize="small" />
                               </IconButton>
@@ -1371,7 +1594,9 @@ const FormAdd = () => {
                                 component="label"
                                 sx={{
                                   visibility:
-                                    confirm || isCofirm ? "hidden" : "visible",
+                                    confirm || isCofirm || isView
+                                      ? "hidden"
+                                      : "visible",
                                 }}
                               >
                                 <PublishIcon fontSize="small" />
@@ -1388,12 +1613,12 @@ const FormAdd = () => {
                               <IconButton
                                 sx={{
                                   visibility:
-                                    confirm || isCofirm ? "hidden" : "visible",
+                                    confirm || isCofirm || isView
+                                      ? "hidden"
+                                      : "visible",
                                 }}
                                 disabled={isView}
-                                onClick={() => {
-                                  handleDeleteFileGPKD();
-                                }}
+                                onClick={() => handleDeleteFileGPKD()}
                               >
                                 <Delete fontSize="small" />
                               </IconButton>
@@ -1402,25 +1627,29 @@ const FormAdd = () => {
 
                           {/* Giấy tờ khác */}
                           <TableRow>
-                            <TableCell>Giấy tờ khác</TableCell>
+                            <TableCell sx={{ width: 200 }}>
+                              Giấy tờ khác
+                            </TableCell>
+
                             <TableCell
                               sx={{
-                                wordBreak: "break-word",
-                                maxWidth: "300px",
-                                whiteSpace: "normal",
+                                width: 300,
+                                maxWidth: 300,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
                               }}
                             >
                               {fileGiayTo?.name
                                 ? fileGiayTo.name
-                                : "Chưa có file"}{" "}
+                                : "Chưa có file"}
                             </TableCell>
 
-                            <TableCell>
+                            <TableCell sx={{ width: 150 }}>
                               <IconButton
-                                disabled={isView}
+                                // disabled={isView}
                                 onClick={() => {
                                   handleViewFile(fileGiayTo?.url || "");
-                                  console.log(fileGiayTo?.url);
                                 }}
                               >
                                 <Visibility fontSize="small" />
@@ -1431,31 +1660,33 @@ const FormAdd = () => {
                                 component="label"
                                 sx={{
                                   visibility:
-                                    confirm || isCofirm ? "hidden" : "visible",
+                                    confirm || isCofirm || isView
+                                      ? "hidden"
+                                      : "visible",
                                 }}
                               >
                                 <PublishIcon fontSize="small" />
                                 <input
                                   type="file"
                                   hidden
-                                  onChange={(event) => {
+                                  onChange={(event) =>
                                     handleFileChange(
                                       event,
                                       setFileGiayTo,
                                       "GiayTo"
-                                    );
-                                  }}
+                                    )
+                                  }
                                 />
                               </IconButton>
 
                               <IconButton
                                 disabled={isView}
-                                onClick={() => {
-                                  handleDeleteFileGiayto();
-                                }}
+                                onClick={handleDeleteFileGiayto}
                                 sx={{
                                   visibility:
-                                    confirm || isCofirm ? "hidden" : "visible",
+                                    confirm || isCofirm || isView
+                                      ? "hidden"
+                                      : "visible",
                                 }}
                               >
                                 <Delete fontSize="small" />
@@ -1493,14 +1724,9 @@ const FormAdd = () => {
                       {!isView && (
                         <Button
                           onClick={() => {
-                            console.log("confirm:", confirm);
-                            console.log("isCofirm:", isCofirm);
-                            console.log("isCofirm:", "previws");
                             if (confirm || isCofirm) {
-                              console.log("isCofirm:", isCofirm);
                               handleSubmit();
                             } else {
-                              console.log("isCofirm:", "previws");
                               handleConfirm();
                             }
                           }}

@@ -18,12 +18,16 @@ export const axiosInstance = axios.create({
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${Cookies.get("accessToken")}`,
   },
 });
 
 axiosInstance.interceptors.request.use(async (req) => {
   const TOKEN = Cookies.get("accessToken") ?? "";
+
+  if (TOKEN === "undefined") {
+    Cookies.remove("accessToken");
+    return req;
+  }
 
   if (TOKEN) {
     req.headers.Authorization = `Bearer ${TOKEN}`;
@@ -31,6 +35,7 @@ axiosInstance.interceptors.request.use(async (req) => {
 
   // Kiểm tra token hết hạn
   const user = jwtDecode(TOKEN);
+
   const isExpired = dayjs.unix(user.exp ?? 0).diff(dayjs()) < 1;
 
   if (!isExpired) return req;

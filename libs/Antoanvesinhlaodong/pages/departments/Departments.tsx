@@ -11,14 +11,15 @@ const Departments = () => {
   const isAdd = searchParams.get("add");
   const isCofirm = searchParams.get("confirm");
   const isView = searchParams.get("view");
+  const isEdit = searchParams.get("edit");
 
   useEffect(() => {}, [isAdd, isCofirm]);
 
   return (
     <>
       <Box sx={boxSx}>
-        {!isAdd && !isCofirm && !isView && <ManageDepartment />}
-        {(isAdd || isCofirm || isView) && <FormAdd />}
+        {!isAdd && !isCofirm && !isView && !isEdit && <ManageDepartment />}
+        {(isAdd || isCofirm || isView || isEdit) && <FormAdd />}
       </Box>
     </>
   );

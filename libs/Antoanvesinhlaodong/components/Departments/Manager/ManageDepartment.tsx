@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Box,
   Typography,
@@ -181,11 +181,14 @@ const ManageDepartment = () => {
 
   const { hasPermission, isLoading } = useAuth();
 
+  const [page, setPage] = useState<number>(0);
+  const [rowPerPage, setRowPerPage] = useState<number>(10);
+
   const [departmentPage, setDepartmentPage] = useState<
     PageResponse<DepartmentModel>
   >({
     items: [],
-    page: 0, // 0-indexed for frontend
+    page: 0,
     limit: 10,
     totalPages: 0,
     totalItems: 0,
@@ -234,12 +237,32 @@ const ManageDepartment = () => {
   const handleClose = () => setOpen(false);
 
   // Fetch data function
-  const fetchData = async (filter: DepartmentFilterModel) => {
-    const res = await DepartmentService.search(filter);
-    if (res) {
-      setDepartmentPage(res);
-    }
-  };
+  // const fetchData = async (filter: DepartmentFilterModel) => {
+  //   const res = await DepartmentService.search(filter);
+
+  //   if (res) {
+  //     setDepartmentPage(res);
+
+  //     setPage(res.page - 1);
+
+  //     setRowPerPage(res.limit);
+  //   }
+  // };
+
+  const fetchData = useCallback(
+    async (filter: DepartmentFilterModel) => {
+      const res = await DepartmentService.search(filter);
+
+      if (res) {
+        setDepartmentPage(res);
+
+        setPage(res.page - 1);
+
+        setRowPerPage(res.limit);
+      }
+    },
+    [DepartmentService, setDepartmentPage, setPage, setRowPerPage]
+  );
 
   const loutOut = () => {
     Cookies.remove("accessToken");
@@ -255,7 +278,6 @@ const ManageDepartment = () => {
       Cookies.get("accessToken") !== undefined &&
       Cookies.get("accessToken") !== null
     ) {
-      // console.log("token axios 2 ", Cookies.get("accessToken"));
       fetchData(new DepartmentFilterModel(1, 10));
     } else {
       loutOut();
@@ -265,13 +287,12 @@ const ManageDepartment = () => {
   // Xử lý tìm kiếm khi triggerSearch hoặc phân trang thay đổi
   useEffect(() => {
     if (triggerSearch) {
-      console.log(departmentPage.page);
       const filter = new DepartmentFilterModel(
-        departmentPage.page + 1, // 1-indexed for backend
-        departmentPage.limit,
+        page + 1,
+        rowPerPage,
         selectBussinessTaxCode,
         selectedBussinessName,
-        businessType || undefined,
+        businessType,
         businessField,
         selectedDistrict || undefined,
         selectedWard || undefined
@@ -281,8 +302,8 @@ const ManageDepartment = () => {
     }
   }, [
     triggerSearch,
-    departmentPage.page,
-    departmentPage.limit,
+    page,
+    rowPerPage,
     selectBussinessTaxCode,
     selectedBussinessName,
     businessType,
@@ -298,6 +319,7 @@ const ManageDepartment = () => {
     newPage: number
   ) => {
     console.log(newPage);
+    setPage(newPage);
     setDepartmentPage((prev) => ({ ...prev, page: newPage }));
     setTriggerSearch(true);
   };
@@ -306,6 +328,7 @@ const ManageDepartment = () => {
   const handleChangeRowsPerPage = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    setRowPerPage(parseInt(event.target.value, 10));
     setDepartmentPage((prev) => ({
       ...prev,
       page: 0,
@@ -362,29 +385,43 @@ const ManageDepartment = () => {
     const files = event.target.files;
     if (files && files.length > 0) {
       const file = files[0];
-      const res = await DepartmentService.import(file);
-      if (res) {
-        setTitle(contentTitle);
-        setMessage(messages.importSuccess);
-        setSeverity(severityType.success);
-        handleOpen();
-        const filter = new DepartmentFilterModel(
-          departmentPage.page + 1,
-          departmentPage.limit,
-          selectBussinessTaxCode,
-          selectedBussinessName,
-          businessType || undefined,
-          businessField,
-          selectedDistrict || undefined,
-          selectedWard || undefined
-        );
-        fetchData(filter);
-      } else {
-        setTitle(contentTitle);
-        setMessage(messages.importError);
+
+      setTitle(contentTitle);
+
+      try {
+        const response = await DepartmentService.import(file);
+
+        console.log(response);
+
+        const messages: string[] = [];
+
+        if (response?.data?.errors?.length > 0) {
+          const errorMessages = response.data.errors.map(
+            (error) => `${error.error}`
+          );
+
+          messages.push(...errorMessages);
+          messages.push(`${response.data.failed} người dùng không được tạo`);
+          messages.push("\n");
+
+          setSeverity(severityType.error);
+        }
+
+        if (response?.data?.success > 0) {
+          messages.push(`${response.data.success} người dùng được tạo`);
+          setSeverity(severityType.success);
+        }
+
+        setMessage(messages.join(" \n"));
+      } catch (error) {
         setSeverity(severityType.error);
-        handleOpen();
+        console.error("Failed to import Excel file", error);
+        setMessage(error as string);
       }
+      handleOpen();
+
+      const filter = new DepartmentFilterModel(1, 10);
+      fetchData(filter);
     }
   };
 
@@ -627,65 +664,6 @@ const ManageDepartment = () => {
                 </TableRow>
               </TableHead>
 
-              {/* <TableBody>
-              {departmentPage?.items?.map((row) => (
-                <TableRow key={row.id} sx={tableBodySx}>
-                  <TableCell width={tableWidthSx.checkBox}>
-                    <Checkbox
-                      sx={{ width: "24px", height: "24px" }}
-                      checked={selectedIds.includes(row.id)}
-                      onChange={() => handleSelect(row.id)}
-                    />
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>{row.name}</TableCell>
-                  <TableCell width={tableWidthSx.name}>{row.taxForm}</TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {row.businessType}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {row.businessMain}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    {row.district}
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>{row.ward}</TableCell>
-                  <TableCell width={tableWidthSx.status}>
-                    <Switch
-                      checked={row.active}
-                      onChange={() => handleToggleStatus(row.id)}
-                    />
-                  </TableCell>
-                  <TableCell width={tableWidthSx.name}>
-                    <IconButton
-                      onClick={() =>
-                        router.push(
-                          `/dashboard/departments?view=true&id=${row.id}`
-                        )
-                      }
-                    >
-                      <Visibility />
-                    </IconButton>
-                    <IconButton
-                      onClick={() =>
-                        router.push(
-                          `/dashboard/departments?edit=true&id=${row.id}`
-                        )
-                      }
-                    >
-                      <Edit />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {departmentPage.items.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={9} align="center">
-                    Không có dữ liệu
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody> */}
-
               <TableBody>
                 {departmentPage?.items?.map((row) => (
                   <TableRow key={row.id} sx={tableBodySx}>
@@ -761,9 +739,9 @@ const ManageDepartment = () => {
             <TablePagination
               component="div"
               count={departmentPage.totalItems}
-              page={departmentPage.page - 1}
+              page={page}
               onPageChange={handleChangePage}
-              rowsPerPage={departmentPage.limit}
+              rowsPerPage={rowPerPage}
               onRowsPerPageChange={handleChangeRowsPerPage}
               labelRowsPerPage="Số hàng mỗi trang"
               rowsPerPageOptions={[5, 10, 20, 50]}

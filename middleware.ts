@@ -27,7 +27,7 @@ export function middleware(request: NextRequest) {
   try {
     decoded = jwtDecode<DecodedToken>(token);
 
-    console.log("Decoded token:", decoded);
+    // console.log("Decoded token:", decoded);
   } catch (error) {
     console.log("Error decoding token:", error);
     return NextResponse.redirect(new URL("/login", request.url));

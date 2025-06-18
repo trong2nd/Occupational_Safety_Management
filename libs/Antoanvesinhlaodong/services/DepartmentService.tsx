@@ -6,8 +6,7 @@ import { DepartmentFilterModel } from "@libs/shared/core/models/department/depar
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { UpdateDepartmentModel } from "@libs/shared/core/models/department/update-department.model";
 import { FileResponseModel } from "@libs/shared/core/models/file/file-response.model";
-
-import Cookies from "js-cookie";
+import { ImportResponse } from "@libs/shared/core/models/import/import-response.model";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -56,9 +55,7 @@ export const DepartmentService = {
   update: async (id: string, data: UpdateDepartmentModel): Promise<boolean> => {
     try {
       console.log(JSON.stringify(data));
-      await axiosInstance.put(`${API_URL}/api/departments/${id}`, {
-        data,
-      });
+      await axiosInstance.put(`${API_URL}/api/departments/${id}`, data);
       return true;
     } catch (error) {
       console.error(`Failed to update department with id ${id}:`, error);
@@ -66,7 +63,7 @@ export const DepartmentService = {
     }
   },
 
-  import: async (file: File): Promise<boolean> => {
+  import: async (file: File): Promise<ImportResponse> => {
     try {
       const formData = new FormData();
 
@@ -74,23 +71,26 @@ export const DepartmentService = {
 
       const response = await axiosInstance.post(
         `${API_URL}/api/departments/import/excel`,
-        formData
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
       );
 
-      if (response.status === 200 || response.status === 201) {
-        console.log("File imported successfully:", response.data);
-        return true;
-      } else {
-        console.error(
-          "File import failed with status:",
-          response.status,
-          response.data
-        );
-        return false;
-      }
+      return response.data;
     } catch (error) {
-      console.error("Failed to import file:", error);
-      return false;
+      console.error("Failed to import Excel file", error);
+      return {
+        statusCode: 500,
+        data: {
+          totalProcessed: 0,
+          failed: 0,
+          success: 0,
+          errors: [],
+        },
+      } as ImportResponse;
     }
   },
 
@@ -151,8 +151,6 @@ export const DepartmentService = {
           page: filters.page ?? 1,
         }).filter(([v]) => v !== undefined)
       );
-
-      console.log("token axios 3 ", Cookies.get("accessToken"));
 
       const response = await axiosInstance.get<PageResponse<DepartmentModel>>(
         `${API_URL}/api/departments/search`,

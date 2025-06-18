@@ -5,11 +5,10 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  // DialogContentText,
   DialogActions,
   Button,
   Alert,
-  AlertColor, // Import AlertColor for severity typing
+  AlertColor,
 } from "@mui/material";
 
 interface NotificationDialogProps {
@@ -45,10 +44,7 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
             },
           }}
         >
-          {/* DialogContentText is good for plain text, Alert provides more styling */}
-          {/* <DialogContentText id="notification-dialog-description"> */}
-          {message}
-          {/* </DialogContentText> */}
+          <pre style={{ whiteSpace: "pre-line" }}>{message}</pre>
         </Alert>
       </DialogContent>
       <DialogActions>

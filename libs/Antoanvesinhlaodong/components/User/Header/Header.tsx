@@ -143,8 +143,6 @@ const Header: React.FC<HeaderProps> = ({
 
       try {
         const response = await UserService.importExcel(file);
-
-        // Example2
         const messages: string[] = [];
 
         if (response?.data?.errors?.length > 0) {

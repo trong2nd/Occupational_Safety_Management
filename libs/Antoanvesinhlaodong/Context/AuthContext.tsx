@@ -8,7 +8,7 @@ import {
   ReactNode,
 } from "react";
 import Cookies from "js-cookie";
-// import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AuthService } from "../services/AuthService";
 import { UserInfoModel } from "@libs/shared/core/models/user/user-info.model";
 import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
@@ -30,6 +30,8 @@ const AuthContext = createContext<AuthContextType>({
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const router = useRouter();
+
   const [user, setUser] = useState<UserInfoModel | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,6 +64,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.error("Lỗi khi fetch user info:", error);
         setUser(null);
         setPermissions([]);
+        router.push("/login");
       } finally {
         setIsLoading(false);
       }

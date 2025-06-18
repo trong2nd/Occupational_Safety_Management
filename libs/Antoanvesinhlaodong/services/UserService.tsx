@@ -158,6 +158,7 @@ const UserService = {
   importExcel: async (file: File): Promise<ImportResponse> => {
     try {
       const formData = new FormData();
+
       formData.append("file", file);
 
       const response = await axiosInstance.post(
@@ -169,8 +170,6 @@ const UserService = {
           },
         }
       );
-
-      // console.log(response.data);
 
       return response.data;
     } catch (error) {
