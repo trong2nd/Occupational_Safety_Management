@@ -51,6 +51,15 @@ const buttonNextSx = {
   color: "white",
 };
 
+const styleMillionSx = {
+  marginLeft: 5,
+  color: "#919EAB",
+  fontWeight: 400,
+  fontSize: 12,
+  lineHeight: "16px",
+  whiteSpace: "nowrap",
+};
+
 const ReportDetail = () => {
   const pageType = useParams();
 
@@ -201,16 +210,16 @@ const ReportDetail = () => {
             <Grid container spacing={2}>
               {[
                 "Tổng số lao động",
-                "Lao động nữ",
-                "Lao động dưới 15 tuổi",
                 "Người làm công tác ATVSLĐ",
                 "Người làm công tác y tế",
+                "Lao động nữ",
                 "Lao động làm việc trong điều kiện độc hại",
                 "Lao động là người chưa thành niên",
+                "Lao động dưới 15 tuổi",
                 "Lao động người khuyết tật",
                 "Lao động người cao tuổi",
               ].map((label, index) => (
-                <Grid size={6} key={index}>
+                <Grid size={4} key={index}>
                   <TextField fullWidth label={label} type="number" />
                 </Grid>
               ))}
@@ -222,13 +231,13 @@ const ReportDetail = () => {
             <Grid container spacing={2}>
               {[
                 "Tổng số vụ TNLĐ",
-                "Số người chết vì TNLĐ",
-                "Số vụ có người bị TNLĐ",
+                "Số vụ có người chết",
                 "Số người bị TNLĐ",
-                "Số ngày công vì TNLĐ",
+                "Số người chết vì TNLĐ",
                 "Tổng chi phí cho TNLĐ",
+                "Số ngày công vì TNLĐ",
               ].map((label, index) => (
-                <Grid size={6} key={index}>
+                <Grid size={4} key={index}>
                   <TextField fullWidth label={label} type="number" />
                 </Grid>
               ))}
@@ -236,17 +245,18 @@ const ReportDetail = () => {
           </Section>
 
           {/* 3. Bệnh nghề nghiệp */}
-          <Section title="3. Bệnh nghề nghiệp">
+          <Section title="3. Bệnh nghề nghiệp" hidden={true}>
             <Grid container spacing={2}>
               {[
                 "Tổng số người bị BNN tới thời điểm BC",
                 "Số người mắc mới BNN",
+                "Số ngày công nghỉ phép về BNN",
                 "Số người phải nghỉ trước tuổi hưu vì BNN",
                 "Tổng chi phí BNN phát sinh trong năm",
-                "Số ngày công nghỉ phép về BNN",
               ].map((label, index) => (
-                <Grid size={6} key={index}>
+                <Grid size={4} key={index}>
                   <TextField
+                    sx={{ width: "100%" }}
                     fullWidth
                     label={label}
                     type="number"
@@ -254,17 +264,226 @@ const ReportDetail = () => {
                       endAdornment:
                         label.includes("chi phí") ||
                         label.includes("BNN phát sinh") ? (
-                          <span style={{ marginLeft: 8 }}>Triệu đồng</span>
+                          <span style={styleMillionSx}>Triệu đồng</span>
                         ) : null,
                     }}
                   />
                 </Grid>
               ))}
             </Grid>
+          </Section>
 
-            <Typography mt={2} color="error">
-              *** Lưu ý: nhập số tiền theo đơn vị Triệu đồng
-            </Typography>
+          {/* 4. Kết quả phân loại sức khỏe */}
+          <Section title="4. Kết quả phân loại sức khoẻ của người lao động">
+            <Grid container spacing={2}>
+              {[
+                "Loại I (Người)",
+                "Loại II (Người)",
+                "Loại III (Người)",
+                "Loại IV (Người)",
+                "Loại V (Người)",
+              ].map((label, index) => (
+                <Grid size={4} key={index}>
+                  <TextField fullWidth label={label} type="number" />
+                </Grid>
+              ))}
+            </Grid>
+          </Section>
+
+          {/* 5. Huấn luyện về vệ sinh an toàn lao động */}
+          <Section
+            title="5. Huấn luyện về vệ sinh an toàn lao động"
+            hidden={true}
+          >
+            <Grid container spacing={2}>
+              {[
+                "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
+                "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
+                "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
+                "Trong đó: Tự huấn luyện",
+                "Thuê tổ chức cung cấp dịch vụ huấn luyện",
+                "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
+                "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
+                "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
+              ].map((label, index) => (
+                <Grid size={4} key={index}>
+                  <TextField fullWidth label={label} />
+                </Grid>
+              ))}
+
+              <Grid size={4}>
+                <TextField
+                  fullWidth
+                  label="Tổng chi phí huấn luyện"
+                  type="number"
+                  InputProps={{
+                    endAdornment: (
+                      <span style={styleMillionSx}>Triệu đồng</span>
+                    ),
+                  }}
+                />
+              </Grid>
+            </Grid>
+          </Section>
+
+          {/* 6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ */}
+          <Section title="6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ">
+            <Grid container spacing={2}>
+              {[
+                "Tổng số",
+                "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
+                "Số đã được kiểm định",
+                "Số chưa được kiểm định",
+                "Số đã được khai báo",
+                "Số chưa được khai báo",
+              ].map((label, index) => (
+                <Grid size={4} key={index}>
+                  <TextField fullWidth label={label} type="number" />
+                </Grid>
+              ))}
+            </Grid>
+          </Section>
+
+          {/* 7. Thời gian làm việc, thời gian nghỉ ngơi */}
+          <Section title="7. Thời gian làm việc, thời gian nghỉ ngơi">
+            <Grid container spacing={2}>
+              {[
+                "Tổng số người làm thêm trong năm (người)",
+                "Tổng số giờ làm thêm trong năm (người)",
+                "Số giờ làm thêm cao nhất trong 1 tháng (người)",
+              ].map((label, index) => (
+                <Grid size={4} key={index}>
+                  <TextField fullWidth label={label} type="number" />
+                </Grid>
+              ))}
+            </Grid>
+          </Section>
+
+          {/* 8. Bồi dưỡng chống độc hại bằng hiện vật */}
+          <Section
+            title="8. Bồi dưỡng chống độc hại bằng hiện vật"
+            hidden={true}
+          >
+            <Grid container spacing={2}>
+              <Grid size={4}>
+                <TextField fullWidth label="Tổng số người" type="number" />
+              </Grid>
+              <Grid size={4}>
+                <TextField
+                  fullWidth
+                  label="Tổng chi phí quy định tại điểm 10"
+                  type="number"
+                  InputProps={{
+                    endAdornment: (
+                      <span style={styleMillionSx}>Triệu đồng</span>
+                    ),
+                  }}
+                />
+              </Grid>
+            </Grid>
+          </Section>
+
+          {/* 9. Tình hình quan trắc môi trường */}
+          <Section title="9. Tình hình quan trắc môi trường" hidden={true}>
+            <Grid container spacing={2}>
+              <Grid size={4}>
+                <TextField
+                  fullWidth
+                  label="Số mẫu quan trắc môi trường lao động (Mẫu)"
+                  type="number"
+                />
+              </Grid>
+
+              <Grid size={4}>
+                <TextField
+                  fullWidth
+                  label="Số mẫu không đạt tiêu chuẩn (Mẫu)"
+                  type="number"
+                />
+              </Grid>
+
+              <Grid size={4}></Grid>
+
+              {[
+                "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
+                "Mẫu độ ẩm không đạt (Mẫu/Mẫu)",
+                "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)",
+
+                "Mẫu ánh sáng không đạt (Mẫu/Mẫu)",
+                "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)",
+                "Mẫu bụi không đạt (Mẫu/Mẫu)",
+
+                "Mẫu rung không đạt (Mẫu/Mẫu)",
+                "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)",
+                "Mẫu phóng xạ không đạt (Mẫu/Mẫu)",
+
+                "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
+                "Mẫu khác không đạt (Mẫu/Mẫu)",
+              ].map((label, index) => (
+                <Grid size={4} key={index}>
+                  <TextField fullWidth label={label} />
+                </Grid>
+              ))}
+            </Grid>
+          </Section>
+
+          {/* 10. Chi phí thực hiện kế hoạch ATVSLĐ */}
+          <Section title="10. Chi phí thực hiện kế hoạch ATVSLĐ" hidden={true}>
+            <Grid container spacing={2}>
+              {[
+                "Các biện pháp kỹ thuật an toàn",
+                "Các biện pháp kỹ thuật vệ sinh",
+                "Trang bị phương tiện bảo vệ cá nhân",
+                "Chăm sóc sức khỏe người lao động",
+                "Tuyên truyền huấn luyện",
+                "Đánh giá nguy cơ rủi ro về ATVSLĐ",
+                "Chi khác",
+              ].map((label, index) => (
+                <Grid size={4} key={index}>
+                  <TextField
+                    fullWidth
+                    type="number"
+                    label={label}
+                    InputProps={{
+                      endAdornment: (
+                        <span style={styleMillionSx}>Triệu đồng</span>
+                      ),
+                    }}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          </Section>
+
+          {/* 11. Tổ chức cung cấp dịch vụ */}
+          <Section title="11. Tổ chức cung cấp dịch vụ">
+            <Grid container spacing={2}>
+              <Grid size={20}>
+                <TextField
+                  fullWidth
+                  label="Tên tổ chức dịch vụ ATVSLĐ được thuê"
+                />
+              </Grid>
+              <Grid size={20}>
+                <TextField
+                  fullWidth
+                  label="Tên tổ chức dịch vụ y tế được thuê"
+                />
+              </Grid>
+            </Grid>
+          </Section>
+
+          {/* 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ */}
+          <Section title="12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ">
+            <Grid container spacing={2}>
+              <Grid size={4}>
+                <TextField
+                  fullWidth
+                  label="Tháng / Năm"
+                  placeholder="MM/YYYY"
+                />
+              </Grid>
+            </Grid>
           </Section>
         </Box>
       </Box>
@@ -274,16 +493,33 @@ const ReportDetail = () => {
 
 function Section({
   title,
+  hidden = false,
   children,
 }: {
   title: string;
+  hidden?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <Box mb={4}>
-      <Typography variant="h6" fontWeight={600} mb={2}>
-        {title}
-      </Typography>
+    <Box mb={2}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexDirection: "row",
+          mb: 2,
+        }}
+      >
+        <Typography variant="h6" fontWeight={600}>
+          {title}
+        </Typography>
+        {hidden && (
+          <Typography mt={2} textAlign={"right"} color="error">
+            *** Lưu ý: nhập số tiền theo đơn vị Triệu đồng
+          </Typography>
+        )}
+      </Box>
       {children}
       <Divider sx={{ mt: 3 }} />
     </Box>
