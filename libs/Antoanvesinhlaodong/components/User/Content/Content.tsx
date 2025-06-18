@@ -26,7 +26,7 @@ import {
 } from "@libs/components/Roles/content/Content";
 import CreateIcon from "@mui/icons-material/Create";
 import { UserModel } from "@libs/shared/core/models/user/user.model";
-import PopUp from "@libs/components/Department/Form/Popup/PopUp";
+import PopUp from "@libs/Antoanvesinhlaodong/components/Departments/Popup/PopUp";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { Download, Key } from "@mui/icons-material";
 import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
@@ -38,7 +38,8 @@ import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { toUpper } from "lodash";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
-import NotificationDialog from "../../Dialog/ImportExportDialog";
+// import NotificationDialog from "../../Dialog/ImportExportDialog";
+import NotificationDialog from "@libs/components/Dialog/ImportExportDialog";
 
 import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { RoleType } from "@libs/shared/core/enums/role-type.enum";
@@ -108,8 +109,6 @@ const Content: React.FC<ContentProps> = ({
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  const [selectedIdUsers, setSelectedIdUsers] = useState<string[]>([]);
-
   const [userPage, setUserPage] = useState<PageResponse<UserModel>>({
     items: [],
     page: 1,
@@ -131,7 +130,7 @@ const Content: React.FC<ContentProps> = ({
     setUsers(response.items || []);
     setUserPage(response);
 
-    setSelectedIdUsers(response.items?.map((item) => item.id) || []);
+    // setSelectedIdUsers(response.items?.map((item) => item.id) || []);
 
     setPage(response.page - 1);
     setRowsPerPage(response.limit);
@@ -183,6 +182,10 @@ const Content: React.FC<ContentProps> = ({
     try {
       const response: DepartmentModel[] | null =
         await DepartmentService.getAll();
+
+      // const filterDepartment = response?.filter(
+      //   (department) => department.active
+      // );
       setDepartments(response);
     } catch (error) {
       console.error("Failed to get name role by Id", error);
@@ -279,20 +282,31 @@ const Content: React.FC<ContentProps> = ({
     search(filter);
   };
 
-  const handleExport = async (id: string[]) => {
-    // console.log(id);
-    await UserService.exportExcel(id);
+  const handleExport = async () => {
+    const filter = new UserFilterModel(
+      page + 1 || 1,
+      rowsPerPage || 10,
+      "DESC",
+      fullnameSearch || undefined,
+      accountSearch || undefined,
+      emailSearch || undefined,
+      titleSearch || undefined,
+      departmentSearch || undefined,
+      roleSearch || undefined,
+      activeSearch !== null ? activeSearch : undefined
+    );
 
-    // console.log(response);
-    // if (response) {
-    //   const blob = new Blob([response], { type: "application/vnd.ms-excel" });
-    //   const url = window.URL.createObjectURL(blob);
-    //   const link = document.createElement("a");
-    //   link.href = url;
-    //   link.download = "users.xlsx";
-    //   link.click();
-    //   window.URL.revokeObjectURL(url);
-    // }
+    const response = await UserService.export(filter);
+
+    if (!response) {
+      setOpenDialogReset(true);
+      setMessage("Xuất file thất bại.");
+      setTitle("Thất bại");
+    } else {
+      setOpenDialogReset(true);
+      setMessage("Xuất file thành công.");
+      setTitle("Thành công");
+    }
   };
 
   if (isLoading) {
@@ -426,7 +440,7 @@ const Content: React.FC<ContentProps> = ({
                     value={departmentSearch ?? ""}
                     onChange={(e) => {
                       const value = e.target.value;
-                      console.log(value);
+                      // console.log(value);
                       setDepartmentSearch(value);
                     }}
                     sx={{
@@ -652,7 +666,7 @@ const Content: React.FC<ContentProps> = ({
           {hasPermission(RoleType.ADMIN_G_USER_VIEW) && (
             <Button
               onClick={() => {
-                handleExport(selectedIdUsers);
+                handleExport();
               }}
               sx={{
                 color: "#A4A3A3",

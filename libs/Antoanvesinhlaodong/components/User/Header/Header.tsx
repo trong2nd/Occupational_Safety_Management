@@ -1,17 +1,18 @@
 "use client";
 import React, { useState } from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { AlertColor, Box, Button, Typography } from "@mui/material";
 import PublishIcon from "@mui/icons-material/Publish";
 import { Add } from "@mui/icons-material";
 import { UserModel } from "@libs/shared/core/models/user/user.model";
 import AddUserDialog from "@libs/components/User/UserDialog/UserDiaLog";
 import { useRouter } from "next/navigation";
-import AlertDialog from "../../Dialog/AlertDialog";
+
 import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
 import { UserFilterModel } from "@libs/shared/core/models/user/user-filter.model";
 
 import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { RoleType } from "@libs/shared/core/enums/role-type.enum";
+import NotificationDialog from "../../Dialog/ImportExportDialog";
 
 const boxHeaderSxOut = {
   width: "98%",
@@ -88,40 +89,44 @@ const Header: React.FC<HeaderProps> = ({
   onCreateSuccess,
   onImportSuccess,
 }) => {
+  const router = useRouter();
+
   const { hasPermission, isLoading } = useAuth();
 
   const [openDialog, setOpenDialog] = useState(false);
 
   // Dialog notification
   const [openDialogImport, setOpenDialogImport] = useState(false);
-  const [messageError, setMessageError] = useState<string>("");
+  // const [messageError, setMessageError] = useState<string>("");
 
-  const router = useRouter();
+  const [title, setTitle] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
+  const [severity, setSeverity] = useState<string>("info");
+
+  const contentTitle = "Thông báo";
+
+  const messages = {
+    importSuccess: "Nhập file thành công",
+    importError: "Nhập file thất bại",
+    exportSuccess: "Xuất file thành công",
+    exportError: "Xuất file thất bại",
+  };
+
+  const severityType = {
+    success: "success",
+    error: "error",
+    info: "info",
+    warning: "warning",
+  };
 
   const search = async (filter: UserFilterModel) => {
     const response = await UserService.search(filter);
 
-    // console.log(response);
     onImportSuccess(response.items || []);
-    // setUsers(response.items || []);
-    // setUserPage(response);
-
-    // setPage(response.page - 1);
-    // setRowsPerPage(response.limit);
   };
 
   const handleSearch = () => {
-    const filter = new UserFilterModel(
-      1,
-      10,
-      "DESC",
-      "",
-      "",
-      "",
-      "",
-      undefined,
-      undefined
-    );
+    const filter = new UserFilterModel(1, 10);
 
     search(filter);
   };
@@ -129,20 +134,25 @@ const Header: React.FC<HeaderProps> = ({
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0]; // Lấy đối tượng File gốc
+    const file = event.target.files?.[0];
 
     if (file) {
       const allowedTypes = [
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       ];
       if (!allowedTypes.includes(file.type)) {
-        setMessageError("Chỉ chấp nhận file *.jpeg, *.jpg, *.png.");
-        setOpenDialog(true);
+        setTitle("Thông báo");
+        setMessage("Chỉ chấp nhận file *.xlsx.");
+        setSeverity(severityType.error);
+        setOpenDialogImport(true);
         return;
       }
 
+      setTitle(contentTitle);
+
       try {
         const response = await UserService.importExcel(file);
+
         const messages: string[] = [];
 
         if (response?.data?.errors?.length > 0) {
@@ -150,21 +160,26 @@ const Header: React.FC<HeaderProps> = ({
             (error) => `${error.error} - ${error.data.account}`
           );
           messages.push(...errorMessages);
-          messages.push(`${response.data.failed} người dùng không tạo`);
-          messages.push("</br>");
+          messages.push(`Errors ${response.data.failed} người dùng không tạo`);
+          messages.push("\n");
+          setSeverity(severityType.error);
         }
 
         if (response?.data?.success > 0) {
           messages.push(`${response.data.success} người dùng được tạo`);
+          setSeverity(severityType.success);
         }
 
-        setMessageError(messages.join("<br/>"));
+        setMessage(messages.join(" \n"));
+
         setOpenDialogImport(true);
 
         handleSearch();
       } catch (error) {
         console.error("Failed to import Excel file", error);
-        setMessageError(error as string);
+
+        setSeverity(severityType.error);
+        setMessage(messages.importError);
         setOpenDialogImport(true);
       }
     }
@@ -199,7 +214,7 @@ const Header: React.FC<HeaderProps> = ({
               <Button
                 onClick={() => {
                   router.push(`/dashboard/users?add`);
-                  //   setStep("container");
+
                   setOpenDialog(true);
                 }}
                 variant="contained"
@@ -218,10 +233,18 @@ const Header: React.FC<HeaderProps> = ({
         onClose={() => setOpenDialog(false)}
         onCreateSuccess={onCreateSuccess}
       />
-      <AlertDialog
+      {/* <AlertDialog
         open={openDialogImport}
         onClose={() => setOpenDialogImport(false)}
         message={messageError}
+      /> */}
+
+      <NotificationDialog
+        open={openDialogImport}
+        onClose={() => setOpenDialogImport(false)}
+        title={title}
+        message={message}
+        severity={severity as AlertColor}
       />
     </>
   );

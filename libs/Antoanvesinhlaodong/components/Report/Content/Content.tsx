@@ -111,13 +111,13 @@ const Content: React.FC<ContentProps> = ({ year }) => {
   const handleViewReport =
     (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports?view&id=${id}`);
+      router.push(`/dashboard/reports/view/id=${id}`);
     };
 
   const handleEditReport =
     (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports?edit&id=${id}`);
+      router.push(`/dashboard/reports/edit/id=${id}`);
     };
 
   return (
@@ -389,7 +389,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
 
                   const active = row.reportConfig.active;
 
-                  const expired = !isTodayWithinRangeRaw(
+                  const expired = isTodayWithinRangeRaw(
                     row.reportConfig.startDate.toString(),
                     row.reportConfig.endDate.toString()
                   );
@@ -421,7 +421,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             >
                               <Visibility />
                             </IconButton>
-                            {expired ?? (
+                            {expired ? (
                               <IconButton
                                 size="small"
                                 sx={{
@@ -438,6 +438,8 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                               >
                                 <Edit />
                               </IconButton>
+                            ) : (
+                              <></>
                             )}
                           </TableCell>
 
@@ -490,7 +492,9 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             sx={tableCellSx}
                             width={widthTableHead.dayUpdate}
                           >
-                            {row?.updatedDate?.toLocaleDateString("vi-VN")}
+                            {row?.updatedDate instanceof Date
+                              ? row?.updatedDate.toLocaleDateString("vi-VN")
+                              : ""}
                           </TableCell>
 
                           <TableCell

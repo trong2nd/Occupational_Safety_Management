@@ -112,7 +112,7 @@ const UserService = {
         `${API_URL}/api/users/${id}/reset-password`
       );
 
-      console.log(response.data.newPassword);
+      // console.log(response.data.newPassword);
       return response.data.newPassword;
     } catch (error) {
       console.error("Failed to reset password ", error);
@@ -228,34 +228,52 @@ const UserService = {
       return false;
     }
   },
-  // exportExcel: async (filter: {
-  //   page: number;
-  //   limit: number;
-  //   sortBy: string;
-  //   sortOrder: string;
-  //   fullName?: string;
-  //   account: string;
-  //   email: string;
-  //   jobTitle?: string;
-  //   roleId: string;
-  //   active: boolean;
-  // }): Promise<Blob | null> => {
-  //   try {
-  //     const query = qs.stringify(filter, { skipNulls: true });
+  export: async (filters: UserFilterModel): Promise<boolean> => {
+    try {
+      const paramsCleaned = Object.fromEntries(
+        Object.entries({
+          ...filters,
+          page: filters.page ?? 1,
+        }).filter(([v]) => v !== undefined)
+      );
 
-  //     const response = await axios.get(
-  //       `${API_URL}/api/users/export/excel?${query}`,
-  //       {
-  //         responseType: "blob", // Nhận về file
-  //       }
-  //     );
+      const response = await axiosInstance.get(
+        `${API_URL}/api/users/export/excel`,
+        {
+          params: paramsCleaned,
+        }
+      );
 
-  //     return response.data; // File dạng blob
-  //   } catch (error) {
-  //     console.error("Failed to export Excel", error);
-  //     return null;
-  //   }
-  // },
+      console.log(response.data);
+
+      // const blob = new Blob([response.data], {
+      //   type: response.headers["content-type"],
+      // });
+      // const url = window.URL.createObjectURL(blob);
+
+      // const link = document.createElement("a");
+      // link.href = url;
+
+      // const contentDisposition = response.headers["content-disposition"];
+
+      // const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
+
+      // const fileName =
+      //   fileNameMatch?.[1] || `uuser_export-${new Date().getTime()}.xlsx`;
+
+      // link.setAttribute("download", fileName);
+      // document.body.appendChild(link);
+      // link.click();
+
+      // document.body.removeChild(link);
+      // window.URL.revokeObjectURL(url);
+
+      return true;
+    } catch (error) {
+      console.error("Failed to search user", error);
+      return false;
+    }
+  },
 };
 
 export default UserService;

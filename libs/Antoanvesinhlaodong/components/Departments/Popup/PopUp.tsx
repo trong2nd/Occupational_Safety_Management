@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import { IoMdClose } from "react-icons/io";
 import Draggable from "react-draggable";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
-import DeleteDialogs from "@libs/Antoanvesinhlaodong/components/Department/Form/Popup/DeleteDialogs";
+import DeleteDialogs from "@libs/Antoanvesinhlaodong/components/Departments/Popup/DeleteDialogs";
 import { usePathname } from "next/navigation";
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 import UserService from "@libs/Antoanvesinhlaodong/services/UserService";

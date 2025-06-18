@@ -13,6 +13,7 @@ import {
   Avatar,
   Box,
   Typography,
+  Autocomplete,
   //   FormControl, // Added for consistency if needed with InputLabel + Select
 } from "@mui/material";
 import {
@@ -646,69 +647,68 @@ export default function AddUserDialog({
                 </TextField>
               </Grid>
               <Grid size={6}>
-                <TextField // Added field
-                  name="danhSachDoanhNghiep"
-                  label="Danh sách doanh nghiệp"
-                  fullWidth
-                  select
-                  required
-                  value={department ?? ""}
-                  onChange={(e) => {
-                    setDepartment(e.target.value);
-
-                    if (e.target.value) {
-                      const selectedDepartment = departments?.find(
-                        (dp) => dp.id === e.target.value
-                      );
-                      if (selectedDepartment) {
-                        setEmail(selectedDepartment.detail?.email || "");
-                      }
+                <Autocomplete
+                  options={departments || []}
+                  getOptionLabel={(option) => option?.name || ""}
+                  value={
+                    departments?.find((dp) => dp.id === department) || null
+                  }
+                  onChange={(event, newValue) => {
+                    if (newValue) {
+                      setDepartment(newValue.id);
+                      setEmail(newValue.detail?.email || "");
+                    } else {
+                      setDepartment("");
+                      setEmail("");
                     }
                   }}
-                  size="small"
-                  error={Boolean(errors.listDepartment)}
-                  helperText={errors.listDepartment}
-                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
                   disabled={isEdit || typeUser !== UserType.BUSINESS}
-                >
-                  <MenuItem value="">
-                    <em>Chọn doanh nghiệp</em>
-                  </MenuItem>
-                  {departments &&
-                    departments.map((dp, index) => (
-                      <MenuItem key={dp.id || index} value={dp.id}>
-                        {dp.name}
-                      </MenuItem>
-                    ))}
-                </TextField>
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      name="danhSachDoanhNghiep"
+                      label="Danh sách doanh nghiệp"
+                      required
+                      size="small"
+                      error={Boolean(errors.listDepartment)}
+                      helperText={errors.listDepartment}
+                      FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                    />
+                  )}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                />
               </Grid>
               <Grid size={6}>
-                <TextField
-                  name="vaiTro"
-                  label="Vai trò"
-                  fullWidth
-                  select
-                  required
-                  value={role}
-                  onChange={(e) => {
-                    setRole(e.target.value);
+                <Autocomplete
+                  options={roles || []}
+                  getOptionLabel={(option) => option?.name || ""}
+                  value={roles?.find((r) => r.id === role) || null}
+                  onChange={(event, newValue) => {
+                    if (newValue) {
+                      setRole(newValue.id);
+                    } else {
+                      setRole("");
+                    }
                   }}
-                  size="small"
-                  error={Boolean(errors.role)}
-                  helperText={errors.role}
-                  FormHelperTextProps={{ sx: { marginBottom: -3 } }}
                   disabled={isEdit || typeUser !== UserType.ADMIN}
-                >
-                  <MenuItem value="">
-                    <em>Chọn vai trò</em>
-                  </MenuItem>
-                  {roles &&
-                    roles.map((role, index) => (
-                      <MenuItem key={index || role.id} value={role.id}>
-                        {role.name}
-                      </MenuItem>
-                    ))}
-                </TextField>
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      name="vaiTro"
+                      label="Vai trò"
+                      required
+                      size="small"
+                      error={Boolean(errors.role)}
+                      helperText={errors.role}
+                      FormHelperTextProps={{ sx: { marginBottom: -3 } }}
+                    />
+                  )}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                />
               </Grid>
               <Grid size={6}>
                 {dateOfBirth && (

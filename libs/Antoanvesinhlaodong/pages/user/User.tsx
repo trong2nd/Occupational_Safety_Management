@@ -12,7 +12,6 @@ const User = () => {
   const [page, setPage] = useState<number>(0);
   const [refreshFlag, setRefreshFlag] = useState(false);
 
-  // console.log(users ?? "");
   return (
     <>
       <Box sx={boxSx}>

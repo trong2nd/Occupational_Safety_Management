@@ -141,7 +141,7 @@ export const DepartmentService = {
         }).filter(([v]) => v !== undefined)
       );
 
-      console.log(paramsCleaned);
+      // console.log(JSON.stringify(paramsCleaned));
 
       const response = await axiosInstance.get(
         `${API_URL}/api/departments/export/excel`,
@@ -160,7 +160,8 @@ export const DepartmentService = {
 
       const contentDisposition = response.headers["content-disposition"];
       const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
-      const fileName = fileNameMatch?.[1] || "departments.xlsx";
+      const fileName =
+        fileNameMatch?.[1] || `departments_export-${new Date().getTime()}.xlsx`;
 
       link.setAttribute("download", fileName);
       document.body.appendChild(link);

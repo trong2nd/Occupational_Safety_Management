@@ -65,11 +65,8 @@ const Header: React.FC<HeaderProps> = ({ onCreateSuccess }) => {
   const router = useRouter();
   const [openDialog, setOpenDialog] = useState(false);
 
-  const { hasPermission, isLoading } = useAuth();
+  const { hasPermission } = useAuth();
 
-  if (isLoading) {
-    return <Box>Đang tải...</Box>;
-  }
   return (
     <>
       <Box sx={boxHeaderSxOut}>

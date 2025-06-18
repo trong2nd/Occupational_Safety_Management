@@ -9,7 +9,7 @@ import Cookies from "js-cookie";
 // Nq5%7E6T  - userimport1
 
 // Bus | Qh5$g%Io - adminaa
-// doanhnghiepa - Cf7)Esh8
+// Bus | doanhnghiepa - Cf7)Esh8
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 

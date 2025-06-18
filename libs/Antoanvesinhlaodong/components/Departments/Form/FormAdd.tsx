@@ -227,8 +227,14 @@ const FormAdd = () => {
 
   useEffect(() => {
     const loadData = async () => {
-      if (isView || isEdit) {
+      // Khôi phục dữ liệu từ local storage khi ở chế độ xác nhận
+      const savedData = localStorage.getItem("departmentFormData");
+
+      console.log("Check ", Boolean(savedData));
+      if ((isView || isEdit) && !savedData) {
         // Tải dữ liệu từ server khi xem hoặc chỉnh sửa
+
+        console.log("edit");
         const departmentModel = await DepartmentService.getById(id ?? "");
         setName(departmentModel?.name ?? "");
         setTaxForm(departmentModel?.taxForm ?? "");
@@ -256,34 +262,31 @@ const FormAdd = () => {
         );
         setFileGPKD(fileGPKD ?? null);
         setFileGiayTo(fileGiayTo ?? null);
-      } else if (isCofirm) {
-        // Khôi phục dữ liệu từ local storage khi ở chế độ xác nhận
-        const savedData = localStorage.getItem("departmentFormData");
-        if (savedData) {
-          const formData = JSON.parse(savedData);
-          setName(formData.name || "");
-          setTaxForm(formData.taxForm || "");
-          setBusinessType(formData.businessType || "");
-          setBusinessMain(formData.businessMain || "");
-          setLicenseDate(
-            formData.licenseDate ? new Date(formData.licenseDate) : new Date()
-          );
-          setProvince(formData.province || "");
-          setDistrict(formData.district || "");
-          setWard(formData.ward || "");
-          setAddress(formData.address || "");
-          setForeignName(formData.foreignName || "");
-          setEmail(formData.email || "");
-          setPhone(formData.phone || "");
-          setBusinessProvince(formData.businessProvince || "");
-          setBusinessDistrict(formData.businessDistrict || "");
-          setBusinessWard(formData.businessWard || "");
-          setBusinessAddress(formData.businessAddress || "");
-          setLeaderName(formData.leaderName || "");
-          setLeaderPhone(formData.leaderPhone || "");
-          setFileGPKD(formData.fileGPKD || null);
-          setFileGiayTo(formData.fileGiayTo || null);
-        }
+      } else if (isCofirm || savedData) {
+        console.log("confirm");
+        const formData = JSON.parse(savedData ?? "{}");
+        setName(formData.name || "");
+        setTaxForm(formData.taxForm || "");
+        setBusinessType(formData.businessType || "");
+        setBusinessMain(formData.businessMain || "");
+        setLicenseDate(
+          formData.licenseDate ? new Date(formData.licenseDate) : new Date()
+        );
+        setProvince(formData.province || "");
+        setDistrict(formData.district || "");
+        setWard(formData.ward || "");
+        setAddress(formData.address || "");
+        setForeignName(formData.foreignName || "");
+        setEmail(formData.email || "");
+        setPhone(formData.phone || "");
+        setBusinessProvince(formData.businessProvince || "");
+        setBusinessDistrict(formData.businessDistrict || "");
+        setBusinessWard(formData.businessWard || "");
+        setBusinessAddress(formData.businessAddress || "");
+        setLeaderName(formData.leaderName || "");
+        setLeaderPhone(formData.leaderPhone || "");
+        setFileGPKD(formData.fileGPKD || null);
+        setFileGiayTo(formData.fileGiayTo || null);
       }
     };
 
@@ -321,7 +324,7 @@ const FormAdd = () => {
 
     const isValidTax = await DepartmentService.checkTaxCode(taxForm);
 
-    console.log(isValidTax);
+    // console.log(isValidTax);
 
     if ((isValidTax && isAdd) || isView) {
       console.log("isValidTax");
@@ -432,7 +435,7 @@ const FormAdd = () => {
       const delayDebounce = setTimeout(async () => {
         const isValidTax = await DepartmentService.checkTaxCode(taxForm);
 
-        console.log(isValidTax);
+        // console.log(isValidTax);
 
         const notice = !isValidTax || isView ? "" : "Mã số thuế đã tồn tại";
 
@@ -1166,6 +1169,7 @@ const FormAdd = () => {
                           }
                           setConfirm(false);
                         } else {
+                          localStorage.removeItem("departmentFormData");
                           router.push("/dashboard/departments");
                         }
                       }}
@@ -1712,6 +1716,7 @@ const FormAdd = () => {
                             router.push("/dashboard/departments?add=true");
                             setConfirm(false);
                           } else {
+                            localStorage.removeItem("departmentFormData");
                             router.push("/dashboard/departments");
                           }
                         }}

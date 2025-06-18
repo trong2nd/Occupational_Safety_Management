@@ -26,7 +26,7 @@ import { useRouter } from "next/navigation";
 import PublishIcon from "@mui/icons-material/Publish";
 import { Add, Edit, Visibility } from "@mui/icons-material";
 import LogoBG from "@images/lgo_trongdong.jpg";
-import PopUp from "@libs/components/Department/Form/Popup/PopUp";
+import PopUp from "@libs/Antoanvesinhlaodong/components/Departments/Popup/PopUp";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import { BusinessType } from "@libs/shared/core/enums/business-type,enum";
@@ -218,6 +218,7 @@ const ManageDepartment = () => {
   const [severity, setSeverity] = useState<string>("info");
 
   const contentTitle = "Thông báo";
+
   const messages = {
     importSuccess: "Nhập file thành công",
     importError: "Nhập file thất bại",
@@ -235,19 +236,6 @@ const ManageDepartment = () => {
   const [open, setOpen] = useState(false);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
-
-  // Fetch data function
-  // const fetchData = async (filter: DepartmentFilterModel) => {
-  //   const res = await DepartmentService.search(filter);
-
-  //   if (res) {
-  //     setDepartmentPage(res);
-
-  //     setPage(res.page - 1);
-
-  //     setRowPerPage(res.limit);
-  //   }
-  // };
 
   const fetchData = useCallback(
     async (filter: DepartmentFilterModel) => {
@@ -290,10 +278,10 @@ const ManageDepartment = () => {
       const filter = new DepartmentFilterModel(
         page + 1,
         rowPerPage,
-        selectBussinessTaxCode,
-        selectedBussinessName,
-        businessType,
-        businessField,
+        selectBussinessTaxCode || undefined,
+        selectedBussinessName || undefined,
+        businessType || undefined,
+        businessField || undefined,
         selectedDistrict || undefined,
         selectedWard || undefined
       );
@@ -391,8 +379,6 @@ const ManageDepartment = () => {
       try {
         const response = await DepartmentService.import(file);
 
-        console.log(response);
-
         const messages: string[] = [];
 
         if (response?.data?.errors?.length > 0) {
@@ -437,10 +423,10 @@ const ManageDepartment = () => {
       const filter = new DepartmentFilterModel(
         page + 1,
         rowPerPage,
-        selectBussinessTaxCode,
-        selectedBussinessName,
-        businessType,
-        businessField,
+        selectBussinessTaxCode || undefined,
+        selectedBussinessName || undefined,
+        businessType || undefined,
+        businessField || undefined,
         selectedDistrict || undefined,
         selectedWard || undefined
       );
@@ -773,15 +759,6 @@ const ManageDepartment = () => {
           onDeleted={() => {
             fetchData(new DepartmentFilterModel(1, 10));
           }}
-          // onDeleted={() => {
-          //   const newPage =
-          //     departmentPage.items.length === selectedIds.length &&
-          //     departmentPage.page > 0
-          //       ? departmentPage.page - 1
-          //       : departmentPage.page;
-          //   setDepartmentPage((prev) => ({ ...prev, page: newPage }));
-          //   setSelectedIds([]); // Clear selected IDs after deletion
-          // }}
         />
 
         <NotificationDialog

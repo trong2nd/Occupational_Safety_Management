@@ -23,7 +23,6 @@ import {
   TableContainer,
   Collapse,
   Checkbox,
-  CircularProgress,
 } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -32,6 +31,7 @@ import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { UpdateRoleModel } from "@libs/shared/core/models/role/update-role.model";
 import { PermissionFilterModel } from "@libs/shared/core/models/permission/permission-filter.model";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
+import LoadingScreen from "../../Dialog/LoadingScreenRole";
 
 const titleSx = {
   fontWeight: 700,
@@ -108,6 +108,13 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
   onClose,
   onCreateSuccess,
 }) => {
+  const searchParams = useSearchParams();
+
+  const isCreate = searchParams.get("add") !== null;
+  const isEdit = searchParams.get("edit") !== null;
+
+  const id = searchParams.get("id");
+
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
@@ -136,26 +143,25 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
   const [loading, setLoading] = useState<boolean>(false);
 
-  const searchParams = useSearchParams();
-
-  const isCreate = searchParams.get("add") !== null;
-  const isEdit = searchParams.get("edit") !== null;
-
   const [openDialogCreate, setOpenDialogCreate] = useState(false);
   const [messageRole, setMessageRole] = useState<string>("");
   const [severity, setSeverity] = useState<
     "success" | "error" | "info" | "warning"
   >("success");
 
+  useEffect(() => {
+    if (id) {
+      fetchRole(id);
+    }
+  }, [id]);
+
   const fetchRole = async (id: string) => {
-    // This is used after an update
     try {
       setLoading(true);
       const response = await RoleService.getById(id);
       setRoleEdit(response);
       setRoleName(response?.name || "");
       setRoleCode(response?.code || "");
-      // Re-populating checkedPermissions after fetching role might be needed if UI should reflect immediate update
     } catch (error) {
       console.error("Failed to fetch role:", error);
     } finally {
@@ -164,9 +170,6 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
   };
 
   useEffect(() => {
-    // console.log(permisionCode, permisionName);
-    // console.log("code changed", permisionCode);
-    // console.log("name changed", permisionName);
     const filter = new PermissionFilterModel(
       page + 1,
       rowsPerPage,
@@ -407,7 +410,13 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+      <Dialog
+        open={open}
+        onClose={onClose}
+        fullWidth
+        maxWidth="md"
+        sx={{ width: "md", height: "md" }}
+      >
         <Box sx={boxtitleSx}>
           <DialogTitle sx={titleSx}>
             {isCreate ? "Tạo mã vai trò" : "Sửa mã vai trò"}
@@ -416,19 +425,11 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
         <DialogContent
           sx={{
-            minHeight: loading
-              ? "350px"
-              : undefined /* Ensure DialogContent has min height during load */,
+            minHeight: loading ? "350px" : undefined,
           }}
         >
-          {loading ? (
-            <Box sx={boxSx}>
-              <CircularProgress />
-            </Box>
-          ) : (
+          <LoadingScreen isLoading={loading}>
             <>
-              {" "}
-              {/* Removed the nested DialogContent here */}
               <Box sx={boxSx}>
                 <TextField
                   sx={textFiledSx}
@@ -467,16 +468,16 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
                   disabled={loading}
                 />
               </Box>
-              {/* Permissions Table Section */}
+
               <Box
                 sx={{
                   width: "100%",
-                  marginTop: "20px" /* Add some top margin */,
+                  marginTop: "20px",
                 }}
               >
                 <TableContainer
                   sx={{
-                    maxHeight: 350 /* Consistent height for the table scroll area */,
+                    maxHeight: 350,
                   }}
                 >
                   <Table stickyHeader sx={{ tableLayout: "fixed" }}>
@@ -723,7 +724,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
                 />
               </Box>
             </>
-          )}
+          </LoadingScreen>
         </DialogContent>
 
         {!loading && (
@@ -731,7 +732,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
             <Button
               onClick={() => {
                 onClose();
-                // Resetting state here is good practice, though useEffect also resets on open
+
                 setRoleCode("");
                 setRoleName("");
                 setErrors({});

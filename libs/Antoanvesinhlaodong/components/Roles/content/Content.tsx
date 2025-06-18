@@ -17,7 +17,7 @@ import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 import CreateIcon from "@mui/icons-material/Create";
-import PopUp from "../../Department/Form/Popup/PopUp";
+import PopUp from "../../Departments/Popup/PopUp";
 import { useRouter } from "next/navigation";
 import AddRoleDialog from "../RoleDialog/AddDialog";
 import { RoleFilterModel } from "@libs/shared/core/models/role/role-filter.model";
@@ -76,7 +76,7 @@ const Content: React.FC<ContentProps> = ({
   page,
   setPage,
 }) => {
-  const { hasPermission, isLoading } = useAuth();
+  const { hasPermission } = useAuth();
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -122,10 +122,6 @@ const Content: React.FC<ContentProps> = ({
       e.target.checked ? rolePage.items.map((item) => item.id) : []
     );
   };
-
-  if (isLoading) {
-    return <Box>Đang tải...</Box>;
-  }
 
   return (
     <>
