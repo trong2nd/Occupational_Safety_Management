@@ -28,6 +28,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 
 import { UserInfoModel } from "@libs/shared/core/models/user/user-info.model";
+import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
 
 const Secret_key = process.env.SECRET_KEY ?? "default-secret-key";
 
@@ -47,10 +48,11 @@ const Login: React.FC<FieldProps> = ({
   const [remember, setRemember] = useState<boolean>(false);
 
   const [userCurrent, setUserCurrent] = useState<UserInfoModel | null>(null);
+  const [permissionCurrent, setPermissionCurrent] = useState<string[]>([]);
 
   const router = useRouter();
 
-  const { user, setUser } = useAuth();
+  const { user, setUser, setPermissions } = useAuth();
   useEffect(() => {
     const savedAccount = localStorage.getItem("savedAccount");
     const encryptedPassword = localStorage.getItem("savedPassword");
@@ -84,6 +86,12 @@ const Login: React.FC<FieldProps> = ({
     }
   }, [userCurrent, setUserCurrent]);
 
+  useEffect(() => {
+    if (permissionCurrent) {
+      setPermissions(permissionCurrent);
+    }
+  }, [permissionCurrent, setPermissionCurrent]);
+
   const handleLogin = async () => {
     if (!username || !password) {
       console.log("Missing username or password");
@@ -106,10 +114,6 @@ const Login: React.FC<FieldProps> = ({
         setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
         return;
       }
-
-      console.log(" Login", username, password);
-
-      console.log("Access token: Login", response.access_token);
 
       Cookies.remove("accessToken");
 
@@ -136,9 +140,11 @@ const Login: React.FC<FieldProps> = ({
 
       const user_res = await AuthService.getUserInfo();
 
-      console.log("User info:", user_res);
-
       setUserCurrent(user_res);
+      setPermissionCurrent(
+        user_res?.role?.subPermissions?.map((p: PermissionModel) => p.code) ||
+          []
+      );
 
       router.push("/dashboard");
 

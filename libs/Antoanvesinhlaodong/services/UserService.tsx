@@ -186,15 +186,32 @@ const UserService = {
     }
   },
 
-  exportExcel: async (selectedIds: string[]): Promise<boolean> => {
-    // console.log(selectedIds);
+  export: async (filters: UserFilterModel): Promise<boolean> => {
     try {
+      const pageFromUI = filters.page ?? 1;
+
+      const params = Object.fromEntries(
+        Object.entries({
+          ...filters,
+          page: pageFromUI,
+        }).filter(([, val]) => val !== undefined)
+      );
+
       const response = await axiosInstance.get(
         `${API_URL}/api/users/export/excel`,
         {
-          params: { ids: selectedIds },
+          params: params,
           paramsSerializer: (params) => {
-            return params.ids.map((id: string) => `ids=${id}`).join("&");
+            return Object.entries(params)
+              .map(([key, value]) => {
+                if (Array.isArray(value)) {
+                  return value
+                    .map((v) => `${key}=${encodeURIComponent(v)}`)
+                    .join("&");
+                }
+                return `${key}=${encodeURIComponent(value as string)}`;
+              })
+              .join("&");
           },
           responseType: "blob",
         }
@@ -211,7 +228,7 @@ const UserService = {
       const contentDisposition = response.headers["content-disposition"];
       const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
       const fileName =
-        fileNameMatch?.[1] || `users${new Date().getTime()}.xlsx`;
+        fileNameMatch?.[1] || `users_export${new Date().getTime()}.xlsx`;
 
       link.setAttribute("download", fileName);
       document.body.appendChild(link);
@@ -219,58 +236,10 @@ const UserService = {
 
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-
-      console.log(response.data);
 
       return true;
     } catch (error) {
       console.error("Failed to export Excel file:", error);
-      return false;
-    }
-  },
-  export: async (filters: UserFilterModel): Promise<boolean> => {
-    try {
-      const paramsCleaned = Object.fromEntries(
-        Object.entries({
-          ...filters,
-          page: filters.page ?? 1,
-        }).filter(([v]) => v !== undefined)
-      );
-
-      const response = await axiosInstance.get(
-        `${API_URL}/api/users/export/excel`,
-        {
-          params: paramsCleaned,
-        }
-      );
-
-      console.log(response.data);
-
-      const blob = new Blob([response.data], {
-        type: response.headers["content-type"],
-      });
-      const url = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-
-      const contentDisposition = response.headers["content-disposition"];
-
-      const fileNameMatch = contentDisposition?.match(/filename="?(.+)"?/);
-
-      const fileName =
-        fileNameMatch?.[1] || `uuser_export-${new Date().getTime()}.xlsx`;
-
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      return true;
-    } catch (error) {
-      console.error("Failed to search user", error);
       return false;
     }
   },

@@ -134,19 +134,32 @@ export const DepartmentService = {
   },
   export: async (filters: DepartmentFilterModel): Promise<boolean> => {
     try {
-      const paramsCleaned = Object.fromEntries(
+      const pageFromUI = filters.page ?? 1;
+
+      const params = Object.fromEntries(
         Object.entries({
           ...filters,
-          page: filters.page ?? 1,
-        }).filter(([v]) => v !== undefined)
+          page: pageFromUI,
+        }).filter(([, val]) => val !== undefined)
       );
-
-      // console.log(JSON.stringify(paramsCleaned));
 
       const response = await axiosInstance.get(
         `${API_URL}/api/departments/export/excel`,
         {
-          params: paramsCleaned,
+          params: params,
+          paramsSerializer: (params) => {
+            return Object.entries(params)
+              .map(([key, value]) => {
+                if (Array.isArray(value)) {
+                  return value
+                    .map((v) => `${key}=${encodeURIComponent(v)}`)
+                    .join("&");
+                }
+                return `${key}=${encodeURIComponent(value as string)}`;
+              })
+              .join("&");
+          },
+          responseType: "blob",
         }
       );
 

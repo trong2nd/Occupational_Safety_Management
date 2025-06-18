@@ -18,6 +18,7 @@ interface AuthContextType {
   permissions: string[];
   hasPermission: (code: string) => boolean;
   setUser: (user: UserInfoModel | null) => void;
+  setPermissions: (permissions: string[]) => void;
   isLoading: boolean;
 }
 
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthContextType>({
   permissions: [],
   hasPermission: () => false,
   setUser: () => {},
+  setPermissions: () => {},
   isLoading: true,
 });
 
@@ -54,8 +56,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             data?.role?.subPermissions?.map((p: PermissionModel) => p.code) ||
               []
           );
-
-          //  console.log(data);
         } else {
           setUser(null);
           setPermissions([]);
@@ -73,17 +73,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     fetchUserInfo();
   }, []);
 
-  // useEffect(() => {
-  //   console.log(permissions);
-  // }, [permissions]);
-
   const hasPermission = (code: string) => {
     return permissions.includes(code);
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, permissions, hasPermission, setUser, isLoading }}
+      value={{
+        user,
+        permissions,
+        hasPermission,
+        setUser,
+        setPermissions,
+        isLoading,
+      }}
     >
       {children}
     </AuthContext.Provider>

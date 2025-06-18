@@ -111,13 +111,13 @@ const Content: React.FC<ContentProps> = ({ year }) => {
   const handleViewReport =
     (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/view/id=${id}`);
+      router.push(`/dashboard/reports/view?id=${id}`);
     };
 
   const handleEditReport =
     (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/edit/id=${id}`);
+      router.push(`/dashboard/reports/edit?id=${id}`);
     };
 
   return (

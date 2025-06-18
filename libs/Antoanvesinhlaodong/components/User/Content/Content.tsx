@@ -283,17 +283,34 @@ const Content: React.FC<ContentProps> = ({
   };
 
   const handleExport = async () => {
+    // Kiểm tra và chỉ truyền giá trị hợp lệ
+    const pageValue = page + 1 || 1;
+    const pageSizeValue = rowsPerPage || 10;
+    const sortOrder = "DESC";
+
+    const fullName = fullnameSearch?.trim() || undefined;
+    const account = accountSearch?.trim() || undefined;
+    const email = emailSearch?.trim() || undefined;
+    const title = titleSearch?.trim() || undefined;
+    const department = departmentSearch?.trim() || undefined;
+    const role = roleSearch?.trim() || undefined;
+    const isActive =
+      activeSearch !== null && activeSearch !== undefined
+        ? activeSearch
+        : undefined;
+
+    // Chỉ truyền các giá trị đã kiểm tra vào constructor
     const filter = new UserFilterModel(
-      page + 1 || 1,
-      rowsPerPage || 10,
-      "DESC",
-      fullnameSearch || undefined,
-      accountSearch || undefined,
-      emailSearch || undefined,
-      titleSearch || undefined,
-      departmentSearch || undefined,
-      roleSearch || undefined,
-      activeSearch !== null ? activeSearch : undefined
+      pageValue,
+      pageSizeValue,
+      sortOrder,
+      fullName,
+      account,
+      email,
+      title,
+      department,
+      role,
+      isActive
     );
 
     const response = await UserService.export(filter);
