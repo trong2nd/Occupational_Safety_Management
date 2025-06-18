@@ -202,8 +202,8 @@ export class ThoiGianLamViecThoiGianNghiNgoi {
 
 // 8. Bồi dưỡng chống độc hại bằng hiện vật
 export class BoiDuongChongDocHaiBangHienVat {
-  tongSoNguoi: NumericOrStringField;
-  tongChiPhiQuyDinhTaiDiem10: NumericOrStringField;
+  tongSoNguoi?: NumericOrStringField;
+  tongChiPhiQuyDinhTaiDiem10?: NumericOrStringField;
 
   constructor(data?: Partial<BoiDuongChongDocHaiBangHienVat>) {
     this.tongSoNguoi = new NumericOrStringField(data?.tongSoNguoi?.value);
@@ -355,46 +355,48 @@ export class ReportDetailModel {
       );
   }
 
-  // Example method to convert the entire ReportDetail instance to a plain object
-  // useful for sending to an API where you might not want class instances
-  //   public toPlainObject(): object {
-  //     const plainObject: { [key: string]: any } = {};
+  public toPlainObject(): Record<string, string | number | object> {
+    const plainObject: Record<string, string | number | object> = {};
 
-  //     for (const key in this) {
-  //       if (this.hasOwnProperty(key)) {
-  //         const prop = this[key as keyof ReportDetail];
-  //         if (prop instanceof NumericOrStringField) {
-  //           plainObject[key] = prop.value;
-  //         } else if (
-  //           typeof prop === "object" &&
-  //           prop !== null &&
-  //           "toPlainObject" in prop &&
-  //           typeof prop.toPlainObject === "function"
-  //         ) {
-  //           // If a nested class has a toPlainObject method, use it
-  //           plainObject[key] = prop.toPlainObject();
-  //         } else if (typeof prop === "object" && prop !== null) {
-  //           // For other nested objects (like the section classes themselves)
-  //           // Manually iterate or stringify/parse for simple conversion
-  //           const nestedPlain: { [nestedKey: string]: any } = {};
-  //           for (const nestedKey in prop) {
-  //             if (prop.hasOwnProperty(nestedKey)) {
-  //               const nestedProp = prop[nestedKey as keyof typeof prop];
-  //               if (nestedProp instanceof NumericOrStringField) {
-  //                 nestedPlain[nestedKey] = nestedProp.value;
-  //               } else {
-  //                 nestedPlain[nestedKey] = nestedProp;
-  //               }
-  //             }
-  //           }
-  //           plainObject[key] = nestedPlain;
-  //         } else {
-  //           plainObject[key] = prop;
-  //         }
-  //       }
-  //     }
-  //     return plainObject;
-  //   }
+    for (const key in this) {
+      if (this.hasOwnProperty(key)) {
+        const prop = this[key as keyof ReportDetailModel];
+        if (prop instanceof NumericOrStringField) {
+          plainObject[key] = prop.value;
+        } else if (
+          typeof prop === "object" &&
+          prop !== null &&
+          "toPlainObject" in prop &&
+          typeof prop.toPlainObject === "function"
+        ) {
+          // If a nested class has a toPlainObject method, use it
+          plainObject[key] = prop.toPlainObject();
+        } else if (typeof prop === "object" && prop !== null) {
+          // For other nested objects (like the section classes themselves)
+          // Manually iterate or stringify/parse for simple conversion
+          const nestedPlain: Record<string, string | number | object> = {};
+
+          for (const nestedKey in prop) {
+            if (prop.hasOwnProperty(nestedKey)) {
+              const nestedProp = prop[nestedKey as keyof typeof prop];
+
+              if ((nestedProp as object) instanceof NumericOrStringField) {
+                nestedPlain[nestedKey] = (
+                  nestedProp as NumericOrStringField
+                ).value;
+              } else {
+                nestedPlain[nestedKey] = nestedProp;
+              }
+            }
+          }
+          plainObject[key] = nestedPlain;
+        } else {
+          plainObject[key] = prop;
+        }
+      }
+    }
+    return plainObject;
+  }
 }
 
-export default ReportDetailModel;
+// export default ReportDetailModel;

@@ -8,9 +8,26 @@ import {
   Typography,
 } from "@mui/material";
 import { useParams, useSearchParams } from "next/navigation";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { IoMdClose } from "react-icons/io";
 import { RiCheckDoubleFill } from "react-icons/ri";
+
+import {
+  ReportDetailModel,
+  ThongTinLaoDong,
+  ThongTinTaiNanLaoDong,
+  BenhNgheNghiep,
+  KetQuaPhanLoaiSucKhoe,
+  HuanLuyenVeVeSinhAnToanLaoDong,
+  MayThietBiVatTuNghiemNgatATVSLD,
+  ThoiGianLamViecThoiGianNghiNgoi,
+  BoiDuongChongDocHaiBangHienVat,
+  TinhHinhQuanTracMoiTruong,
+  ChiPhiThucHienKeHoachATVSLD,
+  ToChucCungCapDichVu,
+  ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
+  NumericOrStringField,
+} from "@libs/shared/core/models/mock/report/report-detail.model";
 
 const closeIconWidth = 24;
 
@@ -60,10 +77,20 @@ const styleMillionSx = {
   whiteSpace: "nowrap",
 };
 
+interface Section {
+  [key: string]: NumericOrStringField | string;
+}
+
+type SectionKey = keyof ReportDetailModel & keyof Section;
+
 const ReportDetail = () => {
   const pageType = useParams();
 
   const [id, setId] = useState<string>();
+
+  const [reportData, setReportData] = useState<ReportDetailModel>(
+    new ReportDetailModel()
+  );
 
   // const isView = pageType?.pageType === "view";
   // const isCreate = pageType?.pageType === "create";
@@ -81,6 +108,51 @@ const ReportDetail = () => {
   // if (isView) return <div>view</div>;
   // if (isCreate) return <div>create</div>;
   // if (isEdit) return <div>edit</div>;
+
+  // Generic handler for numeric/string fields within sections
+  // const handleNumericFieldChange = useCallback(
+  //   (sectionKey: SectionKey, fieldKey: string, value: string) => {
+  //     setReportData((prevData: ReportDetailModel) => {
+
+  //       const newData = { ...prevData };
+
+  //       const section: Section = newData[sectionKey] as Section;
+
+  //       if (section && section[fieldKey] instanceof NumericOrStringField) {
+  //         (section[fieldKey] as NumericOrStringField).setValue(value);
+  //       } else if (section && typeof section[fieldKey] === "string") {
+  //         // Fallback for string fields that were mistakenly typed as NumericOrStringField earlier
+  //         section[fieldKey] = value;
+  //       }
+  //       return new ReportDetailClass(newData); // Create a new class instance to trigger re-render
+  //     });
+  //   },
+  //   []
+  // );
+
+  // // Generic handler for plain string fields within sections
+  // const handleStringFieldChange = useCallback(
+  //   (sectionKey: keyof ReportDetailClass, fieldKey: string, value: string) => {
+  //     setReportData((prevData: ReportDetailClass) => {
+  //       const newData = { ...prevData };
+  //       const section: Section = newData[sectionKey];
+
+  //       if (section) {
+  //         section[fieldKey] = value;
+  //       }
+  //       return new ReportDetailClass(newData);
+  //     });
+  //   },
+  //   []
+  // );
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const plainData = reportData.toPlainObject();
+    console.log("Submitting data:", plainData);
+    // Here you would typically send plainData to your API
+    alert("Data submitted! Check console for plain object.");
+  };
 
   return (
     <>
@@ -209,18 +281,58 @@ const ReportDetail = () => {
           <Section title="1. Thông tin lao động">
             <Grid container spacing={2}>
               {[
-                "Tổng số lao động",
-                "Người làm công tác ATVSLĐ",
-                "Người làm công tác y tế",
-                "Lao động nữ",
-                "Lao động làm việc trong điều kiện độc hại",
-                "Lao động là người chưa thành niên",
-                "Lao động dưới 15 tuổi",
-                "Lao động người khuyết tật",
-                "Lao động người cao tuổi",
+                // "Tổng số lao động",
+                // "Người làm công tác ATVSLĐ",
+                // "Người làm công tác y tế",
+                // "Lao động nữ",
+                // "Lao động làm việc trong điều kiện độc hại",
+                // "Lao động là người chưa thành niên",
+                // "Lao động dưới 15 tuổi",
+                // "Lao động người khuyết tật",
+                // "Lao động người cao tuổi",
+                { label: "Tổng số lao động", key: "tongSoLaoDong" },
+                {
+                  label: "Người làm công tác ATVSLĐ",
+                  key: "nguoiLamCongTacATVSLD",
+                },
+                { label: "Người làm công tác y tế", key: "nguoiLamCongTacYTe" },
+                { label: "Lao động nữ", key: "laoDongNu" },
+                {
+                  label: "Lao động làm việc trong điều kiện độc hại",
+                  key: "laoDongLamViecDieuKienDocHai",
+                },
+                {
+                  label: "Lao động là người chưa thành niên",
+                  key: "laoDongChuaThanhNien",
+                },
+                { label: "Lao động dưới 15 tuổi", key: "laoDongDuoi15Tuoi" },
+                {
+                  label: "Lao động người khuyết tật",
+                  key: "laoDongNguoiKhuyetTat",
+                },
+                {
+                  label: "Lao động người cao tuổi",
+                  key: "laoDongNguoiCaoTuoi",
+                },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} type="number" />
+                  <TextField
+                    fullWidth
+                    label={label.label}
+                    type="number"
+                    value={
+                      ThongTinLaoDong[
+                        label.key as keyof typeof ThongTinLaoDong
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleThongTinLaoDongChange(
+                    //     "thongTinLaoDong",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
+                  />
                 </Grid>
               ))}
             </Grid>
@@ -230,15 +342,37 @@ const ReportDetail = () => {
           <Section title="2. Thông tin tai nạn lao động">
             <Grid container spacing={2}>
               {[
-                "Tổng số vụ TNLĐ",
-                "Số vụ có người chết",
-                "Số người bị TNLĐ",
-                "Số người chết vì TNLĐ",
-                "Tổng chi phí cho TNLĐ",
-                "Số ngày công vì TNLĐ",
+                // "Tổng số vụ TNLĐ",
+                // "Số vụ có người chết",
+                // "Số người bị TNLĐ",
+                // "Số người chết vì TNLĐ",
+                // "Tổng chi phí cho TNLĐ",
+                // "Số ngày công vì TNLĐ",
+                { label: "Tổng số vụ TNLĐ", key: "tongSoVuTNLĐ" },
+                { label: "Số vụ có người chết", key: "soVuCoNguoiBiTNLĐ" },
+                { label: "Số người bị TNLĐ", key: "soNguoiBiTNLĐ" },
+                { label: "Số người chết vì TNLĐ", key: "soNguoiChetViTNLĐ" },
+                { label: "Tổng chi phí cho TNLĐ", key: "tongChiPhiChoTNLĐ" },
+                { label: "Số ngày công vì TNLĐ", key: "soNgayCongViTNLĐ" },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} type="number" />
+                  <TextField
+                    fullWidth
+                    label={label.label}
+                    type="number"
+                    value={
+                      ThongTinTaiNanLaoDong[
+                        label.key as keyof typeof ThongTinTaiNanLaoDong
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleThongTinTaiNanLaoDongChange(
+                    //     "thongTinTaiNanLaoDong",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
+                  />
                 </Grid>
               ))}
             </Grid>
@@ -248,22 +382,51 @@ const ReportDetail = () => {
           <Section title="3. Bệnh nghề nghiệp" hidden={true}>
             <Grid container spacing={2}>
               {[
-                "Tổng số người bị BNN tới thời điểm BC",
-                "Số người mắc mới BNN",
-                "Số ngày công nghỉ phép về BNN",
-                "Số người phải nghỉ trước tuổi hưu vì BNN",
-                "Tổng chi phí BNN phát sinh trong năm",
+                // "Tổng số người bị BNN tới thời điểm BC",
+                // "Số người mắc mới BNN",
+                // "Số ngày công nghỉ phép về BNN",
+                // "Số người phải nghỉ trước tuổi hưu vì BNN",
+                // "Tổng chi phí BNN phát sinh trong năm",
+                {
+                  label: "Tổng số người bị BNN tới thời điểm BC",
+                  key: "tongSoNguoiBNNToiThoiDiemBC",
+                },
+                { label: "Số người mắc mới BNN", key: "soNguoiMacMoiBNN" },
+                {
+                  label: "Số ngày công nghỉ phép về BNN",
+                  key: "soNgayCongNghiPhepVeBNN",
+                },
+                {
+                  label: "Số người phải nghỉ trước tuổi hưu vì BNN",
+                  key: "soNguoiPhaiNghiTruocTuoiHuuBNN",
+                },
+                {
+                  label: "Tổng chi phí BNN phát sinh trong năm",
+                  key: "tongChiPhiBNNPhatSinhTrongNam",
+                },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
                   <TextField
                     sx={{ width: "100%" }}
                     fullWidth
-                    label={label}
+                    label={label.label}
                     type="number"
+                    value={
+                      BenhNgheNghiep[
+                        label.key as keyof typeof BenhNgheNghiep
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleBenhNgheNghiepChange(
+                    //     "benhNgheNghiep",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
                     InputProps={{
                       endAdornment:
-                        label.includes("chi phí") ||
-                        label.includes("BNN phát sinh") ? (
+                        label.label.includes("chi phí") ||
+                        label.label.includes("BNN phát sinh") ? (
                           <span style={styleMillionSx}>Triệu đồng</span>
                         ) : null,
                     }}
@@ -277,14 +440,36 @@ const ReportDetail = () => {
           <Section title="4. Kết quả phân loại sức khoẻ của người lao động">
             <Grid container spacing={2}>
               {[
-                "Loại I (Người)",
-                "Loại II (Người)",
-                "Loại III (Người)",
-                "Loại IV (Người)",
-                "Loại V (Người)",
+                // "Loại I (Người)",
+                // "Loại II (Người)",
+                // "Loại III (Người)",
+                // "Loại IV (Người)",
+                // "Loại V (Người)",
+
+                { label: "Loại I (Người)", key: "loaiI" },
+                { label: "Loại II (Người)", key: "loaiII" },
+                { label: "Loại III (Người)", key: "loaiIII" },
+                { label: "Loại IV (Người)", key: "loaiIV" },
+                { label: "Loại V (Người)", key: "loaiV" },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} type="number" />
+                  <TextField
+                    fullWidth
+                    label={label.label}
+                    type="number"
+                    value={
+                      KetQuaPhanLoaiSucKhoe[
+                        label.key as keyof typeof KetQuaPhanLoaiSucKhoe
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleKetQuaPhanLoaiSucKhoeChange(
+                    //     "ketQuaPhanLoaiSucKhoe",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
+                  />
                 </Grid>
               ))}
             </Grid>
@@ -297,17 +482,62 @@ const ReportDetail = () => {
           >
             <Grid container spacing={2}>
               {[
-                "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
-                "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
-                "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
-                "Trong đó: Tự huấn luyện",
-                "Thuê tổ chức cung cấp dịch vụ huấn luyện",
-                "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
-                "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
-                "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
+                // "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
+                // "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
+                // "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
+                // "Trong đó: Tự huấn luyện",
+                // "Thuê tổ chức cung cấp dịch vụ huấn luyện",
+                // "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
+                // "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
+                // "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
+
+                {
+                  label: "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
+                  key: "nhom1",
+                },
+                {
+                  label: "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
+                  key: "nhom2",
+                },
+                {
+                  label: "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
+                  key: "nhom3",
+                },
+                { label: "Trong đó: Tự huấn luyện", key: "tuHuanLuyen" },
+                {
+                  label: "Thuê tổ chức cung cấp dịch vụ huấn luyện",
+                  key: "thueToChucCungCapDichVuHuanLuyen",
+                },
+                {
+                  label: "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
+                  key: "nhom4",
+                },
+                {
+                  label: "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
+                  key: "nhom5",
+                },
+                {
+                  label: "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
+                  key: "nhom6",
+                },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} />
+                  <TextField
+                    fullWidth
+                    label={label.label}
+                    value={
+                      HuanLuyenVeVeSinhAnToanLaoDong[
+                        label.key as keyof typeof HuanLuyenVeVeSinhAnToanLaoDong
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleKetQuaHuanLuyenChange(
+                    //     "ketQuaHuanLuyen",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
+                  />
                 </Grid>
               ))}
 
@@ -330,15 +560,41 @@ const ReportDetail = () => {
           <Section title="6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ">
             <Grid container spacing={2}>
               {[
-                "Tổng số",
-                "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
-                "Số đã được kiểm định",
-                "Số chưa được kiểm định",
-                "Số đã được khai báo",
-                "Số chưa được khai báo",
+                // "Tổng số",
+                // "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
+                // "Số đã được kiểm định",
+                // "Số chưa được kiểm định",
+                // "Số đã được khai báo",
+                // "Số chưa được khai báo",
+
+                { label: "Tổng số", key: "tongSo" },
+                {
+                  label: "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
+                  key: "mayCoYeuCauNghiemNgatDangSuDung",
+                },
+                { label: "Số đã được kiểm định", key: "soDaDuocKiemDinh" },
+                { label: "Số chưa được kiểm định", key: "soChuaDuocKiemDinh" },
+                { label: "Số đã được khai báo", key: "soDaDuocKhaiBao" },
+                { label: "Số chưa được khai báo", key: "soChuaDuocKhaiBao" },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} type="number" />
+                  <TextField
+                    fullWidth
+                    label={label.label}
+                    type="number"
+                    value={
+                      MayThietBiVatTuNghiemNgatATVSLD[
+                        label.key as keyof typeof MayThietBiVatTuNghiemNgatATVSLD
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleMayThietBiVatTuNghiemNgatATVSLDChange(
+                    //     "mayThietBiVatTuNghiemNgatATVSLD",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
+                  />
                 </Grid>
               ))}
             </Grid>
@@ -348,12 +604,41 @@ const ReportDetail = () => {
           <Section title="7. Thời gian làm việc, thời gian nghỉ ngơi">
             <Grid container spacing={2}>
               {[
-                "Tổng số người làm thêm trong năm (người)",
-                "Tổng số giờ làm thêm trong năm (người)",
-                "Số giờ làm thêm cao nhất trong 1 tháng (người)",
+                // "Tổng số người làm thêm trong năm (người)",
+                // "Tổng số giờ làm thêm trong năm (người)",
+                // "Số giờ làm thêm cao nhất trong 1 tháng (người)",
+
+                {
+                  label: "Tổng số người làm thêm trong năm (người)",
+                  key: "tongSoNguoiLamThemTrongNam",
+                },
+                {
+                  label: "Tổng số giờ làm thêm trong năm (người)",
+                  key: "tongSoGioLamThemTrongNam",
+                },
+                {
+                  label: "Số giờ làm thêm cao nhất trong 1 tháng (người)",
+                  key: "soGioLamThemCaoNhatTrong1Thang",
+                },
               ].map((label, index) => (
                 <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} type="number" />
+                  <TextField
+                    fullWidth
+                    label={label.label}
+                    type="number"
+                    value={
+                      ThoiGianLamViecThoiGianNghiNgoi[
+                        label.key as keyof typeof ThoiGianLamViecThoiGianNghiNgoi
+                      ] as NumericOrStringField
+                    }
+                    // onChange={(e) =>
+                    //   handleThoiGianLamViecThoiGianNghiNgoiChange(
+                    //     "thoiGianLamViecThoiGianNghiNgoi",
+                    //     label.key,
+                    //     e.target.value
+                    //   )
+                    // }
+                  />
                 </Grid>
               ))}
             </Grid>
@@ -366,13 +651,26 @@ const ReportDetail = () => {
           >
             <Grid container spacing={2}>
               <Grid size={4}>
-                <TextField fullWidth label="Tổng số người" type="number" />
+                <TextField
+                  fullWidth
+                  label="Tổng số người"
+                  type="number"
+                  value={BoiDuongChongDocHaiBangHienVat as NumericOrStringField}
+                  // onChange={(e) =>
+                  //   handleBoiDungChongDoanHaiBangHienVatChange(
+                  //     "boiDungChongDoanHaiBangHienVat",
+                  //     "tongSoNguoi",
+                  //     e.target.value
+                  //   )
+                  // }
+                />
               </Grid>
               <Grid size={4}>
                 <TextField
                   fullWidth
                   label="Tổng chi phí quy định tại điểm 10"
                   type="number"
+                  value={BoiDuongChongDocHaiBangHienVat}
                   InputProps={{
                     endAdornment: (
                       <span style={styleMillionSx}>Triệu đồng</span>
