@@ -860,8 +860,6 @@ const ReportDetail = () => {
           <Section title="11. Tổ chức cung cấp dịch vụ">
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6} md={6}>
-                {" "}
-                {/* Adjusted size for better fit */}
                 <TextField
                   fullWidth
                   label="Tên tổ chức dịch vụ ATVSLĐ được thuê"
@@ -879,8 +877,6 @@ const ReportDetail = () => {
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={6}>
-                {" "}
-                {/* Adjusted size for better fit */}
                 <TextField
                   fullWidth
                   label="Tên tổ chức dịch vụ y tế được thuê"

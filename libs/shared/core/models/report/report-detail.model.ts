@@ -1,13 +1,42 @@
-// import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
-// import { ReportStatus } from "@libs/shared/core/enums/report-status.enum";
-
+import {
+  AccidentDataDto,
+  OccupationalDiseasesDto,
+  HealthClassificationDto,
+  TrainDataDto,
+  EquipDataDto,
+  OverBonusDataDto,
+  BonusDataDto,
+  MonSamplesDto,
+  CostDataDto,
+  ServiceDataDto,
+  LaborDto,
+} from "./update-report-detail.model";
 export class ReportDetailModel {
-  id: string;
+  id?: string;
 
-  reportId: string;
+  laborData?: LaborDto;
 
-  constructor(id: string, reportId: string) {
-    this.id = id;
-    this.reportId = reportId;
-  }
+  accidentData?: AccidentDataDto;
+
+  occupationalDiseases?: OccupationalDiseasesDto;
+
+  healthClassification?: HealthClassificationDto;
+
+  trainData?: TrainDataDto;
+
+  equipData?: EquipDataDto;
+
+  overBonusData?: OverBonusDataDto;
+
+  bonusData?: BonusDataDto;
+
+  monSamples?: MonSamplesDto;
+
+  costData?: CostDataDto;
+
+  serviceData?: ServiceDataDto;
+
+  evalDate?: Date;
+
+  reportId?: string;
 }

@@ -1,14 +1,37 @@
 "use client";
-import axios from "axios";
-// import { JwtResponse } from "@libs/shared/core/models/auth/jwt.model";
-import { jwtDecode } from "jwt-decode";
-import dayjs from "dayjs";
+import axios, { AxiosError, AxiosResponse } from "axios";
+import { JwtResponse } from "@libs/shared/core/models/auth/jwt.model";
 import Cookies from "js-cookie";
+import { AxiosRequestConfig } from "axios";
+
+interface RetryAxiosRequestConfig extends AxiosRequestConfig {
+  _retry: boolean;
+}
 
 // Pz6_m(Yl  - admin - Chính
 // Ux4_Bt!x - userimport1 - Phân Role test
 
-// Bus - Kf0(p6n@ - test1
+// Bus -   - test1
+
+// Định nghĩa hàm resolve / reject cho hàng đợi
+interface FailedRequest {
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}
+
+let isRefreshing = false;
+let failedQueue: FailedRequest[] = [];
+
+const processQueue = (error: unknown, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else if (token) {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
@@ -32,29 +55,60 @@ axiosInstance.interceptors.request.use(async (req) => {
     req.headers.Authorization = `Bearer ${TOKEN}`;
   }
 
-  // Kiểm tra token hết hạn
-  const user = jwtDecode(TOKEN);
-
-  const isExpired = dayjs.unix(user.exp ?? 0).diff(dayjs()) < 1;
-
-  if (!isExpired) return req;
-
-  // Nếu hết hạn, gọi API refresh token
-  const refreshToken = Cookies.get("refresh_token");
-
-  const response = await axios.post(
-    `${API_BASE_URL}/api/auth/refresh-token`,
-    {
-      refreshToken,
-    },
-    { withCredentials: true } // dùng axios gốc để tránh lặp interceptor
-  );
-
-  const newToken = response.data.access_Token;
-
-  Cookies.set("accessToken", newToken);
-
-  req.headers.Authorization = `Bearer ${newToken}`;
-
   return req;
 });
+
+axiosInstance.interceptors.response.use(
+  (response: AxiosResponse) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RetryAxiosRequestConfig;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      if (isRefreshing) {
+        return new Promise<AxiosResponse>((resolve, reject) => {
+          failedQueue.push({
+            resolve: (token: string) => {
+              if (originalRequest.headers) {
+                originalRequest.headers["Authorization"] = "Bearer " + token;
+              }
+              resolve(axiosInstance(originalRequest));
+            },
+            reject,
+          });
+        });
+      }
+
+      isRefreshing = true;
+
+      try {
+        const response = await axios.post<JwtResponse>(
+          `${API_BASE_URL}/api/auth/refresh-token`,
+          {},
+          { withCredentials: true }
+        );
+
+        const newToken = response.data.access_token;
+        Cookies.set("accessToken", newToken);
+
+        processQueue(null, newToken);
+
+        if (originalRequest.headers) {
+          originalRequest.headers["Authorization"] = "Bearer " + newToken;
+        }
+
+        return axiosInstance(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        Cookies.remove("accessToken");
+        window.location.href = "/login";
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);

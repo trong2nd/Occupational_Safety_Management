@@ -394,7 +394,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     row.reportConfig.endDate.toString()
                   );
 
-                  console.log(expired);
+                  // console.log(expired);
 
                   return (
                     <React.Fragment key={row.id}>

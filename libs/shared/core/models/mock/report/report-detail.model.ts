@@ -1,5 +1,5 @@
 // Base class for numeric or string fields, handles potential conversion
-class NumericOrStringField {
+export class NumericOrStringField {
   constructor(public value: number | string = "") {}
 
   // Optional: Method to get the value as a number, returning 0 if invalid

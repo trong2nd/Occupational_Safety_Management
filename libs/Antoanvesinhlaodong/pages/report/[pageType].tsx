@@ -7,10 +7,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useParams, useSearchParams } from "next/navigation";
-import React, { useState, useEffect, useCallback } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import React, { useState, useEffect } from "react";
 import { IoMdClose } from "react-icons/io";
 import { RiCheckDoubleFill } from "react-icons/ri";
+import { BaoCaoATVSLD } from "@libs/Antoanvesinhlaodong/components/WordViewer/BaocaoATVSLD";
 
 import {
   ReportDetailModel,
@@ -21,13 +22,16 @@ import {
   HuanLuyenVeVeSinhAnToanLaoDong,
   MayThietBiVatTuNghiemNgatATVSLD,
   ThoiGianLamViecThoiGianNghiNgoi,
-  BoiDuongChongDocHaiBangHienVat,
   TinhHinhQuanTracMoiTruong,
   ChiPhiThucHienKeHoachATVSLD,
-  ToChucCungCapDichVu,
-  ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
   NumericOrStringField,
 } from "@libs/shared/core/models/mock/report/report-detail.model";
+import {
+  boxHeaderSxIn,
+  boxHeaderSxOut,
+  buttonNewAddSx,
+  typographyHeaderSx,
+} from "@libs/Antoanvesinhlaodong/components/User/Header/Header";
 
 const closeIconWidth = 24;
 
@@ -77,14 +81,25 @@ const styleMillionSx = {
   whiteSpace: "nowrap",
 };
 
-interface Section {
-  [key: string]: NumericOrStringField | string;
-}
-
-type SectionKey = keyof ReportDetailModel & keyof Section;
+const buttonNewSaveSx = {
+  height: "37px",
+  fontSize: "14px",
+  fontWeight: "bold",
+  lineHeight: "24px",
+  borderRadius: "8px",
+  textTransform: "none",
+  backgroundColor: "white",
+  color: "var(--color-primary)",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  border: "1px solid var(--color-primary)",
+};
 
 const ReportDetail = () => {
   const pageType = useParams();
+
+  const router = useRouter();
 
   const [id, setId] = useState<string>();
 
@@ -92,9 +107,8 @@ const ReportDetail = () => {
     new ReportDetailModel()
   );
 
-  // const isView = pageType?.pageType === "view";
-  // const isCreate = pageType?.pageType === "create";
   const isEdit = pageType?.pageType === "edit";
+  const isViewDeclare = pageType?.pageType === "viewdeclare";
 
   const query = useSearchParams();
 
@@ -102,646 +116,449 @@ const ReportDetail = () => {
     const id = query.get("id");
     if (id) {
       setId(id);
+      setReportData(new ReportDetailModel());
     }
   }, [id]);
 
-  // if (isView) return <div>view</div>;
-  // if (isCreate) return <div>create</div>;
-  // if (isEdit) return <div>edit</div>;
-
-  // Generic handler for numeric/string fields within sections
-  // const handleNumericFieldChange = useCallback(
-  //   (sectionKey: SectionKey, fieldKey: string, value: string) => {
-  //     setReportData((prevData: ReportDetailModel) => {
-
-  //       const newData = { ...prevData };
-
-  //       const section: Section = newData[sectionKey] as Section;
-
-  //       if (section && section[fieldKey] instanceof NumericOrStringField) {
-  //         (section[fieldKey] as NumericOrStringField).setValue(value);
-  //       } else if (section && typeof section[fieldKey] === "string") {
-  //         // Fallback for string fields that were mistakenly typed as NumericOrStringField earlier
-  //         section[fieldKey] = value;
-  //       }
-  //       return new ReportDetailClass(newData); // Create a new class instance to trigger re-render
-  //     });
-  //   },
-  //   []
-  // );
-
-  // // Generic handler for plain string fields within sections
-  // const handleStringFieldChange = useCallback(
-  //   (sectionKey: keyof ReportDetailClass, fieldKey: string, value: string) => {
-  //     setReportData((prevData: ReportDetailClass) => {
-  //       const newData = { ...prevData };
-  //       const section: Section = newData[sectionKey];
-
-  //       if (section) {
-  //         section[fieldKey] = value;
-  //       }
-  //       return new ReportDetailClass(newData);
-  //     });
-  //   },
-  //   []
-  // );
-
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    const plainData = reportData.toPlainObject();
-    console.log("Submitting data:", plainData);
-    // Here you would typically send plainData to your API
-    alert("Data submitted! Check console for plain object.");
+
+    const plainData = reportData?.toPlainObject();
+
+    // console.log("Submitting data:", JSON.stringify(plainData));
+
+    localStorage.setItem("reportData", JSON.stringify(plainData));
+
+    router.push("/dashboard/reports/viewdeclare");
   };
 
-  return (
-    <>
-      <Box sx={layoutSx}>
-        {/* Button top */}
-        <Box sx={layoutHeaderButtonSx}>
-          <Box></Box>
+  if (isEdit)
+    return (
+      <>
+        <Box sx={layoutSx}>
+          {/* Button top */}
+          <Box sx={layoutHeaderButtonSx}>
+            <Box></Box>
 
-          <Box sx={{ display: "flex", gap: "8px" }}>
-            <Button sx={buttonCancelSx}>Hủy bỏ</Button>
-            <Button sx={buttonNextSx}>Tiếp tục</Button>
-          </Box>
-        </Box>
-
-        {/* Info header */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-          }}
-        >
-          <Box sx={{ width: closeIconWidth }} />
-
-          <Box sx={{ display: "flex", alignItems: "center" }}>
-            {/* Step 1 */}
-            <Box sx={{ display: "flex", alignItems: "center" }}>
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: "50%",
-                  bgcolor: "var(--color-primary)",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  mr: 1,
+            <Box sx={{ display: "flex", gap: "8px" }}>
+              <Button sx={buttonCancelSx}>Hủy bỏ</Button>
+              <Button
+                sx={buttonNextSx}
+                onClick={(e) => {
+                  handleSubmit(e);
                 }}
               >
-                <Typography
-                  variant="body1"
-                  sx={{ color: "white", fontWeight: "bold" }}
-                >
-                  {!isEdit ? <RiCheckDoubleFill /> : 1}
-                </Typography>
-              </Box>
-              <Typography
-                variant="body1"
-                sx={{ color: "#333", whiteSpace: "nowrap" }}
-              >
-                Khai báo
-              </Typography>
-              <Box>
-                <Divider
-                  sx={{
-                    width: "134px",
-                    mx: 2,
-                    borderColor: "#bdbdbd",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  orientation="horizontal"
-                  variant="middle"
-                  flexItem
-                />
-              </Box>
-            </Box>
-
-            {/* Step 2 */}
-            <Box sx={{ display: "flex", alignItems: "center" }}>
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: "50%",
-                  bgcolor: `${!isEdit ? "var(--color-primary)" : "#B0BEC5"}`, // Grey for inactive step
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  mr: 1,
-                }}
-              >
-                <Typography
-                  variant="body1"
-                  sx={{ color: "white", fontWeight: "bold" }}
-                >
-                  2
-                </Typography>
-              </Box>
-              <Typography
-                variant="body1"
-                sx={{ color: "#777", whiteSpace: "nowrap" }}
-              >
-                Xem khai báo
-              </Typography>
+                Tiếp tục
+              </Button>
             </Box>
           </Box>
 
-          {/* Close Icon on the far right */}
+          {/* Info header */}
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              visibility: "hidden",
+              justifyContent: "space-between",
+              width: "100%",
             }}
           >
-            <IconButton
+            <Box sx={{ width: closeIconWidth }} />
+
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              {/* Step 1 */}
+              <Box sx={{ display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "50%",
+                    bgcolor: "var(--color-primary)",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    mr: 1,
+                  }}
+                >
+                  <Typography
+                    variant="body1"
+                    sx={{ color: "white", fontWeight: "bold" }}
+                  >
+                    {!isEdit ? <RiCheckDoubleFill /> : 1}
+                  </Typography>
+                </Box>
+                <Typography
+                  variant="body1"
+                  sx={{ color: "#333", whiteSpace: "nowrap" }}
+                >
+                  Khai báo
+                </Typography>
+                <Box>
+                  <Divider
+                    sx={{
+                      width: "134px",
+                      mx: 2,
+                      borderColor: "#bdbdbd",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                    orientation="horizontal"
+                    variant="middle"
+                    flexItem
+                  />
+                </Box>
+              </Box>
+
+              {/* Step 2 */}
+              <Box sx={{ display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "50%",
+                    bgcolor: `${!isEdit ? "var(--color-primary)" : "#B0BEC5"}`, // Grey for inactive step
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    mr: 1,
+                  }}
+                >
+                  <Typography
+                    variant="body1"
+                    sx={{ color: "white", fontWeight: "bold" }}
+                  >
+                    2
+                  </Typography>
+                </Box>
+                <Typography
+                  variant="body1"
+                  sx={{ color: "#777", whiteSpace: "nowrap" }}
+                >
+                  Xem khai báo
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Close Icon on the far right */}
+            <Box
               sx={{
-                color: "grey.700",
-                "&:hover": {
-                  color: "grey.900",
-                },
+                display: "flex",
+                alignItems: "center",
+                visibility: "hidden",
               }}
             >
-              <IoMdClose
-                style={{ width: closeIconWidth, height: closeIconWidth }}
-              />
-            </IconButton>
+              <IconButton
+                sx={{
+                  color: "grey.700",
+                  "&:hover": {
+                    color: "grey.900",
+                  },
+                }}
+              >
+                <IoMdClose
+                  style={{ width: closeIconWidth, height: closeIconWidth }}
+                />
+              </IconButton>
+            </Box>
           </Box>
-        </Box>
 
-        <Box p={3}>
-          {/* 1. Thông tin lao động */}
-          <Section title="1. Thông tin lao động">
-            <Grid container spacing={2}>
-              {[
-                // "Tổng số lao động",
-                // "Người làm công tác ATVSLĐ",
-                // "Người làm công tác y tế",
-                // "Lao động nữ",
-                // "Lao động làm việc trong điều kiện độc hại",
-                // "Lao động là người chưa thành niên",
-                // "Lao động dưới 15 tuổi",
-                // "Lao động người khuyết tật",
-                // "Lao động người cao tuổi",
-                { label: "Tổng số lao động", key: "tongSoLaoDong" },
-                {
-                  label: "Người làm công tác ATVSLĐ",
-                  key: "nguoiLamCongTacATVSLD",
-                },
-                { label: "Người làm công tác y tế", key: "nguoiLamCongTacYTe" },
-                { label: "Lao động nữ", key: "laoDongNu" },
-                {
-                  label: "Lao động làm việc trong điều kiện độc hại",
-                  key: "laoDongLamViecDieuKienDocHai",
-                },
-                {
-                  label: "Lao động là người chưa thành niên",
-                  key: "laoDongChuaThanhNien",
-                },
-                { label: "Lao động dưới 15 tuổi", key: "laoDongDuoi15Tuoi" },
-                {
-                  label: "Lao động người khuyết tật",
-                  key: "laoDongNguoiKhuyetTat",
-                },
-                {
-                  label: "Lao động người cao tuổi",
-                  key: "laoDongNguoiCaoTuoi",
-                },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    fullWidth
-                    label={label.label}
-                    type="number"
-                    value={
-                      ThongTinLaoDong[
-                        label.key as keyof typeof ThongTinLaoDong
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleThongTinLaoDongChange(
-                    //     "thongTinLaoDong",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 2. Thông tin tai nạn lao động */}
-          <Section title="2. Thông tin tai nạn lao động">
-            <Grid container spacing={2}>
-              {[
-                // "Tổng số vụ TNLĐ",
-                // "Số vụ có người chết",
-                // "Số người bị TNLĐ",
-                // "Số người chết vì TNLĐ",
-                // "Tổng chi phí cho TNLĐ",
-                // "Số ngày công vì TNLĐ",
-                { label: "Tổng số vụ TNLĐ", key: "tongSoVuTNLĐ" },
-                { label: "Số vụ có người chết", key: "soVuCoNguoiBiTNLĐ" },
-                { label: "Số người bị TNLĐ", key: "soNguoiBiTNLĐ" },
-                { label: "Số người chết vì TNLĐ", key: "soNguoiChetViTNLĐ" },
-                { label: "Tổng chi phí cho TNLĐ", key: "tongChiPhiChoTNLĐ" },
-                { label: "Số ngày công vì TNLĐ", key: "soNgayCongViTNLĐ" },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    fullWidth
-                    label={label.label}
-                    type="number"
-                    value={
-                      ThongTinTaiNanLaoDong[
-                        label.key as keyof typeof ThongTinTaiNanLaoDong
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleThongTinTaiNanLaoDongChange(
-                    //     "thongTinTaiNanLaoDong",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 3. Bệnh nghề nghiệp */}
-          <Section title="3. Bệnh nghề nghiệp" hidden={true}>
-            <Grid container spacing={2}>
-              {[
-                // "Tổng số người bị BNN tới thời điểm BC",
-                // "Số người mắc mới BNN",
-                // "Số ngày công nghỉ phép về BNN",
-                // "Số người phải nghỉ trước tuổi hưu vì BNN",
-                // "Tổng chi phí BNN phát sinh trong năm",
-                {
-                  label: "Tổng số người bị BNN tới thời điểm BC",
-                  key: "tongSoNguoiBNNToiThoiDiemBC",
-                },
-                { label: "Số người mắc mới BNN", key: "soNguoiMacMoiBNN" },
-                {
-                  label: "Số ngày công nghỉ phép về BNN",
-                  key: "soNgayCongNghiPhepVeBNN",
-                },
-                {
-                  label: "Số người phải nghỉ trước tuổi hưu vì BNN",
-                  key: "soNguoiPhaiNghiTruocTuoiHuuBNN",
-                },
-                {
-                  label: "Tổng chi phí BNN phát sinh trong năm",
-                  key: "tongChiPhiBNNPhatSinhTrongNam",
-                },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    sx={{ width: "100%" }}
-                    fullWidth
-                    label={label.label}
-                    type="number"
-                    value={
-                      BenhNgheNghiep[
-                        label.key as keyof typeof BenhNgheNghiep
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleBenhNgheNghiepChange(
-                    //     "benhNgheNghiep",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                    InputProps={{
-                      endAdornment:
-                        label.label.includes("chi phí") ||
-                        label.label.includes("BNN phát sinh") ? (
-                          <span style={styleMillionSx}>Triệu đồng</span>
-                        ) : null,
-                    }}
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 4. Kết quả phân loại sức khỏe */}
-          <Section title="4. Kết quả phân loại sức khoẻ của người lao động">
-            <Grid container spacing={2}>
-              {[
-                // "Loại I (Người)",
-                // "Loại II (Người)",
-                // "Loại III (Người)",
-                // "Loại IV (Người)",
-                // "Loại V (Người)",
-
-                { label: "Loại I (Người)", key: "loaiI" },
-                { label: "Loại II (Người)", key: "loaiII" },
-                { label: "Loại III (Người)", key: "loaiIII" },
-                { label: "Loại IV (Người)", key: "loaiIV" },
-                { label: "Loại V (Người)", key: "loaiV" },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    fullWidth
-                    label={label.label}
-                    type="number"
-                    value={
-                      KetQuaPhanLoaiSucKhoe[
-                        label.key as keyof typeof KetQuaPhanLoaiSucKhoe
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleKetQuaPhanLoaiSucKhoeChange(
-                    //     "ketQuaPhanLoaiSucKhoe",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 5. Huấn luyện về vệ sinh an toàn lao động */}
-          <Section
-            title="5. Huấn luyện về vệ sinh an toàn lao động"
-            hidden={true}
-          >
-            <Grid container spacing={2}>
-              {[
-                // "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
-                // "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
-                // "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
-                // "Trong đó: Tự huấn luyện",
-                // "Thuê tổ chức cung cấp dịch vụ huấn luyện",
-                // "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
-                // "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
-                // "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
-
-                {
-                  label: "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
-                  key: "nhom1",
-                },
-                {
-                  label: "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
-                  key: "nhom2",
-                },
-                {
-                  label: "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
-                  key: "nhom3",
-                },
-                { label: "Trong đó: Tự huấn luyện", key: "tuHuanLuyen" },
-                {
-                  label: "Thuê tổ chức cung cấp dịch vụ huấn luyện",
-                  key: "thueToChucCungCapDichVuHuanLuyen",
-                },
-                {
-                  label: "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
-                  key: "nhom4",
-                },
-                {
-                  label: "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
-                  key: "nhom5",
-                },
-                {
-                  label: "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
-                  key: "nhom6",
-                },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    fullWidth
-                    label={label.label}
-                    value={
-                      HuanLuyenVeVeSinhAnToanLaoDong[
-                        label.key as keyof typeof HuanLuyenVeVeSinhAnToanLaoDong
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleKetQuaHuanLuyenChange(
-                    //     "ketQuaHuanLuyen",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                  />
-                </Grid>
-              ))}
-
-              <Grid size={4}>
-                <TextField
-                  fullWidth
-                  label="Tổng chi phí huấn luyện"
-                  type="number"
-                  InputProps={{
-                    endAdornment: (
-                      <span style={styleMillionSx}>Triệu đồng</span>
-                    ),
-                  }}
-                />
+          <Box p={3}>
+            {/* 1. Thông tin lao động */}
+            <Section title="1. Thông tin lao động">
+              <Grid container spacing={2}>
+                {[
+                  { label: "Tổng số lao động", key: "tongSoLaoDong" },
+                  {
+                    label: "Người làm công tác ATVSLĐ",
+                    key: "nguoiLamCongTacATVSLD",
+                  },
+                  {
+                    label: "Người làm công tác y tế",
+                    key: "nguoiLamCongTacYTe",
+                  },
+                  { label: "Lao động nữ", key: "laoDongNu" },
+                  {
+                    label: "Lao động làm việc trong điều kiện độc hại",
+                    key: "laoDongLamViecDieuKienDocHai",
+                  },
+                  {
+                    label: "Lao động là người chưa thành niên",
+                    key: "laoDongChuaThanhNien",
+                  },
+                  {
+                    label: "Lao động dưới 15 tuổi",
+                    key: "laoDongDuoi15Tuoi",
+                  },
+                  {
+                    label: "Lao động người khuyết tật",
+                    key: "laoDongNguoiKhuyetTat",
+                  },
+                  {
+                    label: "Lao động người cao tuổi",
+                    key: "laoDongNguoiCaoTuoi",
+                  },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      type="number"
+                      value={
+                        reportData?.thongTinLaoDong?.[
+                          label.key as keyof ThongTinLaoDong
+                        ]?.value
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            thongTinLaoDong: {
+                              ...prevData.thongTinLaoDong,
+                              [label.key]: {
+                                ...prevData.thongTinLaoDong[
+                                  label.key as keyof ThongTinLaoDong
+                                ],
+                                value: e.target.value,
+                              },
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                    />
+                  </Grid>
+                ))}
               </Grid>
-            </Grid>
-          </Section>
+            </Section>
 
-          {/* 6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ */}
-          <Section title="6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ">
-            <Grid container spacing={2}>
-              {[
-                // "Tổng số",
-                // "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
-                // "Số đã được kiểm định",
-                // "Số chưa được kiểm định",
-                // "Số đã được khai báo",
-                // "Số chưa được khai báo",
+            {/* 2. Thông tin tai nạn lao động */}
+            <Section title="2. Thông tin tai nạn lao động">
+              <Grid container spacing={2}>
+                {[
+                  { label: "Tổng số vụ TNLĐ", key: "tongSoVuTNLĐ" },
+                  { label: "Số vụ có người chết", key: "soVuCoNguoiBiTNLĐ" },
+                  { label: "Số người bị TNLĐ", key: "soNguoiBiTNLĐ" },
+                  {
+                    label: "Số người chết vì TNLĐ",
+                    key: "soNguoiChetViTNLĐ",
+                  },
+                  {
+                    label: "Tổng chi phí cho TNLĐ",
+                    key: "tongChiPhiChoTNLĐ",
+                  },
+                  { label: "Số ngày công vì TNLĐ", key: "soNgayCongViTNLĐ" },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      type="number"
+                      value={
+                        reportData?.thongTinTaiNanLaoDong?.[
+                          label.key as keyof ThongTinTaiNanLaoDong
+                        ]?.value
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            thongTinTaiNanLaoDong: {
+                              ...prevData.thongTinTaiNanLaoDong,
+                              [label.key]: {
+                                ...prevData.thongTinTaiNanLaoDong[
+                                  label.key as keyof ThongTinTaiNanLaoDong
+                                ],
+                                value: e.target.value,
+                              },
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            </Section>
 
-                { label: "Tổng số", key: "tongSo" },
-                {
-                  label: "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
-                  key: "mayCoYeuCauNghiemNgatDangSuDung",
-                },
-                { label: "Số đã được kiểm định", key: "soDaDuocKiemDinh" },
-                { label: "Số chưa được kiểm định", key: "soChuaDuocKiemDinh" },
-                { label: "Số đã được khai báo", key: "soDaDuocKhaiBao" },
-                { label: "Số chưa được khai báo", key: "soChuaDuocKhaiBao" },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
+            {/* 3. Bệnh nghề nghiệp */}
+            <Section title="3. Bệnh nghề nghiệp" hidden={true}>
+              <Grid container spacing={2}>
+                {[
+                  {
+                    label: "Tổng số người bị BNN tới thời điểm BC",
+                    key: "tongSoNguoiBNNToiThoiDiemBC",
+                  },
+                  { label: "Số người mắc mới BNN", key: "soNguoiMacMoiBNN" },
+                  {
+                    label: "Số ngày công nghỉ phép về BNN",
+                    key: "soNgayCongNghiPhepVeBNN",
+                  },
+                  {
+                    label: "Số người phải nghỉ trước tuổi hưu vì BNN",
+                    key: "soNguoiPhaiNghiTruocTuoiHuuBNN",
+                  },
+                  {
+                    label: "Tổng chi phí BNN phát sinh trong năm",
+                    key: "tongChiPhiBNNPhatSinhTrongNam",
+                  },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      sx={{ width: "100%" }}
+                      fullWidth
+                      label={label.label}
+                      type="number"
+                      value={
+                        reportData?.benhNgheNghiep[
+                          label.label as keyof BenhNgheNghiep
+                        ]?.value
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            benhNgheNghiep: {
+                              ...prevData.benhNgheNghiep,
+                              [label.label]: {
+                                ...prevData.benhNgheNghiep[
+                                  label.label as keyof BenhNgheNghiep
+                                ],
+                                value: e.target.value,
+                              },
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                      InputProps={{
+                        endAdornment:
+                          label.label.includes("chi phí") ||
+                          label.label.includes("BNN phát sinh") ? (
+                            <span style={styleMillionSx}>Triệu đồng</span>
+                          ) : null,
+                      }}
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            </Section>
+
+            {/* 4. Kết quả phân loại sức khỏe */}
+            <Section title="4. Kết quả phân loại sức khoẻ của người lao động">
+              <Grid container spacing={2}>
+                {[
+                  { label: "Loại I (Người)", key: "loaiI" },
+                  { label: "Loại II (Người)", key: "loaiII" },
+                  { label: "Loại III (Người)", key: "loaiIII" },
+                  { label: "Loại IV (Người)", key: "loaiIV" },
+                  { label: "Loại V (Người)", key: "loaiV" },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      type="number"
+                      value={
+                        reportData?.ketQuaPhanLoaiSucKhoe[
+                          label.label as keyof KetQuaPhanLoaiSucKhoe
+                        ]?.value
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            ketQuaPhanLoaiSucKhoe: {
+                              ...prevData.ketQuaPhanLoaiSucKhoe,
+                              [label.label]: {
+                                ...prevData.ketQuaPhanLoaiSucKhoe[
+                                  label.label as keyof KetQuaPhanLoaiSucKhoe
+                                ],
+                                value: e.target.value,
+                              },
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            </Section>
+
+            {/* 5. Huấn luyện về vệ sinh an toàn lao động */}
+            <Section
+              title="5. Huấn luyện về vệ sinh an toàn lao động"
+              hidden={true}
+            >
+              <Grid container spacing={2}>
+                {[
+                  {
+                    label: "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
+                    key: "nhom1",
+                  },
+                  {
+                    label: "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
+                    key: "nhom2",
+                  },
+                  {
+                    label: "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
+                    key: "nhom3",
+                  },
+                  { label: "Trong đó: Tự huấn luyện", key: "tuHuanLuyen" },
+                  {
+                    label: "Thuê tổ chức cung cấp dịch vụ huấn luyện",
+                    key: "thueToChucCungCapDichVuHuanLuyen",
+                  },
+                  {
+                    label: "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
+                    key: "nhom4",
+                  },
+                  {
+                    label: "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
+                    key: "nhom5",
+                  },
+                  {
+                    label: "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
+                    key: "nhom6",
+                  },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      value={
+                        reportData?.huanLuyenVeVeSinhAnToanLaoDong[
+                          label.label as keyof HuanLuyenVeVeSinhAnToanLaoDong
+                        ]
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            huanLuyenVeVeSinhAnToanLaoDong: {
+                              ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
+                              [label.label]: e.target.value,
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                    />
+                  </Grid>
+                ))}
+
+                <Grid size={4}>
                   <TextField
                     fullWidth
-                    label={label.label}
+                    label="Tổng chi phí huấn luyện"
                     type="number"
-                    value={
-                      MayThietBiVatTuNghiemNgatATVSLD[
-                        label.key as keyof typeof MayThietBiVatTuNghiemNgatATVSLD
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleMayThietBiVatTuNghiemNgatATVSLDChange(
-                    //     "mayThietBiVatTuNghiemNgatATVSLD",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 7. Thời gian làm việc, thời gian nghỉ ngơi */}
-          <Section title="7. Thời gian làm việc, thời gian nghỉ ngơi">
-            <Grid container spacing={2}>
-              {[
-                // "Tổng số người làm thêm trong năm (người)",
-                // "Tổng số giờ làm thêm trong năm (người)",
-                // "Số giờ làm thêm cao nhất trong 1 tháng (người)",
-
-                {
-                  label: "Tổng số người làm thêm trong năm (người)",
-                  key: "tongSoNguoiLamThemTrongNam",
-                },
-                {
-                  label: "Tổng số giờ làm thêm trong năm (người)",
-                  key: "tongSoGioLamThemTrongNam",
-                },
-                {
-                  label: "Số giờ làm thêm cao nhất trong 1 tháng (người)",
-                  key: "soGioLamThemCaoNhatTrong1Thang",
-                },
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    fullWidth
-                    label={label.label}
-                    type="number"
-                    value={
-                      ThoiGianLamViecThoiGianNghiNgoi[
-                        label.key as keyof typeof ThoiGianLamViecThoiGianNghiNgoi
-                      ] as NumericOrStringField
-                    }
-                    // onChange={(e) =>
-                    //   handleThoiGianLamViecThoiGianNghiNgoiChange(
-                    //     "thoiGianLamViecThoiGianNghiNgoi",
-                    //     label.key,
-                    //     e.target.value
-                    //   )
-                    // }
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 8. Bồi dưỡng chống độc hại bằng hiện vật */}
-          <Section
-            title="8. Bồi dưỡng chống độc hại bằng hiện vật"
-            hidden={true}
-          >
-            <Grid container spacing={2}>
-              <Grid size={4}>
-                <TextField
-                  fullWidth
-                  label="Tổng số người"
-                  type="number"
-                  value={BoiDuongChongDocHaiBangHienVat as NumericOrStringField}
-                  // onChange={(e) =>
-                  //   handleBoiDungChongDoanHaiBangHienVatChange(
-                  //     "boiDungChongDoanHaiBangHienVat",
-                  //     "tongSoNguoi",
-                  //     e.target.value
-                  //   )
-                  // }
-                />
-              </Grid>
-              <Grid size={4}>
-                <TextField
-                  fullWidth
-                  label="Tổng chi phí quy định tại điểm 10"
-                  type="number"
-                  value={BoiDuongChongDocHaiBangHienVat}
-                  InputProps={{
-                    endAdornment: (
-                      <span style={styleMillionSx}>Triệu đồng</span>
-                    ),
-                  }}
-                />
-              </Grid>
-            </Grid>
-          </Section>
-
-          {/* 9. Tình hình quan trắc môi trường */}
-          <Section title="9. Tình hình quan trắc môi trường" hidden={true}>
-            <Grid container spacing={2}>
-              <Grid size={4}>
-                <TextField
-                  fullWidth
-                  label="Số mẫu quan trắc môi trường lao động (Mẫu)"
-                  type="number"
-                />
-              </Grid>
-
-              <Grid size={4}>
-                <TextField
-                  fullWidth
-                  label="Số mẫu không đạt tiêu chuẩn (Mẫu)"
-                  type="number"
-                />
-              </Grid>
-
-              <Grid size={4}></Grid>
-
-              {[
-                "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
-                "Mẫu độ ẩm không đạt (Mẫu/Mẫu)",
-                "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)",
-
-                "Mẫu ánh sáng không đạt (Mẫu/Mẫu)",
-                "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)",
-                "Mẫu bụi không đạt (Mẫu/Mẫu)",
-
-                "Mẫu rung không đạt (Mẫu/Mẫu)",
-                "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)",
-                "Mẫu phóng xạ không đạt (Mẫu/Mẫu)",
-
-                "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
-                "Mẫu khác không đạt (Mẫu/Mẫu)",
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField fullWidth label={label} />
-                </Grid>
-              ))}
-            </Grid>
-          </Section>
-
-          {/* 10. Chi phí thực hiện kế hoạch ATVSLĐ */}
-          <Section title="10. Chi phí thực hiện kế hoạch ATVSLĐ" hidden={true}>
-            <Grid container spacing={2}>
-              {[
-                "Các biện pháp kỹ thuật an toàn",
-                "Các biện pháp kỹ thuật vệ sinh",
-                "Trang bị phương tiện bảo vệ cá nhân",
-                "Chăm sóc sức khỏe người lao động",
-                "Tuyên truyền huấn luyện",
-                "Đánh giá nguy cơ rủi ro về ATVSLĐ",
-                "Chi khác",
-              ].map((label, index) => (
-                <Grid size={4} key={index}>
-                  <TextField
-                    fullWidth
-                    type="number"
-                    label={label}
                     InputProps={{
                       endAdornment: (
                         <span style={styleMillionSx}>Triệu đồng</span>
@@ -749,44 +566,653 @@ const ReportDetail = () => {
                     }}
                   />
                 </Grid>
-              ))}
-            </Grid>
-          </Section>
+              </Grid>
+            </Section>
 
-          {/* 11. Tổ chức cung cấp dịch vụ */}
-          <Section title="11. Tổ chức cung cấp dịch vụ">
-            <Grid container spacing={2}>
-              <Grid size={20}>
-                <TextField
-                  fullWidth
-                  label="Tên tổ chức dịch vụ ATVSLĐ được thuê"
-                />
+            {/* 6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ */}
+            <Section title="6. Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về ATVSLĐ">
+              <Grid container spacing={2}>
+                {[
+                  { label: "Tổng số", key: "tongSo" },
+                  {
+                    label: "Máy có yêu cầu nghiêm ngặt về ATVSLĐ đang sử dụng",
+                    key: "mayCoYeuCauNghiemNgatDangSuDung",
+                  },
+                  { label: "Số đã được kiểm định", key: "soDaDuocKiemDinh" },
+                  {
+                    label: "Số chưa được kiểm định",
+                    key: "soChuaDuocKiemDinh",
+                  },
+                  { label: "Số đã được khai báo", key: "soDaDuocKhaiBao" },
+                  {
+                    label: "Số chưa được khai báo",
+                    key: "soChuaDuocKhaiBao",
+                  },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      type="number"
+                      value={
+                        reportData?.mayThietBiVatTuNghiemNgatATVSLD[
+                          label.label as keyof MayThietBiVatTuNghiemNgatATVSLD
+                        ]?.value
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            mayThietBiVatTuNghiemNgatATVSLD: {
+                              ...prevData.mayThietBiVatTuNghiemNgatATVSLD,
+                              [label.label]: {
+                                ...prevData.mayThietBiVatTuNghiemNgatATVSLD[
+                                  label.label as keyof MayThietBiVatTuNghiemNgatATVSLD
+                                ],
+                                value: e.target.value,
+                              },
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                    />
+                  </Grid>
+                ))}
               </Grid>
-              <Grid size={20}>
-                <TextField
-                  fullWidth
-                  label="Tên tổ chức dịch vụ y tế được thuê"
-                />
-              </Grid>
-            </Grid>
-          </Section>
+            </Section>
 
-          {/* 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ */}
-          <Section title="12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ">
-            <Grid container spacing={2}>
-              <Grid size={4}>
-                <TextField
-                  fullWidth
-                  label="Tháng / Năm"
-                  placeholder="MM/YYYY"
-                />
+            {/* 7. Thời gian làm việc, thời gian nghỉ ngơi */}
+            <Section title="7. Thời gian làm việc, thời gian nghỉ ngơi">
+              <Grid container spacing={2}>
+                {[
+                  {
+                    label: "Tổng số người làm thêm trong năm (người)",
+                    key: "tongSoNguoiLamThemTrongNam",
+                  },
+                  {
+                    label: "Tổng số giờ làm thêm trong năm (người)",
+                    key: "tongSoGioLamThemTrongNam",
+                  },
+                  {
+                    label: "Số giờ làm thêm cao nhất trong 1 tháng (người)",
+                    key: "soGioLamThemCaoNhatTrong1Thang",
+                  },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      type="number"
+                      value={
+                        reportData?.thoiGianLamViecThoiGianNghiNgoi[
+                          label.label as keyof ThoiGianLamViecThoiGianNghiNgoi
+                        ]?.value
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            thoiGianLamViecThoiGianNghiNgoi: {
+                              ...prevData.thoiGianLamViecThoiGianNghiNgoi,
+                              [label.label]: {
+                                ...prevData.thoiGianLamViecThoiGianNghiNgoi[
+                                  label.label as keyof ThoiGianLamViecThoiGianNghiNgoi
+                                ],
+                                value: e.target.value,
+                              },
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                    />
+                  </Grid>
+                ))}
               </Grid>
-            </Grid>
-          </Section>
+            </Section>
+
+            {/* 8. Bồi dưỡng chống độc hại bằng hiện vật */}
+            <Section
+              title="8. Bồi dưỡng chống độc hại bằng hiện vật"
+              hidden={true}
+            >
+              <Grid container spacing={2}>
+                <Grid size={4}>
+                  <TextField
+                    fullWidth
+                    label="Tổng số người"
+                    type="number"
+                    value={
+                      reportData?.boiDuongChongDocHaiBangHienVat.tongSoNguoi ||
+                      ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          boiDuongChongDocHaiBangHienVat: {
+                            ...prevData.boiDuongChongDocHaiBangHienVat,
+                            tongSoNguoi: new NumericOrStringField(
+                              e.target.value
+                            ),
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                  />
+                </Grid>
+                <Grid size={4}>
+                  <TextField
+                    fullWidth
+                    label="Tổng chi phí quy định tại điểm 10"
+                    type="number"
+                    value={
+                      reportData?.boiDuongChongDocHaiBangHienVat
+                        .tongChiPhiQuyDinhTaiDiem10?.value || ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          boiDuongChongDocHaiBangHienVat: {
+                            ...prevData.boiDuongChongDocHaiBangHienVat,
+                            tongChiPhiQuyDinhTaiDiem10:
+                              new NumericOrStringField(e.target.value),
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                    InputProps={{
+                      endAdornment: (
+                        <span style={styleMillionSx}>Triệu đồng</span>
+                      ),
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </Section>
+
+            {/* 9. Tình hình quan trắc môi trường */}
+            <Section title="9. Tình hình quan trắc môi trường" hidden={true}>
+              <Grid container spacing={2}>
+                <Grid size={4}>
+                  <TextField
+                    fullWidth
+                    label="Số mẫu quan trắc môi trường lao động (Mẫu)"
+                    type="number"
+                    value={
+                      reportData?.tinhHinhQuanTracMoiTruong
+                        .soMauQuanTracMoiTruongLaoDong.value || ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          tinhHinhQuanTracMoiTruong: {
+                            ...prevData.tinhHinhQuanTracMoiTruong,
+                            soMauQuanTracMoiTruongLaoDong:
+                              new NumericOrStringField(e.target.value),
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                  />
+                </Grid>
+
+                <Grid size={4}>
+                  <TextField
+                    fullWidth
+                    label="Số mẫu không đạt tiêu chuẩn (Mẫu)"
+                    type="number"
+                    value={
+                      reportData?.tinhHinhQuanTracMoiTruong
+                        .soMauKhongDatTieuChuan.value || ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          tinhHinhQuanTracMoiTruong: {
+                            ...prevData.tinhHinhQuanTracMoiTruong,
+                            soMauKhongDatTieuChuan: new NumericOrStringField(
+                              e.target.value
+                            ),
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                  />
+                </Grid>
+
+                <Grid size={4}></Grid>
+
+                {[
+                  {
+                    label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
+                    key: "mauNhietDoKhongDat",
+                  },
+                  {
+                    label: "Mẫu độ ẩm không đạt (Mẫu/Mẫu)",
+                    key: "mauDoAmKhongDat",
+                  },
+                  {
+                    label: "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)",
+                    key: "mauTocDoGioKhongDat",
+                  },
+                  {
+                    label: "Mẫu ánh sáng không đạt (Mẫu/Mẫu)",
+                    key: "mauAnhSangKhongDat",
+                  },
+                  {
+                    label: "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)",
+                    key: "mauTiengOnKhongDat",
+                  },
+                  {
+                    label: "Mẫu bụi không đạt (Mẫu/Mẫu)",
+                    key: "mauBuiKhongDat",
+                  },
+                  {
+                    label: "Mẫu rung không đạt (Mẫu/Mẫu)",
+                    key: "mauRungKhongDat",
+                  },
+                  {
+                    label: "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)",
+                    key: "mauKhiDocKhongDat",
+                  },
+                  {
+                    label: "Mẫu phóng xạ không đạt (Mẫu/Mẫu)",
+                    key: "mauPhongXaKhongDat",
+                  },
+                  {
+                    label: "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
+                    key: "mauDienTuTruongKhongDat",
+                  },
+                  {
+                    label: "Mẫu khác không đạt (Mẫu/Mẫu)",
+                    key: "mauKhacKhongDat",
+                  },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      label={label.label}
+                      value={
+                        reportData?.tinhHinhQuanTracMoiTruong[
+                          label.key as keyof TinhHinhQuanTracMoiTruong
+                        ] || ""
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            tinhHinhQuanTracMoiTruong: {
+                              ...prevData.tinhHinhQuanTracMoiTruong,
+                              [label.key]: new NumericOrStringField(
+                                e.target.value
+                              ),
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                      type="number"
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            </Section>
+
+            {/* 10. Chi phí thực hiện kế hoạch ATVSLĐ */}
+            <Section
+              title="10. Chi phí thực hiện kế hoạch ATVSLĐ"
+              hidden={true}
+            >
+              <Grid container spacing={2}>
+                {[
+                  {
+                    label: "Các biện pháp kỹ thuật an toàn",
+                    key: "cacBienPhapKyThuatAnToan",
+                  },
+                  {
+                    label: "Các biện pháp kỹ thuật vệ sinh",
+                    key: "cacBienPhapKyThuatVeSinh",
+                  },
+                  {
+                    label: "Trang bị phương tiện bảo vệ cá nhân",
+                    key: "trangBiPhuongTienBaoVeCaNhan",
+                  },
+                  {
+                    label: "Chăm sóc sức khỏe người lao động",
+                    key: "chamSacSucKhoeNguoiLaoDong",
+                  },
+                  {
+                    label: "Tuyên truyền huấn luyện",
+                    key: "tuyenTruyenHuanLuyen",
+                  },
+                  {
+                    label: "Đánh giá nguy cơ rủi ro về ATVSLĐ",
+                    key: "danhGiaNguyCoRuiRoVeATVSLD",
+                  },
+                  { label: "Chi khác", key: "chiKhac" },
+                ].map((label, index) => (
+                  <Grid size={4} key={index}>
+                    <TextField
+                      fullWidth
+                      type="number"
+                      label={label.label}
+                      value={
+                        (
+                          reportData?.chiPhiThucHienKeHoachATVSLD[
+                            label.key as keyof ChiPhiThucHienKeHoachATVSLD
+                          ] as NumericOrStringField
+                        )?.value || ""
+                      }
+                      onChange={(e) =>
+                        setReportData((prevData: ReportDetailModel) => {
+                          if (!prevData) return prevData;
+                          const newData = {
+                            ...prevData,
+                            chiPhiThucHienKeHoachATVSLD: {
+                              ...prevData.chiPhiThucHienKeHoachATVSLD,
+                              [label.key]: new NumericOrStringField(
+                                e.target.value
+                              ),
+                            },
+                          };
+                          return new ReportDetailModel(newData);
+                        })
+                      }
+                      InputProps={{
+                        endAdornment: (
+                          <span style={styleMillionSx}>Triệu đồng</span>
+                        ),
+                      }}
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            </Section>
+
+            {/* 11. Tổ chức cung cấp dịch vụ */}
+            <Section title="11. Tổ chức cung cấp dịch vụ">
+              <Grid container spacing={2}>
+                <Grid size={20}>
+                  <TextField
+                    fullWidth
+                    label="Tên tổ chức dịch vụ ATVSLĐ được thuê"
+                    value={
+                      reportData?.toChucCungCapDichVu
+                        .tenToChucDichVuATVSLDDuocThue || ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          toChucCungCapDichVu: {
+                            ...prevData.toChucCungCapDichVu,
+                            tenToChucDichVuATVSLDDuocThue: e.target.value,
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                  />
+                </Grid>
+                <Grid size={20}>
+                  <TextField
+                    fullWidth
+                    label="Tên tổ chức dịch vụ y tế được thuê"
+                    value={
+                      reportData?.toChucCungCapDichVu
+                        .tenToChucDichVuYTeDuocThue || ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          toChucCungCapDichVu: {
+                            ...prevData.toChucCungCapDichVu,
+                            tenToChucDichVuYTeDuocThue: e.target.value,
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                  />
+                </Grid>
+              </Grid>
+            </Section>
+
+            {/* 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ */}
+            <Section title="12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ">
+              <Grid container spacing={2}>
+                <Grid size={4}>
+                  <TextField
+                    fullWidth
+                    label="Tháng / Năm"
+                    placeholder="MM/YYYY"
+                    value={
+                      reportData?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
+                        .thangNam || ""
+                    }
+                    onChange={(e) =>
+                      setReportData((prevData: ReportDetailModel) => {
+                        if (!prevData) return prevData;
+                        const newData = {
+                          ...prevData,
+                          thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: {
+                            ...prevData.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
+                            thangNam: e.target.value,
+                          },
+                        };
+                        return new ReportDetailModel(newData);
+                      })
+                    }
+                  />
+                </Grid>
+              </Grid>
+            </Section>
+          </Box>
         </Box>
-      </Box>
-    </>
-  );
+      </>
+    );
+
+  if (isViewDeclare)
+    return (
+      <>
+        <Box
+          sx={{
+            padding: "20px",
+            display: "flex",
+            flexDirection: "column",
+            width: "100%",
+          }}
+        >
+          {/* Header */}
+          <Box sx={boxHeaderSxOut}>
+            <Typography sx={typographyHeaderSx}>Báo cáo ATVSLĐ</Typography>
+
+            <Box sx={boxHeaderSxIn}>
+              <>
+                <Button
+                  onClick={() => {
+                    router.push("/dashboard/reports/edit");
+                  }}
+                  variant="contained"
+                  sx={buttonNewSaveSx}
+                >
+                  Trở về
+                </Button>
+                <Button
+                  sx={{
+                    height: "37px",
+                    fontSize: "14px",
+                    fontWeight: "bold",
+                    lineHeight: "24px",
+                    borderRadius: "8px",
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    marginRight: "10px",
+                    corlor: "#919EAB",
+                  }}
+                >
+                  Hủy bỏ
+                </Button>
+                <Button
+                  onClick={() => {}}
+                  variant="contained"
+                  sx={buttonNewSaveSx}
+                >
+                  Tải báo cáo
+                </Button>
+                <Button
+                  onClick={() => {}}
+                  variant="contained"
+                  sx={buttonNewSaveSx}
+                >
+                  Lưu
+                </Button>
+                <Button
+                  onClick={() => {}}
+                  variant="contained"
+                  sx={buttonNewAddSx}
+                >
+                  Hoàn thành
+                </Button>
+              </>
+            </Box>
+          </Box>
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "100%",
+            }}
+          >
+            <Box sx={{ width: closeIconWidth }} />
+
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              {/* Step 1 */}
+              <Box sx={{ display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "50%",
+                    bgcolor: "var(--color-primary)",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    mr: 1,
+                  }}
+                >
+                  <Typography
+                    variant="body1"
+                    sx={{ color: "white", fontWeight: "bold" }}
+                  >
+                    {!isEdit ? <RiCheckDoubleFill /> : 1}
+                  </Typography>
+                </Box>
+                <Typography
+                  variant="body1"
+                  sx={{ color: "#333", whiteSpace: "nowrap" }}
+                >
+                  Khai báo
+                </Typography>
+                <Box>
+                  <Divider
+                    sx={{
+                      width: "134px",
+                      mx: 2,
+                      borderColor: "#bdbdbd",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                    orientation="horizontal"
+                    variant="middle"
+                    flexItem
+                  />
+                </Box>
+              </Box>
+
+              {/* Step 2 */}
+              <Box sx={{ display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "50%",
+                    bgcolor: `${!isEdit ? "var(--color-primary)" : "#B0BEC5"}`, // Grey for inactive step
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    mr: 1,
+                  }}
+                >
+                  <Typography
+                    variant="body1"
+                    sx={{ color: "white", fontWeight: "bold" }}
+                  >
+                    2
+                  </Typography>
+                </Box>
+                <Typography
+                  variant="body1"
+                  sx={{ color: "#777", whiteSpace: "nowrap" }}
+                >
+                  Xem khai báo
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Close Icon on the far right */}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                visibility: "hidden",
+              }}
+            >
+              <IconButton
+                sx={{
+                  color: "grey.700",
+                  "&:hover": {
+                    color: "grey.900",
+                  },
+                }}
+              >
+                <IoMdClose
+                  style={{ width: closeIconWidth, height: closeIconWidth }}
+                />
+              </IconButton>
+            </Box>
+          </Box>
+
+          <BaoCaoATVSLD
+            data={JSON.parse(localStorage.getItem("reportData") as string)}
+          />
+        </Box>
+      </>
+    );
 };
 
 function Section({

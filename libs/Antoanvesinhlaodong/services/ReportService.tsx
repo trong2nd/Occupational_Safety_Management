@@ -70,6 +70,15 @@ const ReportService = {
       return false;
     }
   },
+  years: async (): Promise<string[]> => {
+    try {
+      const response = await axiosInstance.get(`${API_URL}/api/reports/years`);
+      return response.data;
+    } catch (error) {
+      console.error("Failed to get user by Id", error);
+      return [];
+    }
+  },
 };
 
 export default ReportService;

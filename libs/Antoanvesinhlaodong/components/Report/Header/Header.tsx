@@ -2,10 +2,11 @@
 
 import React from "react";
 
-import { Box, Typography } from "@mui/material";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { Autocomplete, Box, TextField, Typography } from "@mui/material";
+// import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+// import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+// import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import ReportService from "@libs/Antoanvesinhlaodong/services/ReportService";
 // import { useRouter } from "next/navigation";
 
 const boxHeaderSxOut = {
@@ -56,11 +57,22 @@ const Header: React.FC<HeaderProps> = ({
   year,
   setYear,
 }) => {
-  // const router = useRouter();
+  const [yearsReport, setYearsReport] = React.useState<string[]>([]);
 
-  // const [year, setYear] = useState<Date>(new Date());
+  const fetchYears = async () => {
+    try {
+      const response = await ReportService.years();
 
-  // console.log(router);
+      setYearsReport(response);
+    } catch (error) {
+      console.error("Failed to fetch permissions:", error);
+      setYearsReport([]);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchYears();
+  }, []);
   return (
     <>
       <Box sx={boxHeaderSxOut}>
@@ -69,7 +81,7 @@ const Header: React.FC<HeaderProps> = ({
         </Typography>
 
         <Box sx={boxHeaderSxIn}>
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
+          {/* <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DatePicker
               views={["year"]}
               value={year}
@@ -89,7 +101,35 @@ const Header: React.FC<HeaderProps> = ({
                 },
               }}
             />
-          </LocalizationProvider>
+          </LocalizationProvider> */}
+
+          <Autocomplete
+            options={yearsReport || []}
+            fullWidth
+            sx={{ width: 120 }}
+            getOptionLabel={(option) => option}
+            value={year.getFullYear().toString()}
+            onChange={(event, newValue) => {
+              console.log(newValue);
+              if (newValue) {
+                setYear(new Date(newValue));
+              } else {
+                setYear(new Date());
+              }
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                fullWidth
+                required
+                size="small"
+                FormHelperTextProps={{
+                  sx: { fontSize: "12px" },
+                }}
+              />
+            )}
+            isOptionEqualToValue={(option, value) => option === value}
+          />
         </Box>
       </Box>
     </>

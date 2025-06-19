@@ -14,7 +14,7 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { RoleType } from "@libs/shared/core/enums/role-type.enum";
 import NotificationDialog from "../../Dialog/ImportExportDialog";
 
-const boxHeaderSxOut = {
+export const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
   borderRadius: "8px",
@@ -27,7 +27,7 @@ const boxHeaderSxOut = {
   flexWrap: "wrap",
 };
 
-const typographyHeaderSx = {
+export const typographyHeaderSx = {
   fontSize: "18px",
   fontWeight: "bold",
   lineHeight: "28px",
@@ -42,7 +42,7 @@ const typographyHeaderSx = {
   marginLeft: 2,
 };
 
-const boxHeaderSxIn = {
+export const boxHeaderSxIn = {
   textTransform: "none",
   display: "flex",
   alignItems: "center",
@@ -67,7 +67,7 @@ const buttonAddFromFileSx = {
   textOverflow: "ellipsis",
 };
 
-const buttonNewAddSx = {
+export const buttonNewAddSx = {
   height: "37px",
   fontSize: "14px",
   fontWeight: "bold",
