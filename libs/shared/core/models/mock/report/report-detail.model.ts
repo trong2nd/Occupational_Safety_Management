@@ -217,17 +217,17 @@ export class BoiDuongChongDocHaiBangHienVat {
 export class TinhHinhQuanTracMoiTruong {
   soMauQuanTracMoiTruongLaoDong: NumericOrStringField;
   soMauKhongDatTieuChuan: NumericOrStringField;
-  mauNhietDoKhongDat: string;
-  mauDoAmKhongDat: string;
-  mauTocDoGioKhongDat: string;
-  mauAnhSangKhongDat: string;
-  mauTiengOnKhongDat: string;
-  mauBuiKhongDat: string;
-  mauRungKhongDat: string;
-  mauKhiDocKhongDat: string;
-  mauDienTuTruongKhongDat: string;
-  mauPhongXaKhongDat: string;
-  mauKhacKhongDat: string;
+  mauNhietDoKhongDat: { numerator: string; denominator: string };
+  mauDoAmKhongDat: { numerator: string; denominator: string };
+  mauTocDoGioKhongDat: { numerator: string; denominator: string };
+  mauAnhSangKhongDat: { numerator: string; denominator: string };
+  mauTiengOnKhongDat: { numerator: string; denominator: string };
+  mauBuiKhongDat: { numerator: string; denominator: string };
+  mauRungKhongDat: { numerator: string; denominator: string };
+  mauKhiDocKhongDat: { numerator: string; denominator: string };
+  mauDienTuTruongKhongDat: { numerator: string; denominator: string };
+  mauPhongXaKhongDat: { numerator: string; denominator: string };
+  mauKhacKhongDat: { numerator: string; denominator: string };
 
   constructor(data?: Partial<TinhHinhQuanTracMoiTruong>) {
     this.soMauQuanTracMoiTruongLaoDong = new NumericOrStringField(
@@ -236,17 +236,22 @@ export class TinhHinhQuanTracMoiTruong {
     this.soMauKhongDatTieuChuan = new NumericOrStringField(
       data?.soMauKhongDatTieuChuan?.value
     );
-    this.mauNhietDoKhongDat = data?.mauNhietDoKhongDat || "";
-    this.mauDoAmKhongDat = data?.mauDoAmKhongDat || "";
-    this.mauTocDoGioKhongDat = data?.mauTocDoGioKhongDat || "";
-    this.mauAnhSangKhongDat = data?.mauAnhSangKhongDat || "";
-    this.mauTiengOnKhongDat = data?.mauTiengOnKhongDat || "";
-    this.mauBuiKhongDat = data?.mauBuiKhongDat || "";
-    this.mauRungKhongDat = data?.mauRungKhongDat || "";
-    this.mauKhiDocKhongDat = data?.mauKhiDocKhongDat || "";
-    this.mauDienTuTruongKhongDat = data?.mauDienTuTruongKhongDat || "";
-    this.mauPhongXaKhongDat = data?.mauPhongXaKhongDat || "";
-    this.mauKhacKhongDat = data?.mauKhacKhongDat || "";
+
+    const defaultRatio = { numerator: "", denominator: "" };
+
+    this.mauNhietDoKhongDat = data?.mauNhietDoKhongDat || { ...defaultRatio };
+    this.mauDoAmKhongDat = data?.mauDoAmKhongDat || { ...defaultRatio };
+    this.mauTocDoGioKhongDat = data?.mauTocDoGioKhongDat || { ...defaultRatio };
+    this.mauAnhSangKhongDat = data?.mauAnhSangKhongDat || { ...defaultRatio };
+    this.mauTiengOnKhongDat = data?.mauTiengOnKhongDat || { ...defaultRatio };
+    this.mauBuiKhongDat = data?.mauBuiKhongDat || { ...defaultRatio };
+    this.mauRungKhongDat = data?.mauRungKhongDat || { ...defaultRatio };
+    this.mauKhiDocKhongDat = data?.mauKhiDocKhongDat || { ...defaultRatio };
+    this.mauDienTuTruongKhongDat = data?.mauDienTuTruongKhongDat || {
+      ...defaultRatio,
+    };
+    this.mauPhongXaKhongDat = data?.mauPhongXaKhongDat || { ...defaultRatio };
+    this.mauKhacKhongDat = data?.mauKhacKhongDat || { ...defaultRatio };
   }
 }
 
@@ -369,11 +374,8 @@ export class ReportDetailModel {
           "toPlainObject" in prop &&
           typeof prop.toPlainObject === "function"
         ) {
-          // If a nested class has a toPlainObject method, use it
           plainObject[key] = prop.toPlainObject();
         } else if (typeof prop === "object" && prop !== null) {
-          // For other nested objects (like the section classes themselves)
-          // Manually iterate or stringify/parse for simple conversion
           const nestedPlain: Record<string, string | number | object> = {};
 
           for (const nestedKey in prop) {

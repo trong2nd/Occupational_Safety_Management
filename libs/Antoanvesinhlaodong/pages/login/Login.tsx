@@ -81,7 +81,7 @@ const Login: React.FC<FieldProps> = ({
 
   useEffect(() => {
     if (userCurrent) {
-      console.log("userCurrent", userCurrent);
+      // console.log("userCurrent", userCurrent);
       setUser(userCurrent);
     }
   }, [userCurrent, setUserCurrent]);

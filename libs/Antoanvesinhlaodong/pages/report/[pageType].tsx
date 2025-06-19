@@ -32,6 +32,8 @@ import {
   buttonNewAddSx,
   typographyHeaderSx,
 } from "@libs/Antoanvesinhlaodong/components/User/Header/Header";
+import FractionInput from "@libs/Antoanvesinhlaodong/components/Report/Fraction/Fraction";
+import { de } from "date-fns/locale";
 
 const closeIconWidth = 24;
 
@@ -96,6 +98,23 @@ const buttonNewSaveSx = {
   border: "1px solid var(--color-primary)",
 };
 
+const itemNine = [
+  { label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)", key: "mauNhietDoKhongDat" },
+  { label: "Mẫu độ ẩm không đạt (Mẫu/Mẫu)", key: "mauDoAmKhongDat" },
+  { label: "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)", key: "mauTocDoGioKhongDat" },
+  { label: "Mẫu ánh sáng không đạt (Mẫu/Mẫu)", key: "mauAnhSangKhongDat" },
+  { label: "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)", key: "mauTiengOnKhongDat" },
+  { label: "Mẫu bụi không đạt (Mẫu/Mẫu)", key: "mauBuiKhongDat" },
+  { label: "Mẫu rung không đạt (Mẫu/Mẫu)", key: "mauRungKhongDat" },
+  { label: "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)", key: "mauKhiDocKhongDat" },
+  { label: "Mẫu phóng xạ không đạt (Mẫu/Mẫu)", key: "mauPhongXaKhongDat" },
+  {
+    label: "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
+    key: "mauDienTuTruongKhongDat",
+  },
+  { label: "Mẫu khác không đạt (Mẫu/Mẫu)", key: "mauKhacKhongDat" },
+];
+
 const ReportDetail = () => {
   const pageType = useParams();
 
@@ -125,11 +144,13 @@ const ReportDetail = () => {
 
     const plainData = reportData?.toPlainObject();
 
-    // console.log("Submitting data:", JSON.stringify(plainData));
+    // console.log("Submitting data:", JSON.stringify(reportData));
+
+    console.log("Submitting data:", JSON.stringify(plainData));
 
     localStorage.setItem("reportData", JSON.stringify(plainData));
 
-    router.push("/dashboard/reports/viewdeclare");
+    router.push("/dashboard/reports/viewdeclare?id=" + id);
   };
 
   if (isEdit)
@@ -141,7 +162,15 @@ const ReportDetail = () => {
             <Box></Box>
 
             <Box sx={{ display: "flex", gap: "8px" }}>
-              <Button sx={buttonCancelSx}>Hủy bỏ</Button>
+              <Button
+                sx={buttonCancelSx}
+                onClick={(e) => {
+                  e.preventDefault();
+                  router.back();
+                }}
+              >
+                Hủy bỏ
+              </Button>
               <Button
                 sx={buttonNextSx}
                 onClick={(e) => {
@@ -423,9 +452,9 @@ const ReportDetail = () => {
                             ...prevData,
                             benhNgheNghiep: {
                               ...prevData.benhNgheNghiep,
-                              [label.label]: {
+                              [label.key]: {
                                 ...prevData.benhNgheNghiep[
-                                  label.label as keyof BenhNgheNghiep
+                                  label.key as keyof BenhNgheNghiep
                                 ],
                                 value: e.target.value,
                               },
@@ -474,9 +503,9 @@ const ReportDetail = () => {
                             ...prevData,
                             ketQuaPhanLoaiSucKhoe: {
                               ...prevData.ketQuaPhanLoaiSucKhoe,
-                              [label.label]: {
+                              [label.key]: {
                                 ...prevData.ketQuaPhanLoaiSucKhoe[
-                                  label.label as keyof KetQuaPhanLoaiSucKhoe
+                                  label.key as keyof KetQuaPhanLoaiSucKhoe
                                 ],
                                 value: e.target.value,
                               },
@@ -544,7 +573,7 @@ const ReportDetail = () => {
                             ...prevData,
                             huanLuyenVeVeSinhAnToanLaoDong: {
                               ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
-                              [label.label]: e.target.value,
+                              [label.key]: e.target.value,
                             },
                           };
                           return new ReportDetailModel(newData);
@@ -606,9 +635,9 @@ const ReportDetail = () => {
                             ...prevData,
                             mayThietBiVatTuNghiemNgatATVSLD: {
                               ...prevData.mayThietBiVatTuNghiemNgatATVSLD,
-                              [label.label]: {
+                              [label.key]: {
                                 ...prevData.mayThietBiVatTuNghiemNgatATVSLD[
-                                  label.label as keyof MayThietBiVatTuNghiemNgatATVSLD
+                                  label.key as keyof MayThietBiVatTuNghiemNgatATVSLD
                                 ],
                                 value: e.target.value,
                               },
@@ -657,9 +686,9 @@ const ReportDetail = () => {
                             ...prevData,
                             thoiGianLamViecThoiGianNghiNgoi: {
                               ...prevData.thoiGianLamViecThoiGianNghiNgoi,
-                              [label.label]: {
+                              [label.key]: {
                                 ...prevData.thoiGianLamViecThoiGianNghiNgoi[
-                                  label.label as keyof ThoiGianLamViecThoiGianNghiNgoi
+                                  label.key as keyof ThoiGianLamViecThoiGianNghiNgoi
                                 ],
                                 value: e.target.value,
                               },
@@ -686,8 +715,8 @@ const ReportDetail = () => {
                     label="Tổng số người"
                     type="number"
                     value={
-                      reportData?.boiDuongChongDocHaiBangHienVat.tongSoNguoi ||
-                      ""
+                      reportData?.boiDuongChongDocHaiBangHienVat.tongSoNguoi
+                        ?.value
                     }
                     onChange={(e) =>
                       setReportData((prevData: ReportDetailModel) => {
@@ -701,6 +730,7 @@ const ReportDetail = () => {
                             ),
                           },
                         };
+
                         return new ReportDetailModel(newData);
                       })
                     }
@@ -713,7 +743,7 @@ const ReportDetail = () => {
                     type="number"
                     value={
                       reportData?.boiDuongChongDocHaiBangHienVat
-                        .tongChiPhiQuyDinhTaiDiem10?.value || ""
+                        .tongChiPhiQuyDinhTaiDiem10?.value
                     }
                     onChange={(e) =>
                       setReportData((prevData: ReportDetailModel) => {
@@ -797,7 +827,7 @@ const ReportDetail = () => {
 
                 <Grid size={4}></Grid>
 
-                {[
+                {/* {[
                   {
                     label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
                     key: "mauNhietDoKhongDat",
@@ -847,10 +877,13 @@ const ReportDetail = () => {
                     <TextField
                       fullWidth
                       label={label.label}
+                      type="number"
                       value={
-                        reportData?.tinhHinhQuanTracMoiTruong[
-                          label.key as keyof TinhHinhQuanTracMoiTruong
-                        ] || ""
+                        (
+                          reportData?.tinhHinhQuanTracMoiTruong[
+                            label.key as keyof TinhHinhQuanTracMoiTruong
+                          ] as NumericOrStringField
+                        ).value || ""
                       }
                       onChange={(e) =>
                         setReportData((prevData: ReportDetailModel) => {
@@ -864,13 +897,229 @@ const ReportDetail = () => {
                               ),
                             },
                           };
+
                           return new ReportDetailModel(newData);
                         })
                       }
-                      type="number"
                     />
                   </Grid>
-                ))}
+                ))} */}
+
+                <Grid container spacing={2}>
+                  {[
+                    {
+                      label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
+                      key: "mauNhietDoKhongDat",
+                    },
+                    {
+                      label: "Mẫu độ ẩm không đạt (Mẫu/Mẫu)",
+                      key: "mauDoAmKhongDat",
+                    },
+                    {
+                      label: "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)",
+                      key: "mauTocDoGioKhongDat",
+                    },
+                    {
+                      label: "Mẫu ánh sáng không đạt (Mẫu/Mẫu)",
+                      key: "mauAnhSangKhongDat",
+                    },
+                    {
+                      label: "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)",
+                      key: "mauTiengOnKhongDat",
+                    },
+                    {
+                      label: "Mẫu bụi không đạt (Mẫu/Mẫu)",
+                      key: "mauBuiKhongDat",
+                    },
+                    {
+                      label: "Mẫu rung không đạt (Mẫu/Mẫu)",
+                      key: "mauRungKhongDat",
+                    },
+                    {
+                      label: "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)",
+                      key: "mauKhiDocKhongDat",
+                    },
+                    {
+                      label: "Mẫu phóng xạ không đạt (Mẫu/Mẫu)",
+                      key: "mauPhongXaKhongDat",
+                    },
+                    {
+                      label: "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
+                      key: "mauDienTuTruongKhongDat",
+                    },
+                    {
+                      label: "Mẫu khác không đạt (Mẫu/Mẫu)",
+                      key: "mauKhacKhongDat",
+                    },
+                  ].map((item, index) => (
+                    <Grid size={4} key={index}>
+                      <FractionInput
+                        label={item.label}
+                        // valueNumerator={
+                        //   (
+                        //     reportData?.tinhHinhQuanTracMoiTruong?.[
+                        //       item.key as keyof TinhHinhQuanTracMoiTruong
+                        //     ] as { numerator: string; denominator: string }
+                        //   ).numerator || ""
+                        // }
+                        // valueDenominator={
+                        //   (
+                        //     reportData?.tinhHinhQuanTracMoiTruong?.[
+                        //       item.key as keyof TinhHinhQuanTracMoiTruong
+                        //     ] as { numerator: string; denominator: string }
+                        //   ).denominator || ""
+                        // }
+                        valueNumerator={
+                          (
+                            reportData?.tinhHinhQuanTracMoiTruong?.[
+                              item.key as keyof TinhHinhQuanTracMoiTruong
+                            ] as { numerator: string; denominator: string }
+                          ).numerator
+                        }
+                        valueDenominator={
+                          (
+                            reportData?.tinhHinhQuanTracMoiTruong?.[
+                              item.key as keyof TinhHinhQuanTracMoiTruong
+                            ] as { numerator: string; denominator: string }
+                          ).denominator
+                        }
+                        onChangeNumerator={(value) =>
+                          setReportData((prevData: ReportDetailModel) => {
+                            const newData = new ReportDetailModel();
+                            Object.assign(newData, prevData);
+                            newData.tinhHinhQuanTracMoiTruong = {
+                              ...prevData.tinhHinhQuanTracMoiTruong,
+                              [item.key]: {
+                                ...prevData.tinhHinhQuanTracMoiTruong[
+                                  item.key as keyof TinhHinhQuanTracMoiTruong
+                                ],
+                                numerator: value,
+                              },
+                            };
+                            return newData;
+                          })
+                        }
+                        onChangeDenominator={(value) =>
+                          setReportData((prevData: ReportDetailModel) => {
+                            const newData = new ReportDetailModel();
+                            Object.assign(newData, prevData);
+                            newData.tinhHinhQuanTracMoiTruong = {
+                              ...prevData.tinhHinhQuanTracMoiTruong,
+                              [item.key]: {
+                                ...prevData.tinhHinhQuanTracMoiTruong[
+                                  item.key as keyof TinhHinhQuanTracMoiTruong
+                                ],
+                                denominator: value,
+                              },
+                            };
+                            return newData;
+                          })
+                        }
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+
+                {/* <Grid container spacing={2}>
+                  {[
+                    {
+                      label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
+                      key: "mauNhietDoKhongDat",
+                    },
+                    {
+                      label: "Mẫu độ ẩm không đạt (Mẫu/Mẫu)",
+                      key: "mauDoAmKhongDat",
+                    },
+                    {
+                      label: "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)",
+                      key: "mauTocDoGioKhongDat",
+                    },
+                    {
+                      label: "Mẫu ánh sáng không đạt (Mẫu/Mẫu)",
+                      key: "mauAnhSangKhongDat",
+                    },
+                    {
+                      label: "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)",
+                      key: "mauTiengOnKhongDat",
+                    },
+                    {
+                      label: "Mẫu bụi không đạt (Mẫu/Mẫu)",
+                      key: "mauBuiKhongDat",
+                    },
+                    {
+                      label: "Mẫu rung không đạt (Mẫu/Mẫu)",
+                      key: "mauRungKhongDat",
+                    },
+                    {
+                      label: "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)",
+                      key: "mauKhiDocKhongDat",
+                    },
+                    {
+                      label: "Mẫu phóng xạ không đạt (Mẫu/Mẫu)",
+                      key: "mauPhongXaKhongDat",
+                    },
+                    {
+                      label: "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
+                      key: "mauDienTuTruongKhongDat",
+                    },
+                    {
+                      label: "Mẫu khác không đạt (Mẫu/Mẫu)",
+                      key: "mauKhacKhongDat",
+                    },
+                  ].map((item, index) => (
+                    <Grid size={4} key={index}>
+                      <FractionInput
+                        label={item.label}
+                        valueNumerator={
+                          (
+                            reportData?.tinhHinhQuanTracMoiTruong?.[
+                              item.key as keyof TinhHinhQuanTracMoiTruong
+                            ] as { numerator: string; denominator: string }
+                          ).numerator || ""
+                        }
+                        valueDenominator={
+                          (
+                            reportData?.tinhHinhQuanTracMoiTruong?.[
+                              item.key as keyof TinhHinhQuanTracMoiTruong
+                            ] as { numerator: string; denominator: string }
+                          ).denominator || ""
+                        }
+                        onChangeNumerator={(value) =>
+                          setReportData((prevData: ReportDetailModel) => {
+                            const newData = new ReportDetailModel();
+                            Object.assign(newData, prevData);
+                            newData.tinhHinhQuanTracMoiTruong = {
+                              ...prevData.tinhHinhQuanTracMoiTruong,
+                              [item.key]: {
+                                ...prevData.tinhHinhQuanTracMoiTruong[
+                                  item.key as keyof TinhHinhQuanTracMoiTruong
+                                ],
+                                numerator: value,
+                              },
+                            };
+                            return newData;
+                          })
+                        }
+                        onChangeDenominator={(value) =>
+                          setReportData((prevData: ReportDetailModel) => {
+                            const newData = new ReportDetailModel();
+                            Object.assign(newData, prevData);
+                            newData.tinhHinhQuanTracMoiTruong = {
+                              ...prevData.tinhHinhQuanTracMoiTruong,
+                              [item.key]: {
+                                ...prevData.tinhHinhQuanTracMoiTruong[
+                                  item.key as keyof TinhHinhQuanTracMoiTruong
+                                ],
+                                denominator: value,
+                              },
+                            };
+                            return newData;
+                          })
+                        }
+                      />
+                    </Grid>
+                  ))}
+                </Grid> */}
               </Grid>
             </Section>
 
@@ -1050,7 +1299,7 @@ const ReportDetail = () => {
               <>
                 <Button
                   onClick={() => {
-                    router.push("/dashboard/reports/edit");
+                    router.back();
                   }}
                   variant="contained"
                   sx={buttonNewSaveSx}

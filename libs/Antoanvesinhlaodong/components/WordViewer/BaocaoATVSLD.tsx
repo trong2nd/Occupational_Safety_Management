@@ -22,7 +22,7 @@ interface BaoCaoATVSLDProps {
 }
 
 export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
-  console.log(data);
+  // console.log(data);
 
   return (
     <Container
@@ -49,6 +49,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
           (Kèm theo Thông tư số 07/2016/TT - BLĐTBXH ngày 15 tháng 5 năm 2016
           của Bộ trưởng Bộ Lao Động - Thương binh và Xã hội)
         </Typography>
+
         <ThongTinChung />
 
         <TableContainer component={Paper} sx={{ mt: 4, mb: 4 }}>
@@ -886,6 +887,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
             justifyContent: "space-between",
             mt: 6,
             px: 2,
+            mb: 6,
           }}
         >
           {/* Bên trái */}
