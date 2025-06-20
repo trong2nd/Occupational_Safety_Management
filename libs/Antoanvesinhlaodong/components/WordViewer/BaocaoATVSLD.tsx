@@ -22,7 +22,7 @@ interface BaoCaoATVSLDProps {
 }
 
 export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
-  // console.log(data);
+  console.log(data);
 
   return (
     <Container

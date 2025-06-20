@@ -36,7 +36,6 @@ import {
 import FractionInput from "@libs/Antoanvesinhlaodong/components/Report/Fraction/Fraction";
 
 import NumberFormattedInput from "@libs/Antoanvesinhlaodong/components/Report/NumberFomattedInput/NumberFotmattedInput";
-import { ThongTinLaoDong } from "../../../shared/core/models/mock/report/report-detail.model";
 
 const closeIconWidth = 24;
 
@@ -202,9 +201,112 @@ const ReportDetail = () => {
         "Số vụ có người chết không được vượt quá tổng số vụ TNLĐ";
     }
 
+    // huấn luyện
+
+    const hl = reportData.huanLuyenVeVeSinhAnToanLaoDong;
+
+    const errorsHuanLuyen: { [key: string]: string } = {};
+
+    // Parse nhóm 3
+    const nhom3 = hl.nhom3 || "";
+    const [numerator3Str] = nhom3.split("/");
+    const numerator3 = Number(numerator3Str);
+
+    // Parse tự huấn luyện & thuê tổ chức
+    const tuHuanLuyen = Number(hl.tuHuanLuyen || 0);
+    const thueToChuc = Number(hl.thueToChucCungCapDichVuHuanLuyen || 0);
+
+    // Validation
+    if (numerator3 !== tuHuanLuyen + thueToChuc) {
+      errorsHuanLuyen[
+        "nhom3"
+      ] = `Tử số của nhóm 3 phải bằng tổng của tự huấn luyện (${tuHuanLuyen}) và thuê tổ chức (${thueToChuc})`;
+    }
+
+    // Máy thiết bị
+    const mtb = reportData.mayThietBiVatTuNghiemNgatATVSLD;
+    const errorsMtb: { [key: string]: string } = {};
+
+    // Chuyển về number (có fallback nếu undefined)
+    const tongSo = Number(mtb.tongSo?.value || 0);
+    const mayDangSuDung = Number(
+      mtb.mayCoYeuCauNghiemNgatDangSuDung?.value || 0
+    );
+    const soDaKiemDinh = Number(mtb.soDaDuocKiemDinh?.value || 0);
+    const soDaKhaiBao = Number(mtb.soDaDuocKhaiBao?.value || 0);
+
+    // 1. Đang sử dụng <= Tổng số
+    if (mayDangSuDung > tongSo) {
+      errorsMtb["mayCoYeuCauNghiemNgatDangSuDung"] =
+        "Số máy đang sử dụng không được lớn hơn tổng số máy";
+    }
+
+    // 2. Đã kiểm định <= đang sử dụng
+    if (soDaKiemDinh > mayDangSuDung) {
+      errorsMtb["soDaDuocKiemDinh"] =
+        "Số máy đã được kiểm định không được lớn hơn số đang sử dụng";
+    }
+
+    // 3. Đã khai báo <= đang sử dụng
+    if (soDaKhaiBao > mayDangSuDung) {
+      errorsMtb["soDaDuocKhaiBao"] =
+        "Số máy đã được khai báo không được lớn hơn số đang sử dụng";
+    }
+
+    const qtm = reportData.tinhHinhQuanTracMoiTruong;
+    const errorsQuanTrac: { [key: string]: string } = {};
+
+    const soKhongDat = Number(qtm.soMauKhongDatTieuChuan?.value || 0);
+
+    // Danh sách các key có dạng phân số
+    const fractionKeys: (keyof TinhHinhQuanTracMoiTruong)[] = [
+      "mauNhietDoKhongDat",
+      "mauDoAmKhongDat",
+      "mauTocDoGioKhongDat",
+      "mauAnhSangKhongDat",
+      "mauTiengOnKhongDat",
+      "mauBuiKhongDat",
+      "mauRungKhongDat",
+      "mauKhiDocKhongDat",
+      "mauPhongXaKhongDat",
+      "mauDienTuTruongKhongDat",
+      "mauKhacKhongDat",
+    ];
+
+    // Tổng tử số của tất cả mẫu
+    let tongTuSo = 0;
+
+    fractionKeys.forEach((key) => {
+      const raw = qtm[key as keyof TinhHinhQuanTracMoiTruong];
+
+      let rawString = "";
+
+      if (raw instanceof NumericOrStringField) {
+        rawString = raw.value?.toString() || "";
+      } else if (
+        typeof raw === "object" &&
+        raw !== null &&
+        "numerator" in raw &&
+        "denominator" in raw
+      ) {
+        rawString = `${raw.numerator}/${raw.denominator}`;
+      }
+
+      const numerator = Number(rawString.split("/")[0]) || 0;
+      tongTuSo += numerator;
+    });
+
+    if (tongTuSo !== soKhongDat) {
+      errorsQuanTrac[
+        "soMauKhongDatTieuChuan"
+      ] = `Tổng số mẫu không đạt tiêu chuẩn (${soKhongDat}) phải bằng tổng tử số của các mẫu quan trắc (${tongTuSo})`;
+    }
+
     const allErrors = {
       ...newErrors,
       ...errorsTaiNan,
+      ...errorsHuanLuyen,
+      ...errorsMtb,
     };
 
     if (Object.keys(allErrors).length > 0) {
@@ -216,9 +318,11 @@ const ReportDetail = () => {
       new ReportDetailModel(),
       reportData
     );
+
     const plainObject = reportDetailModel.toPlainObject();
 
     localStorage.setItem("reportData", JSON.stringify(plainObject));
+
     router.push("/dashboard/reports/viewdeclare?id=" + id);
   };
 
@@ -567,8 +671,6 @@ const ReportDetail = () => {
                     key: "tongChiPhiBNNPhatSinhTrongNam",
                   },
                 ].map((item) => {
-                  // Map 'item' directly for clarity, no need for 'index' if not used
-                  // Determine if this field should use NumberFormattedInput
                   const isCostField =
                     item.key === "tongChiPhiBNNPhatSinhTrongNam";
 
@@ -595,16 +697,12 @@ const ReportDetail = () => {
                           }}
                         />
                       ) : (
-                        // Render a regular TextField for other fields
                         <TextField
                           sx={{ width: "100%" }}
                           fullWidth
                           label={item.label}
-                          type="number" // Keep type="number" if you prefer native number input behavior for these
-                          // Be aware that type="number" can have its own quirks with leading zeros, decimals, etc.
+                          type="number"
                           value={
-                            // Correctly access value: reportData.benhNgheNghiep[item.key]?.value
-                            // Ensure it's an empty string for controlled TextField if null/undefined
                             reportData.benhNgheNghiep[item.key]?.value || ""
                           }
                           onChange={(e) =>
@@ -700,7 +798,7 @@ const ReportDetail = () => {
               hidden={true}
             >
               <Grid container spacing={2}>
-                {[
+                {/* {[
                   {
                     label: "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
                     key: "nhom1",
@@ -755,20 +853,110 @@ const ReportDetail = () => {
                       }
                     />
                   </Grid>
-                ))}
+                ))} */}
+
+                <Grid container spacing={2}>
+                  {[
+                    {
+                      label: "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
+                      key: "nhom1",
+                    },
+                    {
+                      label: "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
+                      key: "nhom2",
+                    },
+                    {
+                      label: "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
+                      key: "nhom3",
+                    },
+                    { label: "Trong đó: Tự huấn luyện", key: "tuHuanLuyen" },
+                    {
+                      label: "Thuê tổ chức cung cấp dịch vụ huấn luyện",
+                      key: "thueToChucCungCapDichVuHuanLuyen",
+                    },
+                    {
+                      label: "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
+                      key: "nhom4",
+                    },
+                    {
+                      label: "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
+                      key: "nhom5",
+                    },
+                    {
+                      label: "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
+                      key: "nhom6",
+                    },
+                  ].map((item, index) => (
+                    <Grid size={4} key={index}>
+                      {[
+                        "nhom1",
+                        "nhom2",
+                        "nhom3",
+                        "nhom4",
+                        "nhom5",
+                        "nhom6",
+                      ].includes(item.key) ? (
+                        <FractionInput
+                          label={item.label}
+                          value={(() => {
+                            const raw =
+                              reportData?.huanLuyenVeVeSinhAnToanLaoDong?.[
+                                item.key as keyof HuanLuyenVeVeSinhAnToanLaoDong
+                              ] || "";
+                            const [numerator, denominator] = (raw as string)
+                              .split("/")
+                              .map((x) => Number(x) || 0);
+                            return { numerator, denominator };
+                          })()}
+                          onChange={(value) =>
+                            setReportData((prevData: ReportDetailModel) => {
+                              if (!prevData) return prevData;
+                              const newData = {
+                                ...prevData,
+                                huanLuyenVeVeSinhAnToanLaoDong: {
+                                  ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
+                                  [item.key]: `${value.numerator}/${value.denominator}`,
+                                },
+                              };
+                              return new ReportDetailModel(newData);
+                            })
+                          }
+                          {...(item.key === "nhom3"
+                            ? {
+                                error: Boolean(errors?.nhom3),
+                                helperText: errors?.nhom3 || "",
+                              }
+                            : {})}
+                        />
+                      ) : (
+                        <TextField
+                          fullWidth
+                          label={item.label}
+                          value={
+                            reportData?.huanLuyenVeVeSinhAnToanLaoDong?.[
+                              item.key as keyof HuanLuyenVeVeSinhAnToanLaoDong
+                            ] || ""
+                          }
+                          onChange={(e) =>
+                            setReportData((prevData: ReportDetailModel) => {
+                              if (!prevData) return prevData;
+                              const newData = {
+                                ...prevData,
+                                huanLuyenVeVeSinhAnToanLaoDong: {
+                                  ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
+                                  [item.key]: e.target.value,
+                                },
+                              };
+                              return new ReportDetailModel(newData);
+                            })
+                          }
+                        />
+                      )}
+                    </Grid>
+                  ))}
+                </Grid>
 
                 <Grid size={4}>
-                  {/* <TextField
-                    fullWidth
-                    label="Tổng chi phí huấn luyện"
-                    type="number"
-                    InputProps={{
-                      endAdornment: (
-                        <span style={styleMillionSx}>Triệu đồng</span>
-                      ),
-                    }}
-                  /> */}
-
                   <NumberFormattedInput
                     label="Tổng chi phí huấn luyện"
                     value={Number(
@@ -825,6 +1013,8 @@ const ReportDetail = () => {
                       fullWidth
                       label={label.label}
                       type="number"
+                      error={Boolean(errors?.[label.key])}
+                      helperText={errors?.[label.key] || ""}
                       value={
                         reportData?.mayThietBiVatTuNghiemNgatATVSLD[
                           label.label as keyof MayThietBiVatTuNghiemNgatATVSLD
@@ -939,34 +1129,6 @@ const ReportDetail = () => {
                   />
                 </Grid>
                 <Grid size={4}>
-                  {/* <TextField
-                    fullWidth
-                    label="Tổng chi phí quy định tại điểm 10"
-                    type="number"
-                    value={
-                      reportData?.boiDuongChongDocHaiBangHienVat
-                        .tongChiPhiQuyDinhTaiDiem10?.value
-                    }
-                    onChange={(e) =>
-                      setReportData((prevData: ReportDetailModel) => {
-                        if (!prevData) return prevData;
-                        const newData = {
-                          ...prevData,
-                          boiDuongChongDocHaiBangHienVat: {
-                            ...prevData.boiDuongChongDocHaiBangHienVat,
-                            tongChiPhiQuyDinhTaiDiem10:
-                              new NumericOrStringField(e.target.value),
-                          },
-                        };
-                        return new ReportDetailModel(newData);
-                      })
-                    }
-                    InputProps={{
-                      endAdornment: (
-                        <span style={styleMillionSx}>Triệu đồng</span>
-                      ),
-                    }}
-                  /> */}
                   <NumberFormattedInput
                     label="Tổng chi phí quy định tại điểm 10"
                     value={Number(
@@ -1027,6 +1189,8 @@ const ReportDetail = () => {
                     fullWidth
                     label="Số mẫu không đạt tiêu chuẩn (Mẫu)"
                     type="number"
+                    error={Boolean(errors?.soMauKhongDatTieuChuan)}
+                    helperText={errors?.soMauKhongDatTieuChuan || ""}
                     value={
                       reportData?.tinhHinhQuanTracMoiTruong
                         .soMauKhongDatTieuChuan.value || ""
@@ -1049,84 +1213,6 @@ const ReportDetail = () => {
                   />
                 </Grid>
                 <Grid size={4}></Grid>
-
-                {/* {[
-                  {
-                    label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)",
-                    key: "mauNhietDoKhongDat",
-                  },
-                  {
-                    label: "Mẫu độ ẩm không đạt (Mẫu/Mẫu)",
-                    key: "mauDoAmKhongDat",
-                  },
-                  {
-                    label: "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)",
-                    key: "mauTocDoGioKhongDat",
-                  },
-                  {
-                    label: "Mẫu ánh sáng không đạt (Mẫu/Mẫu)",
-                    key: "mauAnhSangKhongDat",
-                  },
-                  {
-                    label: "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)",
-                    key: "mauTiengOnKhongDat",
-                  },
-                  {
-                    label: "Mẫu bụi không đạt (Mẫu/Mẫu)",
-                    key: "mauBuiKhongDat",
-                  },
-                  {
-                    label: "Mẫu rung không đạt (Mẫu/Mẫu)",
-                    key: "mauRungKhongDat",
-                  },
-                  {
-                    label: "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)",
-                    key: "mauKhiDocKhongDat",
-                  },
-                  {
-                    label: "Mẫu phóng xạ không đạt (Mẫu/Mẫu)",
-                    key: "mauPhongXaKhongDat",
-                  },
-                  {
-                    label: "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
-                    key: "mauDienTuTruongKhongDat",
-                  },
-                  {
-                    label: "Mẫu khác không đạt (Mẫu/Mẫu)",
-                    key: "mauKhacKhongDat",
-                  },
-                ].map((label, index) => (
-                  <Grid size={4} key={index}>
-                    <TextField
-                      fullWidth
-                      label={label.label}
-                      type="number"
-                      value={
-                        (
-                          reportData?.tinhHinhQuanTracMoiTruong[
-                            label.key as keyof TinhHinhQuanTracMoiTruong
-                          ] as NumericOrStringField
-                        ).value || ""
-                      }
-                      onChange={(e) =>
-                        setReportData((prevData: ReportDetailModel) => {
-                          if (!prevData) return prevData;
-                          const newData = {
-                            ...prevData,
-                            tinhHinhQuanTracMoiTruong: {
-                              ...prevData.tinhHinhQuanTracMoiTruong,
-                              [label.key]: new NumericOrStringField(
-                                e.target.value
-                              ),
-                            },
-                          };
-
-                          return new ReportDetailModel(newData);
-                        })
-                      }
-                    />
-                  </Grid>
-                ))} */}
 
                 <Grid container spacing={2}>
                   {[
