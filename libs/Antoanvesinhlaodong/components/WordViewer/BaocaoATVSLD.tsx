@@ -573,10 +573,9 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 <TableCell>9.3 Mẫu nhiệt độ không đạt</TableCell>
                 <TableCell>Mẫu/Mẫu</TableCell>
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauNhietDoKhongDat as unknown as string
-                  }
+                  {data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.numerator /
+                    data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat
+                      .denominator}
                 </TableCell>
               </TableRow>
 

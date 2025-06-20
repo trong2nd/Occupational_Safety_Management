@@ -50,6 +50,13 @@ function isNextEndDateOfBussinessDay(
   return dateCreated > endDate;
 }
 
+function formatNumberWithCommaAndDot(value: number): string {
+  return value.toLocaleString("de-DE", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
 export {
   isValidEmail,
   isValidPhone,
@@ -59,4 +66,5 @@ export {
   isTodayWithinRange_Start,
   isTodayWithinRange_End,
   isPrevStartDateOfBussinessDay,
+  formatNumberWithCommaAndDot,
 };

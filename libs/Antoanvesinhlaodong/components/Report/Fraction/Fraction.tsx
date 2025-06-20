@@ -1,100 +1,71 @@
 "use client";
-import React from "react";
-import { Grid, TextField, Typography } from "@mui/material";
+import React, { useState, useEffect } from "react";
+import { TextField } from "@mui/material";
+
+interface FractionValue {
+  numerator: number;
+  denominator: number;
+}
 
 interface FractionInputProps {
+  value: FractionValue;
+  onChange: (val: FractionValue) => void;
   label: string;
-  valueNumerator: string;
-  valueDenominator: string;
-  onChangeNumerator: (value: string) => void;
-  onChangeDenominator: (value: string) => void;
 }
 
 const FractionInput: React.FC<FractionInputProps> = ({
+  value,
+  onChange,
   label,
-  valueNumerator,
-  valueDenominator,
-  onChangeNumerator,
-  onChangeDenominator,
 }) => {
-  const [error, setError] = React.useState("");
+  const [input, setInput] = useState("");
+  const [error, setError] = useState(false);
 
-  // Tạo giá trị hiển thị trong TextField từ numerator và denominator
-  const inputValue =
-    valueNumerator && valueDenominator
-      ? `${valueNumerator}/${valueDenominator}`
-      : valueNumerator || valueDenominator
-      ? `${valueNumerator}/${valueDenominator}`
-      : "";
+  useEffect(() => {
+    if (
+      typeof value.numerator === "number" &&
+      typeof value.denominator === "number"
+    ) {
+      setInput(`${value.numerator}/${value.denominator}`);
+    }
+  }, [value]);
+
+  const isValidFraction = (val: string): boolean => {
+    const parts = val.split("/");
+    if (parts.length !== 2) return false;
+
+    const num = Number(parts[0]);
+    const denom = Number(parts[1]);
+
+    return !isNaN(num) && !isNaN(denom) && denom !== 0 && num <= denom;
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.trim();
+    const val = e.target.value;
+    setInput(val);
 
-    // Nếu trường rỗng, xóa cả tử số và mẫu số
-    if (value === "") {
-      onChangeNumerator("");
-      onChangeDenominator("");
-      setError("");
-      return;
+    if (isValidFraction(val)) {
+      const [numStr, denomStr] = val.split("/");
+      onChange({
+        numerator: Number(numStr),
+        denominator: Number(denomStr),
+      });
+      setError(false);
+    } else {
+      setError(true);
     }
-
-    // Kiểm tra định dạng phân số (tử số/mẫu số)
-    const fractionMatch = value.match(/^(\d*)\/(\d*)$/);
-    if (!fractionMatch) {
-      setError("Vui lòng nhập theo định dạng tử số/mẫu số (ví dụ: 3/5)");
-      return;
-    }
-
-    const [, numerator, denominator] = fractionMatch;
-
-    // Kiểm tra giá trị rỗng
-    if (numerator === "" || denominator === "") {
-      onChangeNumerator(numerator);
-      onChangeDenominator(denominator);
-      setError("");
-      return;
-    }
-
-    // Chuyển đổi sang số
-    const numValue = parseFloat(numerator);
-    const denValue = parseFloat(denominator);
-
-    // Kiểm tra tính hợp lệ
-    if (isNaN(numValue) || isNaN(denValue)) {
-      setError("Tử số và mẫu số phải là số hợp lệ");
-      return;
-    }
-    if (numValue < 0 || denValue <= 0) {
-      setError("Tử số và mẫu số phải không âm, mẫu số phải lớn hơn 0");
-      return;
-    }
-    if (numValue > denValue) {
-      setError("Tử số không được lớn hơn mẫu số");
-      return;
-    }
-
-    // Cập nhật giá trị nếu hợp lệ
-    onChangeNumerator(numerator);
-    onChangeDenominator(denominator);
-    setError("");
   };
 
   return (
-    <Grid container spacing={2} alignItems="center">
-      <Grid size={12}>
-        <Typography>{label}</Typography>
-      </Grid>
-      <Grid size={12}>
-        <TextField
-          fullWidth
-          value={inputValue}
-          onChange={handleChange}
-          placeholder="tử số/mẫu số (ví dụ: 3/5)"
-          error={!!error}
-          helperText={error || "Nhập phân số theo định dạng tử số/mẫu số"}
-        />
-      </Grid>
-    </Grid>
+    <TextField
+      label={label}
+      variant="outlined"
+      fullWidth
+      value={input}
+      onChange={handleChange}
+      error={error}
+      helperText={error ? "Nhập đúng định dạng a/b với b ≠ 0 và a ≤ b" : ""}
+    />
   );
 };
 

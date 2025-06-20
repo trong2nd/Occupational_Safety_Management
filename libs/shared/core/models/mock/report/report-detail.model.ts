@@ -87,7 +87,7 @@ export class BenhNgheNghiep {
   soNgayCongNghiPhepVeBNN: NumericOrStringField;
   soNguoiPhaiNghiTruocTuoiHuuBNN: NumericOrStringField;
   tongChiPhiBNNPhatSinhTrongNam: NumericOrStringField;
-
+  [key: string]: NumericOrStringField;
   constructor(data?: Partial<BenhNgheNghiep>) {
     this.tongSoNguoiBNNToiThoiDiemBC = new NumericOrStringField(
       data?.tongSoNguoiBNNToiThoiDiemBC?.value
@@ -217,17 +217,17 @@ export class BoiDuongChongDocHaiBangHienVat {
 export class TinhHinhQuanTracMoiTruong {
   soMauQuanTracMoiTruongLaoDong: NumericOrStringField;
   soMauKhongDatTieuChuan: NumericOrStringField;
-  mauNhietDoKhongDat: { numerator: string; denominator: string };
-  mauDoAmKhongDat: { numerator: string; denominator: string };
-  mauTocDoGioKhongDat: { numerator: string; denominator: string };
-  mauAnhSangKhongDat: { numerator: string; denominator: string };
-  mauTiengOnKhongDat: { numerator: string; denominator: string };
-  mauBuiKhongDat: { numerator: string; denominator: string };
-  mauRungKhongDat: { numerator: string; denominator: string };
-  mauKhiDocKhongDat: { numerator: string; denominator: string };
-  mauDienTuTruongKhongDat: { numerator: string; denominator: string };
-  mauPhongXaKhongDat: { numerator: string; denominator: string };
-  mauKhacKhongDat: { numerator: string; denominator: string };
+  mauNhietDoKhongDat: { numerator: number; denominator: number };
+  mauDoAmKhongDat: { numerator: number; denominator: number };
+  mauTocDoGioKhongDat: { numerator: number; denominator: number };
+  mauAnhSangKhongDat: { numerator: number; denominator: number };
+  mauTiengOnKhongDat: { numerator: number; denominator: number };
+  mauBuiKhongDat: { numerator: number; denominator: number };
+  mauRungKhongDat: { numerator: number; denominator: number };
+  mauKhiDocKhongDat: { numerator: number; denominator: number };
+  mauDienTuTruongKhongDat: { numerator: number; denominator: number };
+  mauPhongXaKhongDat: { numerator: number; denominator: number };
+  mauKhacKhongDat: { numerator: number; denominator: number };
 
   constructor(data?: Partial<TinhHinhQuanTracMoiTruong>) {
     this.soMauQuanTracMoiTruongLaoDong = new NumericOrStringField(
@@ -237,7 +237,7 @@ export class TinhHinhQuanTracMoiTruong {
       data?.soMauKhongDatTieuChuan?.value
     );
 
-    const defaultRatio = { numerator: "", denominator: "" };
+    const defaultRatio = { numerator: 0, denominator: 0 };
 
     this.mauNhietDoKhongDat = data?.mauNhietDoKhongDat || { ...defaultRatio };
     this.mauDoAmKhongDat = data?.mauDoAmKhongDat || { ...defaultRatio };
@@ -264,6 +264,9 @@ export class ChiPhiThucHienKeHoachATVSLD {
   chamSocSucKhoeNguoiLaoDong: NumericOrStringField;
   danhGiaNguyCoRuiRoVeATVSLD: NumericOrStringField;
   chiKhac: NumericOrStringField;
+
+  // Add this index signature:
+  [key: string]: NumericOrStringField; // This tells TypeScript that instances of this class can be indexed by a string, and the result will be a NumericOrStringField.
 
   constructor(data?: Partial<ChiPhiThucHienKeHoachATVSLD>) {
     this.cacBienPhapKyThuatAnToan = new NumericOrStringField(
@@ -374,7 +377,9 @@ export class ReportDetailModel {
           "toPlainObject" in prop &&
           typeof prop.toPlainObject === "function"
         ) {
-          plainObject[key] = prop.toPlainObject();
+          plainObject[key] = (
+            prop.toPlainObject as () => Record<string, string | number | object>
+          )();
         } else if (typeof prop === "object" && prop !== null) {
           const nestedPlain: Record<string, string | number | object> = {};
 
