@@ -1,17 +1,33 @@
+// import {
+//   AccidentDataDto,
+//   OccupationalDiseasesDto,
+//   HealthClassificationDto,
+//   TrainDataDto,
+//   EquipDataDto,
+//   OverBonusDataDto,
+//   BonusDataDto,
+//   MonSamplesDto,
+//   CostDataDto,
+//   ServiceDataDto,
+//   LaborDto,
+// } from "@libs/shared/core/models/report/update-report-detail.model";
+
+import { ReportDetailModel as NewReportDetailModel } from "@libs/shared/core/models/report/report-detail.model";
 import {
-  AccidentDataDto,
-  OccupationalDiseasesDto,
-  HealthClassificationDto,
-  TrainDataDto,
-  EquipDataDto,
-  OverBonusDataDto,
-  BonusDataDto,
-  MonSamplesDto,
-  CostDataDto,
-  ServiceDataDto,
-  LaborDto,
-  ReportDetailModel as NewReportDetailModel,
-} from "@libs/shared/core/models/report/update-report-detail.model";
+  ThongTinLaoDong,
+  ThongTinTaiNanLaoDong,
+  BenhNgheNghiep,
+  KetQuaPhanLoaiSucKhoe,
+  HuanLuyenVeVeSinhAnToanLaoDong,
+  MayThietBiVatTuNghiemNgatATVSLD,
+  ThoiGianLamViecThoiGianNghiNgoi,
+  BoiDuongChongDocHaiBangHienVat,
+  TinhHinhQuanTracMoiTruong,
+  ChiPhiThucHienKeHoachATVSLD,
+  ToChucCungCapDichVu,
+  ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
+  NumericOrStringField,
+} from "./report-detail.model";
 export class ReportDetailModel {
   thongTinLaoDong: ThongTinLaoDong;
   thongTinTaiNanLaoDong: ThongTinTaiNanLaoDong;
@@ -80,7 +96,7 @@ export class ReportDetailModel {
         elderlyWorkers: this.thongTinLaoDong.laoDongNguoiCaoTuoi.getNumber(),
       },
       accidentData: {
-        totAccidents: this.thongTinTaiNanLaoDong.tongSoVuTNLĐ.value,
+        totAccidents: this.thongTinTaiNanLaoDong.tongSoVuTNLĐ.value.toString(),
         fatalAccidents:
           this.thongTinTaiNanLaoDong.soVuCoNguoiBiTNLĐ.getNumber(),
         injuredWorkers: this.thongTinTaiNanLaoDong.soNguoiBiTNLĐ.getNumber(),

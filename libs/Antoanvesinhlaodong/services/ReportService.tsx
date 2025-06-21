@@ -23,6 +23,53 @@ const ReportService = {
       return {} as ReportDetailModel;
     }
   },
+  // export: async (id: string): Promise<boolean> => {
+  //   try {
+  //     const response = await axiosInstance.get(
+  //       `${API_URL}/api/reports/${id}/export/word`
+  //     );
+
+  //     console.log(response.data);
+  //     return response.data;
+  //   } catch (error) {
+  //     console.error("Failed to get user by Id", error);
+  //     return false;
+  //   }
+  // },
+  async export(id: string): Promise<boolean> {
+    try {
+      const response = await axiosInstance.get(
+        `${API_URL}/api/reports/${id}/export/word`,
+        {
+          responseType: "blob", // Handle binary data
+        }
+      );
+
+      // Create a Blob from the response data
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+
+      // Create a temporary URL for the Blob
+      const url = window.URL.createObjectURL(blob);
+
+      // Create a link element to trigger download
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `report_export-${id}${new Date().toISOString()}.docx`; // Set filename
+      document.body.appendChild(link);
+      link.click();
+
+      // Clean up
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      return true;
+    } catch (error) {
+      console.error("Failed to export report:", error);
+      return false;
+    }
+  },
   search: async (
     filter: ReportFilterModel
   ): Promise<PageResponse<ReportEveryModel>> => {
@@ -49,10 +96,12 @@ const ReportService = {
     }
   },
 
-  submit: async (id: string) => {
+  // ID request is reportID
+  submit: async (id: string, reportDetail: ReportDetailModel) => {
     try {
       const response = await axiosInstance.put(
-        `${API_URL}/api/reports/detail/${id}/submit`
+        `${API_URL}/api/reports/${id}/submit`,
+        reportDetail
       );
 
       return response.data;
@@ -61,10 +110,17 @@ const ReportService = {
       return false;
     }
   },
-  update: async (id: string): Promise<boolean> => {
+  update: async (
+    id: string,
+    reportDetail: ReportDetailModel
+  ): Promise<boolean> => {
     try {
-      await axiosInstance.put(`${API_URL}/api/reports/detail/${id}/update`);
-      return true;
+      const response = await axiosInstance.put(
+        `${API_URL}/api/reports/${id}/update`,
+        reportDetail
+      );
+      console.log(response.data);
+      return response.data;
     } catch (error) {
       console.error(`Failed to update report with id ${id}:`, error);
       return false;

@@ -81,28 +81,6 @@ const Header: React.FC<HeaderProps> = ({
         </Typography>
 
         <Box sx={boxHeaderSxIn}>
-          {/* <LocalizationProvider dateAdapter={AdapterDateFns}>
-            <DatePicker
-              views={["year"]}
-              value={year}
-              onChange={(newValue) => {
-                if (newValue) setYear(newValue as Date);
-              }}
-              format="yyyy"
-              slotProps={{
-                textField: {
-                  // fullWidth: true,
-                  size: "small",
-                  required: true,
-                  sx: { marginBottom: -2, width: 120 },
-                  InputProps: {
-                    endAdornment: null,
-                  },
-                },
-              }}
-            />
-          </LocalizationProvider> */}
-
           <Autocomplete
             options={yearsReport || []}
             fullWidth

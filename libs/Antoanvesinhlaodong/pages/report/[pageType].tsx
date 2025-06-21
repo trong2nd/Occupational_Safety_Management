@@ -36,6 +36,12 @@ import {
 import FractionInput from "@libs/Antoanvesinhlaodong/components/Report/Fraction/Fraction";
 
 import NumberFormattedInput from "@libs/Antoanvesinhlaodong/components/Report/NumberFomattedInput/NumberFotmattedInput";
+import ReportService from "@libs/Antoanvesinhlaodong/services/ReportService";
+import NotificationDialog, {
+  FieldCase,
+  FieldType,
+  NotificationDialogProps,
+} from "@libs/Antoanvesinhlaodong/components/Dialog/NotificationDialog";
 
 const closeIconWidth = 24;
 
@@ -137,18 +143,61 @@ const ReportDetail = () => {
     [key: string]: string;
   }>({});
 
+  const [type, setType] = useState<FieldType>("success");
+
+  const [reportCase, setReportCase] = useState<FieldCase>("Create_Success");
+
+  const [open, setOpen] = useState<boolean>(false);
+
+  const [message, setMessage] = useState<string>("");
+
+  const [notiProps, setNotiProps] = useState<NotificationDialogProps>({
+    open: open,
+    onClose: () => {},
+    type: type,
+    caseType: reportCase,
+    message: message,
+  });
+
   const isEdit = pageType?.pageType === "edit";
   const isViewDeclare = pageType?.pageType === "viewdeclare";
 
   const query = useSearchParams();
 
+  const getReportDetail = async (id: string) => {
+    if (id) {
+      const response = await ReportService.getDetail(id);
+      if (response) {
+        // console.log("BE");
+        // console.table(response);
+
+        // console.log("FE");
+        // console.table(ReportDetailModel.fromDto(response));
+
+        setReportData(ReportDetailModel.fromDto(response));
+      }
+    }
+  };
+
   useEffect(() => {
     const id = query.get("id");
     if (id) {
       setId(id);
-      setReportData(new ReportDetailModel());
+      getReportDetail(id);
     }
   }, [id]);
+
+  useEffect(() => {
+    setNotiProps({
+      open: open,
+      onClose: () => {
+        setOpen(false);
+      },
+      type: type,
+      caseType: reportCase,
+      message: message,
+    });
+  }, [open, message, reportCase, type]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -327,6 +376,76 @@ const ReportDetail = () => {
     router.push("/dashboard/reports/viewdeclare?id=" + id);
   };
 
+  const handleCancel = () => {
+    localStorage.removeItem("reportData");
+
+    router.push("/dashboard/reports");
+  };
+
+  const handlComplete = () => {
+    localStorage.removeItem("reportData");
+    router.push("/dashboard/reports");
+  };
+
+  const handleSave = () => {
+    const data = localStorage.getItem("reportData");
+    if (data) {
+      const report = JSON.parse(data);
+
+      const reportModel = new ReportDetailModel(report);
+
+      console.log("Report model:", reportModel);
+
+      const dto = reportModel.toDto();
+
+      console.log("DTO for submit:", dto);
+
+      // Redirect to reports page with success query param
+      const response = ReportService.submit(id as string, dto);
+      setOpen(open);
+
+      setType(Boolean(response) ? "success" : "error");
+      setReportCase(Boolean(response) ? "Create_Success" : "Fail");
+      setMessage(
+        Boolean(response)
+          ? "Báo cáo được lưu thành công."
+          : "Báo cáo lưu thất bại."
+      );
+      router.push("/dashboard/reports");
+    }
+    localStorage.removeItem("reportData");
+    router.push("/dashboard/reports");
+  };
+
+  const handleDownload = async () => {
+    // const data = localStorage.getItem("reportData");
+    // if (data) {
+    //   try {
+    //     const report = JSON.parse(data);
+    //     const reportModel = new ReportDetailModel(report);
+    //     const dto = reportModel.toDto();
+    //     console.log("DTO for download:", dto);
+    //     // Simulate API call for downloading report
+    //     await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    //     // Redirect to reports page with success query param
+    //     router.push("/dashboard/reports");
+    //   } catch (error) {
+    //     console.error("Error downloading report:", error);
+    //   }
+    // }
+
+    const response = await ReportService.export(id as string);
+
+    setOpen(open);
+
+    setType(response ? "success" : "error");
+    setReportCase(response ? "Create_Success" : "Fail");
+    setMessage(
+      response ? "Đã tải file word thành công." : "Đã tải file word thất bại."
+    );
+  };
+
   if (isEdit)
     return (
       <>
@@ -340,6 +459,7 @@ const ReportDetail = () => {
                 sx={buttonCancelSx}
                 onClick={(e) => {
                   e.preventDefault();
+                  localStorage.removeItem("reportData");
                   router.back();
                 }}
               >
@@ -1391,18 +1511,25 @@ const ReportDetail = () => {
                     marginRight: "10px",
                     corlor: "#919EAB",
                   }}
+                  onClick={() => {
+                    handleCancel();
+                  }}
                 >
                   Hủy bỏ
                 </Button>
                 <Button
-                  onClick={() => {}}
+                  onClick={() => {
+                    handleDownload();
+                  }}
                   variant="contained"
                   sx={buttonNewSaveSx}
                 >
                   Tải báo cáo
                 </Button>
                 <Button
-                  onClick={() => {}}
+                  onClick={() => {
+                    handleSave();
+                  }}
                   variant="contained"
                   sx={buttonNewSaveSx}
                 >
@@ -1410,7 +1537,9 @@ const ReportDetail = () => {
                 </Button>
 
                 <Button
-                  onClick={() => {}}
+                  onClick={() => {
+                    handlComplete();
+                  }}
                   variant="contained"
                   sx={buttonNewAddSx}
                 >
@@ -1532,6 +1661,8 @@ const ReportDetail = () => {
             data={JSON.parse(localStorage.getItem("reportData") as string)}
           />
         </Box>
+
+        <NotificationDialog {...notiProps} />
       </>
     );
 };

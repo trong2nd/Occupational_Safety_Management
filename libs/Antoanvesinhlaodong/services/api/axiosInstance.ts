@@ -8,11 +8,6 @@ interface RetryAxiosRequestConfig extends AxiosRequestConfig {
   _retry: boolean;
 }
 
-// Pz6_m(Yl  - admin - Chính
-// Ux4_Bt!x - userimport1 - Phân Role test
-
-// Bus -   - test1
-
 // Định nghĩa hàm resolve / reject cho hàng đợi
 interface FailedRequest {
   resolve: (token: string) => void;
@@ -89,13 +84,17 @@ axiosInstance.interceptors.response.use(
           { withCredentials: true }
         );
 
-        console.log("Token refreshed:", response.data);
-
-        localStorage.setItem("accessToken", response.data.access_token);
-
         const newToken = response.data.access_token;
-        Cookies.set("accessToken", newToken);
 
+        // console.log("Token refreshed:", newToken);
+
+        // localStorage.setItem("accessToken", newToken);
+
+        Cookies.set("accessToken", newToken, {
+          path: "/",
+          secure: process.env.NODE_ENV === "production", // false for localhost
+          sameSite: "lax",
+        });
         processQueue(null, newToken);
 
         if (originalRequest.headers) {
@@ -105,9 +104,13 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        Cookies.remove("accessToken");
 
-        window.location.href = "/login";
+        console.error("Failed to refresh token:", refreshError);
+
+        // Cookies.remove("accessToken");
+
+        // window.location.href = "/login";
+
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

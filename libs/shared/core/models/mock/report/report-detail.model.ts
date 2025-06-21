@@ -1,17 +1,18 @@
-import {
-  AccidentDataDto,
-  OccupationalDiseasesDto,
-  HealthClassificationDto,
-  TrainDataDto,
-  EquipDataDto,
-  OverBonusDataDto,
-  BonusDataDto,
-  MonSamplesDto,
-  CostDataDto,
-  ServiceDataDto,
-  LaborDto,
-  ReportDetailModel as NewReportDetailModel,
-} from "@libs/shared/core/models/report/update-report-detail.model";
+// import {
+//   AccidentDataDto,
+//   OccupationalDiseasesDto,
+//   HealthClassificationDto,
+//   TrainDataDto,
+//   EquipDataDto,
+//   OverBonusDataDto,
+//   BonusDataDto,
+//   MonSamplesDto,
+//   CostDataDto,
+//   ServiceDataDto,
+//   LaborDto,
+// } from "@libs/shared/core/models/report/update-report-detail.model";
+
+import { ReportDetailModel as NewReportDetailModel } from "@libs/shared/core/models/report/report-detail.model";
 
 // Base class for numeric or string fields, handles potential conversion
 export class NumericOrStringField {
@@ -396,7 +397,7 @@ export class ReportDetailModel {
         elderlyWorkers: this.thongTinLaoDong.laoDongNguoiCaoTuoi.getNumber(),
       },
       accidentData: {
-        totAccidents: this.thongTinTaiNanLaoDong.tongSoVuTNLĐ.value,
+        totAccidents: this.thongTinTaiNanLaoDong.tongSoVuTNLĐ.value.toString(),
         fatalAccidents:
           this.thongTinTaiNanLaoDong.soVuCoNguoiBiTNLĐ.getNumber(),
         injuredWorkers: this.thongTinTaiNanLaoDong.soNguoiBiTNLĐ.getNumber(),
@@ -471,18 +472,69 @@ export class ReportDetailModel {
           this.tinhHinhQuanTracMoiTruong.soMauQuanTracMoiTruongLaoDong.getNumber(),
         samplesNotMet:
           this.tinhHinhQuanTracMoiTruong.soMauKhongDatTieuChuan.getNumber(),
-        tempNotMet: `${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.denominator}`,
-        humidNotMet: `${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.denominator}`,
-        windNotMet: `${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.denominator}`,
-        lightNotMet: `${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.denominator}`,
-        noiseNotMet: `${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.denominator}`,
-        dustNotMet: `${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.denominator}`,
-        vibNotMet: `${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.denominator}`,
-        gasNotMet: `${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.denominator}`,
-        emfNotMet: `${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.denominator}`,
-        radNotMet: `${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.denominator}`,
-        otherNotMet: `${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.denominator}`,
+        tempNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.denominator}`,
+        humidNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.denominator}`,
+        windNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.denominator}`,
+        lightNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.denominator}`,
+        noiseNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.denominator}`,
+        dustNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.denominator}`,
+        vibNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauRungKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauRungKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.denominator}`,
+        gasNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.denominator}`,
+        emfNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat ===
+          "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.denominator}`,
+        radNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.denominator}`,
+        otherNotMet:
+          typeof this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat === "string"
+            ? this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat
+            : `${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.denominator}`,
       },
+      //  {
+      //   totSamples:
+      //     this.tinhHinhQuanTracMoiTruong.soMauQuanTracMoiTruongLaoDong.getNumber(),
+      //   samplesNotMet:
+      //     this.tinhHinhQuanTracMoiTruong.soMauKhongDatTieuChuan.getNumber(),
+      //   tempNotMet: `${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.denominator}`,
+      //   humidNotMet: `${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.denominator}`,
+      //   windNotMet: `${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.denominator}`,
+      //   lightNotMet: `${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.denominator}`,
+      //   noiseNotMet: `${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.denominator}`,
+      //   dustNotMet: `${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.denominator}`,
+      //   vibNotMet: `${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.denominator}`,
+      //   gasNotMet: `${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.denominator}`,
+      //   emfNotMet: `${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.denominator}`,
+      //   radNotMet: `${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.denominator}`,
+      //   otherNotMet: `${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.denominator}`,
+      // },
       costData: {
         costSafety:
           this.chiPhiThucHienKeHoachATVSLD.cacBienPhapKyThuatAnToan.getNumber(),
