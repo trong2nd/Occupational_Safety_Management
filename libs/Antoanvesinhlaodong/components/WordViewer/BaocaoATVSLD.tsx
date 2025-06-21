@@ -22,6 +22,9 @@ interface BaoCaoATVSLDProps {
 }
 
 export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
+  // console.log("Local storage data:", data);
+
+  // console.log(localStorage.getItem("reportData"));
   return (
     <Container
       sx={{

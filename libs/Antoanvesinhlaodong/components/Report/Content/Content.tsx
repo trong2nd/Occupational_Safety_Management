@@ -109,15 +109,17 @@ const Content: React.FC<ContentProps> = ({ year }) => {
   };
 
   const handleViewReport =
-    (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    (id: string, idDetail: string) =>
+    (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/view?id=${id}`);
+      router.push(`/dashboard/reports/view?id=${id}&idDetail=${idDetail}`);
     };
 
   const handleEditReport =
-    (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    (id: string, idDetail: string) =>
+    (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/edit?id=${id}`);
+      router.push(`/dashboard/reports/edit?id=${id}&idDetail=${idDetail}`);
     };
 
   return (
@@ -417,7 +419,10 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                                 cursor: "pointer",
                                 "&:hover": { color: "var(--color-primary)" },
                               }}
-                              onClick={handleViewReport(row.id)}
+                              onClick={handleViewReport(
+                                row.id,
+                                row.detail?.id ?? ""
+                              )}
                             >
                               <Visibility />
                             </IconButton>
@@ -434,7 +439,10 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                                     color: "var(--color-primary)",
                                   },
                                 }}
-                                onClick={handleEditReport(row.id)}
+                                onClick={handleEditReport(
+                                  row.id,
+                                  row.detail.id ?? ""
+                                )}
                               >
                                 <Edit />
                               </IconButton>

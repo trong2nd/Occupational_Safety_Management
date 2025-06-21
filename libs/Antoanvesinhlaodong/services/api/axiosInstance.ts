@@ -81,20 +81,18 @@ axiosInstance.interceptors.response.use(
         const response = await axios.post<JwtResponse>(
           `${API_BASE_URL}/api/auth/refresh-token`,
           {},
-          { withCredentials: true }
+          {
+            withCredentials: true,
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
         );
 
         const newToken = response.data.access_token;
 
-        // console.log("Token refreshed:", newToken);
+        Cookies.set("accessToken", newToken);
 
-        // localStorage.setItem("accessToken", newToken);
-
-        Cookies.set("accessToken", newToken, {
-          path: "/",
-          secure: process.env.NODE_ENV === "production", // false for localhost
-          sameSite: "lax",
-        });
         processQueue(null, newToken);
 
         if (originalRequest.headers) {

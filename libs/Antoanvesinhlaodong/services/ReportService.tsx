@@ -23,19 +23,6 @@ const ReportService = {
       return {} as ReportDetailModel;
     }
   },
-  // export: async (id: string): Promise<boolean> => {
-  //   try {
-  //     const response = await axiosInstance.get(
-  //       `${API_URL}/api/reports/${id}/export/word`
-  //     );
-
-  //     console.log(response.data);
-  //     return response.data;
-  //   } catch (error) {
-  //     console.error("Failed to get user by Id", error);
-  //     return false;
-  //   }
-  // },
   async export(id: string): Promise<boolean> {
     try {
       const response = await axiosInstance.get(

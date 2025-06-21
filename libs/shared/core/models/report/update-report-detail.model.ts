@@ -19,7 +19,7 @@ export class LaborDto {
 }
 
 export class AccidentDataDto {
-  totAccidents?: string;
+  totAccidents?: number;
 
   fatalAccidents?: number;
 

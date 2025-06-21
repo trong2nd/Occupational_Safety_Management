@@ -43,6 +43,12 @@ import NotificationDialog, {
   NotificationDialogProps,
 } from "@libs/Antoanvesinhlaodong/components/Dialog/NotificationDialog";
 
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+
+import dayjs, { Dayjs } from "dayjs";
+
 const closeIconWidth = 24;
 
 const layoutSx = {
@@ -178,6 +184,14 @@ const ReportDetail = () => {
       }
     }
   };
+
+  useEffect(() => {
+    const data = localStorage.getItem("reportData");
+    if (data) {
+      const reportModel = new ReportDetailModel(JSON.parse(data));
+      setReportData(reportModel);
+    }
+  }, []);
 
   useEffect(() => {
     const id = query.get("id");
@@ -390,9 +404,7 @@ const ReportDetail = () => {
   const handleSave = () => {
     const data = localStorage.getItem("reportData");
     if (data) {
-      const report = JSON.parse(data);
-
-      const reportModel = new ReportDetailModel(report);
+      const reportModel = new ReportDetailModel(JSON.parse(data));
 
       console.log("Report model:", reportModel);
 
@@ -402,6 +414,7 @@ const ReportDetail = () => {
 
       // Redirect to reports page with success query param
       const response = ReportService.submit(id as string, dto);
+
       setOpen(open);
 
       setType(Boolean(response) ? "success" : "error");
@@ -411,10 +424,12 @@ const ReportDetail = () => {
           ? "Báo cáo được lưu thành công."
           : "Báo cáo lưu thất bại."
       );
-      router.push("/dashboard/reports");
+
+      if (!response) {
+        localStorage.removeItem("reportData");
+      }
     }
-    localStorage.removeItem("reportData");
-    router.push("/dashboard/reports");
+    // router.push("/dashboard/reports");
   };
 
   const handleDownload = async () => {
@@ -1003,10 +1018,6 @@ const ReportDetail = () => {
                           },
                         };
 
-                        console.log(
-                          newData.huanLuyenVeVeSinhAnToanLaoDong
-                            .tongChiPhiHuanLuyen.value
-                        );
                         return new ReportDetailModel(newData);
                       });
                     }}
@@ -1339,7 +1350,7 @@ const ReportDetail = () => {
                   },
                   {
                     label: "Chăm sóc sức khỏe người lao động",
-                    key: "chamSacSucKhoeNguoiLaoDong",
+                    key: "chamSocSucKhoeNguoiLaoDong",
                   },
                   {
                     label: "Tuyên truyền huấn luyện",
@@ -1439,32 +1450,43 @@ const ReportDetail = () => {
 
             {/* 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ */}
             <Section title="12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ">
-              <Grid container spacing={2}>
-                <Grid size={4}>
-                  <TextField
-                    fullWidth
-                    label="Tháng / Năm"
-                    placeholder="MM/YYYY"
-                    value={
-                      reportData?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
-                        .thangNam || ""
-                    }
-                    onChange={(e) =>
-                      setReportData((prevData: ReportDetailModel) => {
-                        if (!prevData) return prevData;
-                        const newData = {
-                          ...prevData,
-                          thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: {
-                            ...prevData.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
-                            thangNam: e.target.value,
-                          },
-                        };
-                        return new ReportDetailModel(newData);
-                      })
-                    }
-                  />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <Grid container spacing={2}>
+                  <Grid size={4}>
+                    <DatePicker
+                      views={["year", "month"]}
+                      label="Tháng / Năm"
+                      value={
+                        reportData?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
+                          ? dayjs(
+                              reportData.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
+                            )
+                          : null
+                      }
+                      onChange={(newValue) => {
+                        if (newValue) {
+                          const selectedDate = (newValue as Dayjs).toDate();
+                          setReportData((prevData: ReportDetailModel) => {
+                            if (!prevData) return prevData;
+                            const newData = {
+                              ...prevData,
+                              thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD:
+                                selectedDate,
+                            };
+                            return new ReportDetailModel(newData);
+                          });
+                        }
+                      }}
+                      format="MM/YYYY"
+                      slots={{
+                        textField: (params) => (
+                          <TextField {...params} fullWidth />
+                        ),
+                      }}
+                    />
+                  </Grid>
                 </Grid>
-              </Grid>
+              </LocalizationProvider>
             </Section>
           </Box>
         </Box>

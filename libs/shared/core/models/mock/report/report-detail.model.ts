@@ -30,7 +30,6 @@ export class NumericOrStringField {
   }
 }
 
-// 1. Thông tin lao động
 export class ThongTinLaoDong {
   tongSoLaoDong: NumericOrStringField;
   laoDongNu: NumericOrStringField;
@@ -43,28 +42,58 @@ export class ThongTinLaoDong {
   laoDongNguoiCaoTuoi: NumericOrStringField;
 
   constructor(data?: Partial<ThongTinLaoDong>) {
-    this.tongSoLaoDong = new NumericOrStringField(data?.tongSoLaoDong?.value);
-    this.laoDongNu = new NumericOrStringField(data?.laoDongNu?.value);
+    this.tongSoLaoDong = new NumericOrStringField(
+      typeof data?.tongSoLaoDong === "string" ||
+      typeof data?.tongSoLaoDong === "number"
+        ? data.tongSoLaoDong
+        : data?.tongSoLaoDong?.value
+    );
+    this.laoDongNu = new NumericOrStringField(
+      typeof data?.laoDongNu === "string" || typeof data?.laoDongNu === "number"
+        ? data.laoDongNu
+        : data?.laoDongNu?.value
+    );
     this.laoDongDuoi15Tuoi = new NumericOrStringField(
-      data?.laoDongDuoi15Tuoi?.value
+      typeof data?.laoDongDuoi15Tuoi === "string" ||
+      typeof data?.laoDongDuoi15Tuoi === "number"
+        ? data.laoDongDuoi15Tuoi
+        : data?.laoDongDuoi15Tuoi?.value
     );
     this.nguoiLamCongTacATVSLD = new NumericOrStringField(
-      data?.nguoiLamCongTacATVSLD?.value
+      typeof data?.nguoiLamCongTacATVSLD === "string" ||
+      typeof data?.nguoiLamCongTacATVSLD === "number"
+        ? data.nguoiLamCongTacATVSLD
+        : data?.nguoiLamCongTacATVSLD?.value
     );
     this.nguoiLamCongTacYTe = new NumericOrStringField(
-      data?.nguoiLamCongTacYTe?.value
+      typeof data?.nguoiLamCongTacYTe === "string" ||
+      typeof data?.nguoiLamCongTacYTe === "number"
+        ? data.nguoiLamCongTacYTe
+        : data?.nguoiLamCongTacYTe?.value
     );
     this.laoDongLamViecDieuKienDocHai = new NumericOrStringField(
-      data?.laoDongLamViecDieuKienDocHai?.value
+      typeof data?.laoDongLamViecDieuKienDocHai === "string" ||
+      typeof data?.laoDongLamViecDieuKienDocHai === "number"
+        ? data.laoDongLamViecDieuKienDocHai
+        : data?.laoDongLamViecDieuKienDocHai?.value
     );
     this.laoDongChuaThanhNien = new NumericOrStringField(
-      data?.laoDongChuaThanhNien?.value
+      typeof data?.laoDongChuaThanhNien === "string" ||
+      typeof data?.laoDongChuaThanhNien === "number"
+        ? data.laoDongChuaThanhNien
+        : data?.laoDongChuaThanhNien?.value
     );
     this.laoDongNguoiKhuyetTat = new NumericOrStringField(
-      data?.laoDongNguoiKhuyetTat?.value
+      typeof data?.laoDongNguoiKhuyetTat === "string" ||
+      typeof data?.laoDongNguoiKhuyetTat === "number"
+        ? data.laoDongNguoiKhuyetTat
+        : data?.laoDongNguoiKhuyetTat?.value
     );
     this.laoDongNguoiCaoTuoi = new NumericOrStringField(
-      data?.laoDongNguoiCaoTuoi?.value
+      typeof data?.laoDongNguoiCaoTuoi === "string" ||
+      typeof data?.laoDongNguoiCaoTuoi === "number"
+        ? data.laoDongNguoiCaoTuoi
+        : data?.laoDongNguoiCaoTuoi?.value
     );
   }
 }
@@ -79,22 +108,69 @@ export class ThongTinTaiNanLaoDong {
   tongChiPhiChoTNLĐ: NumericOrStringField;
 
   constructor(data?: Partial<ThongTinTaiNanLaoDong>) {
-    this.tongSoVuTNLĐ = new NumericOrStringField(data?.tongSoVuTNLĐ?.value);
+    this.tongSoVuTNLĐ = new NumericOrStringField(
+      typeof data?.tongSoVuTNLĐ === "string" ||
+      typeof data?.tongSoVuTNLĐ === "number"
+        ? data.tongSoVuTNLĐ
+        : data?.tongSoVuTNLĐ?.value
+    );
     this.soNguoiChetViTNLĐ = new NumericOrStringField(
-      data?.soNguoiChetViTNLĐ?.value
+      typeof data?.soNguoiChetViTNLĐ === "string" ||
+      typeof data?.soNguoiChetViTNLĐ === "number"
+        ? data.soNguoiChetViTNLĐ
+        : data?.soNguoiChetViTNLĐ?.value
     );
     this.soVuCoNguoiBiTNLĐ = new NumericOrStringField(
-      data?.soVuCoNguoiBiTNLĐ?.value
+      typeof data?.soVuCoNguoiBiTNLĐ === "string" ||
+      typeof data?.soVuCoNguoiBiTNLĐ === "number"
+        ? data.soVuCoNguoiBiTNLĐ
+        : data?.soVuCoNguoiBiTNLĐ?.value
     );
-    this.soNguoiBiTNLĐ = new NumericOrStringField(data?.soNguoiBiTNLĐ?.value);
+    this.soNguoiBiTNLĐ = new NumericOrStringField(
+      typeof data?.soNguoiBiTNLĐ === "string" ||
+      typeof data?.soNguoiBiTNLĐ === "number"
+        ? data.soNguoiBiTNLĐ
+        : data?.soNguoiBiTNLĐ?.value
+    );
     this.soNgayCongViTNLĐ = new NumericOrStringField(
-      data?.soNgayCongViTNLĐ?.value
+      typeof data?.soNgayCongViTNLĐ === "string" ||
+      typeof data?.soNgayCongViTNLĐ === "number"
+        ? data.soNgayCongViTNLĐ
+        : data?.soNgayCongViTNLĐ?.value
     );
     this.tongChiPhiChoTNLĐ = new NumericOrStringField(
-      data?.tongChiPhiChoTNLĐ?.value
+      typeof data?.tongChiPhiChoTNLĐ === "string" ||
+      typeof data?.tongChiPhiChoTNLĐ === "number"
+        ? data.tongChiPhiChoTNLĐ
+        : data?.tongChiPhiChoTNLĐ?.value
     );
   }
 }
+// export class ThongTinTaiNanLaoDong {
+//   tongSoVuTNLĐ: NumericOrStringField;
+//   soNguoiChetViTNLĐ: NumericOrStringField;
+//   soVuCoNguoiBiTNLĐ: NumericOrStringField;
+//   soNguoiBiTNLĐ: NumericOrStringField;
+//   soNgayCongViTNLĐ: NumericOrStringField;
+//   tongChiPhiChoTNLĐ: NumericOrStringField;
+
+//   constructor(data?: Partial<ThongTinTaiNanLaoDong>) {
+//     this.tongSoVuTNLĐ = new NumericOrStringField(data?.tongSoVuTNLĐ?.value);
+//     this.soNguoiChetViTNLĐ = new NumericOrStringField(
+//       data?.soNguoiChetViTNLĐ?.value
+//     );
+//     this.soVuCoNguoiBiTNLĐ = new NumericOrStringField(
+//       data?.soVuCoNguoiBiTNLĐ?.value
+//     );
+//     this.soNguoiBiTNLĐ = new NumericOrStringField(data?.soNguoiBiTNLĐ?.value);
+//     this.soNgayCongViTNLĐ = new NumericOrStringField(
+//       data?.soNgayCongViTNLĐ?.value
+//     );
+//     this.tongChiPhiChoTNLĐ = new NumericOrStringField(
+//       data?.tongChiPhiChoTNLĐ?.value
+//     );
+//   }
+// }
 
 // 3. Bệnh nghề nghiệp
 export class BenhNgheNghiep {
@@ -103,22 +179,39 @@ export class BenhNgheNghiep {
   soNgayCongNghiPhepVeBNN: NumericOrStringField;
   soNguoiPhaiNghiTruocTuoiHuuBNN: NumericOrStringField;
   tongChiPhiBNNPhatSinhTrongNam: NumericOrStringField;
+
   [key: string]: NumericOrStringField;
+
   constructor(data?: Partial<BenhNgheNghiep>) {
     this.tongSoNguoiBNNToiThoiDiemBC = new NumericOrStringField(
-      data?.tongSoNguoiBNNToiThoiDiemBC?.value
+      typeof data?.tongSoNguoiBNNToiThoiDiemBC === "string" ||
+      typeof data?.tongSoNguoiBNNToiThoiDiemBC === "number"
+        ? data.tongSoNguoiBNNToiThoiDiemBC
+        : data?.tongSoNguoiBNNToiThoiDiemBC?.value
     );
     this.soNguoiMacMoiBNN = new NumericOrStringField(
-      data?.soNguoiMacMoiBNN?.value
+      typeof data?.soNguoiMacMoiBNN === "string" ||
+      typeof data?.soNguoiMacMoiBNN === "number"
+        ? data.soNguoiMacMoiBNN
+        : data?.soNguoiMacMoiBNN?.value
     );
     this.soNgayCongNghiPhepVeBNN = new NumericOrStringField(
-      data?.soNgayCongNghiPhepVeBNN?.value
+      typeof data?.soNgayCongNghiPhepVeBNN === "string" ||
+      typeof data?.soNgayCongNghiPhepVeBNN === "number"
+        ? data.soNgayCongNghiPhepVeBNN
+        : data?.soNgayCongNghiPhepVeBNN?.value
     );
     this.soNguoiPhaiNghiTruocTuoiHuuBNN = new NumericOrStringField(
-      data?.soNguoiPhaiNghiTruocTuoiHuuBNN?.value
+      typeof data?.soNguoiPhaiNghiTruocTuoiHuuBNN === "string" ||
+      typeof data?.soNguoiPhaiNghiTruocTuoiHuuBNN === "number"
+        ? data.soNguoiPhaiNghiTruocTuoiHuuBNN
+        : data?.soNguoiPhaiNghiTruocTuoiHuuBNN?.value
     );
     this.tongChiPhiBNNPhatSinhTrongNam = new NumericOrStringField(
-      data?.tongChiPhiBNNPhatSinhTrongNam?.value
+      typeof data?.tongChiPhiBNNPhatSinhTrongNam === "string" ||
+      typeof data?.tongChiPhiBNNPhatSinhTrongNam === "number"
+        ? data.tongChiPhiBNNPhatSinhTrongNam
+        : data?.tongChiPhiBNNPhatSinhTrongNam?.value
     );
   }
 }
@@ -132,11 +225,31 @@ export class KetQuaPhanLoaiSucKhoe {
   loaiV: NumericOrStringField;
 
   constructor(data?: Partial<KetQuaPhanLoaiSucKhoe>) {
-    this.loaiI = new NumericOrStringField(data?.loaiI?.value);
-    this.loaiII = new NumericOrStringField(data?.loaiII?.value);
-    this.loaiIII = new NumericOrStringField(data?.loaiIII?.value);
-    this.loaiIV = new NumericOrStringField(data?.loaiIV?.value);
-    this.loaiV = new NumericOrStringField(data?.loaiV?.value);
+    this.loaiI = new NumericOrStringField(
+      typeof data?.loaiI === "string" || typeof data?.loaiI === "number"
+        ? data.loaiI
+        : data?.loaiI?.value
+    );
+    this.loaiII = new NumericOrStringField(
+      typeof data?.loaiII === "string" || typeof data?.loaiII === "number"
+        ? data.loaiII
+        : data?.loaiII?.value
+    );
+    this.loaiIII = new NumericOrStringField(
+      typeof data?.loaiIII === "string" || typeof data?.loaiIII === "number"
+        ? data.loaiIII
+        : data?.loaiIII?.value
+    );
+    this.loaiIV = new NumericOrStringField(
+      typeof data?.loaiIV === "string" || typeof data?.loaiIV === "number"
+        ? data.loaiIV
+        : data?.loaiIV?.value
+    );
+    this.loaiV = new NumericOrStringField(
+      typeof data?.loaiV === "string" || typeof data?.loaiV === "number"
+        ? data.loaiV
+        : data?.loaiV?.value
+    );
   }
 }
 
@@ -163,7 +276,10 @@ export class HuanLuyenVeVeSinhAnToanLaoDong {
     this.thueToChucCungCapDichVuHuanLuyen =
       data?.thueToChucCungCapDichVuHuanLuyen || "";
     this.tongChiPhiHuanLuyen = new NumericOrStringField(
-      data?.tongChiPhiHuanLuyen?.value
+      typeof data?.tongChiPhiHuanLuyen === "string" ||
+      typeof data?.tongChiPhiHuanLuyen === "number"
+        ? data.tongChiPhiHuanLuyen
+        : data?.tongChiPhiHuanLuyen?.value
     );
   }
 }
@@ -178,21 +294,40 @@ export class MayThietBiVatTuNghiemNgatATVSLD {
   soChuaDuocKhaiBao: NumericOrStringField;
 
   constructor(data?: Partial<MayThietBiVatTuNghiemNgatATVSLD>) {
-    this.tongSo = new NumericOrStringField(data?.tongSo?.value);
+    this.tongSo = new NumericOrStringField(
+      typeof data?.tongSo === "string" || typeof data?.tongSo === "number"
+        ? data.tongSo
+        : data?.tongSo?.value
+    );
     this.mayCoYeuCauNghiemNgatDangSuDung = new NumericOrStringField(
-      data?.mayCoYeuCauNghiemNgatDangSuDung?.value
+      typeof data?.mayCoYeuCauNghiemNgatDangSuDung === "string" ||
+      typeof data?.mayCoYeuCauNghiemNgatDangSuDung === "number"
+        ? data.mayCoYeuCauNghiemNgatDangSuDung
+        : data?.mayCoYeuCauNghiemNgatDangSuDung?.value
     );
     this.soDaDuocKiemDinh = new NumericOrStringField(
-      data?.soDaDuocKiemDinh?.value
+      typeof data?.soDaDuocKiemDinh === "string" ||
+      typeof data?.soDaDuocKiemDinh === "number"
+        ? data.soDaDuocKiemDinh
+        : data?.soDaDuocKiemDinh?.value
     );
     this.soChuaDuocKiemDinh = new NumericOrStringField(
-      data?.soChuaDuocKiemDinh?.value
+      typeof data?.soChuaDuocKiemDinh === "string" ||
+      typeof data?.soChuaDuocKiemDinh === "number"
+        ? data.soChuaDuocKiemDinh
+        : data?.soChuaDuocKiemDinh?.value
     );
     this.soDaDuocKhaiBao = new NumericOrStringField(
-      data?.soDaDuocKhaiBao?.value
+      typeof data?.soDaDuocKhaiBao === "string" ||
+      typeof data?.soDaDuocKhaiBao === "number"
+        ? data.soDaDuocKhaiBao
+        : data?.soDaDuocKhaiBao?.value
     );
     this.soChuaDuocKhaiBao = new NumericOrStringField(
-      data?.soChuaDuocKhaiBao?.value
+      typeof data?.soChuaDuocKhaiBao === "string" ||
+      typeof data?.soChuaDuocKhaiBao === "number"
+        ? data.soChuaDuocKhaiBao
+        : data?.soChuaDuocKhaiBao?.value
     );
   }
 }
@@ -205,13 +340,22 @@ export class ThoiGianLamViecThoiGianNghiNgoi {
 
   constructor(data?: Partial<ThoiGianLamViecThoiGianNghiNgoi>) {
     this.tongSoNguoiLamThemTrongNam = new NumericOrStringField(
-      data?.tongSoNguoiLamThemTrongNam?.value
+      typeof data?.tongSoNguoiLamThemTrongNam === "string" ||
+      typeof data?.tongSoNguoiLamThemTrongNam === "number"
+        ? data.tongSoNguoiLamThemTrongNam
+        : data?.tongSoNguoiLamThemTrongNam?.value
     );
     this.tongSoGioLamThemTrongNam = new NumericOrStringField(
-      data?.tongSoGioLamThemTrongNam?.value
+      typeof data?.tongSoGioLamThemTrongNam === "string" ||
+      typeof data?.tongSoGioLamThemTrongNam === "number"
+        ? data.tongSoGioLamThemTrongNam
+        : data?.tongSoGioLamThemTrongNam?.value
     );
     this.soGioLamThemCaoNhatTrong1Thang = new NumericOrStringField(
-      data?.soGioLamThemCaoNhatTrong1Thang?.value
+      typeof data?.soGioLamThemCaoNhatTrong1Thang === "string" ||
+      typeof data?.soGioLamThemCaoNhatTrong1Thang === "number"
+        ? data.soGioLamThemCaoNhatTrong1Thang
+        : data?.soGioLamThemCaoNhatTrong1Thang?.value
     );
   }
 }
@@ -222,10 +366,22 @@ export class BoiDuongChongDocHaiBangHienVat {
   tongChiPhiQuyDinhTaiDiem10?: NumericOrStringField;
 
   constructor(data?: Partial<BoiDuongChongDocHaiBangHienVat>) {
-    this.tongSoNguoi = new NumericOrStringField(data?.tongSoNguoi?.value);
-    this.tongChiPhiQuyDinhTaiDiem10 = new NumericOrStringField(
-      data?.tongChiPhiQuyDinhTaiDiem10?.value
-    );
+    this.tongSoNguoi = data?.tongSoNguoi
+      ? new NumericOrStringField(
+          typeof data.tongSoNguoi === "string" ||
+          typeof data.tongSoNguoi === "number"
+            ? data.tongSoNguoi
+            : data.tongSoNguoi.value
+        )
+      : undefined;
+    this.tongChiPhiQuyDinhTaiDiem10 = data?.tongChiPhiQuyDinhTaiDiem10
+      ? new NumericOrStringField(
+          typeof data.tongChiPhiQuyDinhTaiDiem10 === "string" ||
+          typeof data.tongChiPhiQuyDinhTaiDiem10 === "number"
+            ? data.tongChiPhiQuyDinhTaiDiem10
+            : data.tongChiPhiQuyDinhTaiDiem10.value
+        )
+      : undefined;
   }
 }
 
@@ -247,10 +403,16 @@ export class TinhHinhQuanTracMoiTruong {
 
   constructor(data?: Partial<TinhHinhQuanTracMoiTruong>) {
     this.soMauQuanTracMoiTruongLaoDong = new NumericOrStringField(
-      data?.soMauQuanTracMoiTruongLaoDong?.value
+      typeof data?.soMauQuanTracMoiTruongLaoDong === "string" ||
+      typeof data?.soMauQuanTracMoiTruongLaoDong === "number"
+        ? data.soMauQuanTracMoiTruongLaoDong
+        : data?.soMauQuanTracMoiTruongLaoDong?.value
     );
     this.soMauKhongDatTieuChuan = new NumericOrStringField(
-      data?.soMauKhongDatTieuChuan?.value
+      typeof data?.soMauKhongDatTieuChuan === "string" ||
+      typeof data?.soMauKhongDatTieuChuan === "number"
+        ? data.soMauKhongDatTieuChuan
+        : data?.soMauKhongDatTieuChuan?.value
     );
 
     const defaultRatio = { numerator: 0, denominator: 0 };
@@ -281,32 +443,52 @@ export class ChiPhiThucHienKeHoachATVSLD {
   danhGiaNguyCoRuiRoVeATVSLD: NumericOrStringField;
   chiKhac: NumericOrStringField;
 
-  // Add this index signature:
-  [key: string]: NumericOrStringField; // This tells TypeScript that instances of this class can be indexed by a string, and the result will be a NumericOrStringField.
+  [key: string]: NumericOrStringField;
 
   constructor(data?: Partial<ChiPhiThucHienKeHoachATVSLD>) {
     this.cacBienPhapKyThuatAnToan = new NumericOrStringField(
-      data?.cacBienPhapKyThuatAnToan?.value
+      typeof data?.cacBienPhapKyThuatAnToan === "string" ||
+      typeof data?.cacBienPhapKyThuatAnToan === "number"
+        ? data.cacBienPhapKyThuatAnToan
+        : data?.cacBienPhapKyThuatAnToan?.value
     );
     this.cacBienPhapKyThuatVeSinh = new NumericOrStringField(
-      data?.cacBienPhapKyThuatVeSinh?.value
+      typeof data?.cacBienPhapKyThuatVeSinh === "string" ||
+      typeof data?.cacBienPhapKyThuatVeSinh === "number"
+        ? data.cacBienPhapKyThuatVeSinh
+        : data?.cacBienPhapKyThuatVeSinh?.value
     );
     this.trangBiPhuongTienBaoVeCaNhan = new NumericOrStringField(
-      data?.trangBiPhuongTienBaoVeCaNhan?.value
+      typeof data?.trangBiPhuongTienBaoVeCaNhan === "string" ||
+      typeof data?.trangBiPhuongTienBaoVeCaNhan === "number"
+        ? data.trangBiPhuongTienBaoVeCaNhan
+        : data?.trangBiPhuongTienBaoVeCaNhan?.value
     );
     this.tuyenTruyenHuanLuyen = new NumericOrStringField(
-      data?.tuyenTruyenHuanLuyen?.value
+      typeof data?.tuyenTruyenHuanLuyen === "string" ||
+      typeof data?.tuyenTruyenHuanLuyen === "number"
+        ? data.tuyenTruyenHuanLuyen
+        : data?.tuyenTruyenHuanLuyen?.value
     );
     this.chamSocSucKhoeNguoiLaoDong = new NumericOrStringField(
-      data?.chamSocSucKhoeNguoiLaoDong?.value
+      typeof data?.chamSocSucKhoeNguoiLaoDong === "string" ||
+      typeof data?.chamSocSucKhoeNguoiLaoDong === "number"
+        ? data.chamSocSucKhoeNguoiLaoDong
+        : data?.chamSocSucKhoeNguoiLaoDong?.value
     );
     this.danhGiaNguyCoRuiRoVeATVSLD = new NumericOrStringField(
-      data?.danhGiaNguyCoRuiRoVeATVSLD?.value
+      typeof data?.danhGiaNguyCoRuiRoVeATVSLD === "string" ||
+      typeof data?.danhGiaNguyCoRuiRoVeATVSLD === "number"
+        ? data.danhGiaNguyCoRuiRoVeATVSLD
+        : data?.danhGiaNguyCoRuiRoVeATVSLD?.value
     );
-    this.chiKhac = new NumericOrStringField(data?.chiKhac?.value);
+    this.chiKhac = new NumericOrStringField(
+      typeof data?.chiKhac === "string" || typeof data?.chiKhac === "number"
+        ? data.chiKhac
+        : data?.chiKhac?.value
+    );
   }
 }
-
 // 11. Tổ chức cung cấp dịch vụ
 export class ToChucCungCapDichVu {
   tenToChucDichVuATVSLDDuocThue: string;
@@ -319,14 +501,14 @@ export class ToChucCungCapDichVu {
   }
 }
 
-// 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ
-export class ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD {
-  thangNam: string;
+// // 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ
+// export class ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD {
+//   thangNam: string;
 
-  constructor(data?: Partial<ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD>) {
-    this.thangNam = data?.thangNam || "";
-  }
-}
+//   constructor(data?: Partial<ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD>) {
+//     this.thangNam = data?.thangNam || "";
+//   }
+// }
 
 // The main ReportDetail class, composed of instances of all section classes
 export class ReportDetailModel {
@@ -341,7 +523,7 @@ export class ReportDetailModel {
   tinhHinhQuanTracMoiTruong: TinhHinhQuanTracMoiTruong;
   chiPhiThucHienKeHoachATVSLD: ChiPhiThucHienKeHoachATVSLD;
   toChucCungCapDichVu: ToChucCungCapDichVu;
-  thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD;
+  thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: Date;
 
   constructor(data?: Partial<ReportDetailModel>) {
     this.thongTinLaoDong = new ThongTinLaoDong(data?.thongTinLaoDong);
@@ -374,9 +556,7 @@ export class ReportDetailModel {
       data?.toChucCungCapDichVu
     );
     this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD =
-      new ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD(
-        data?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
-      );
+      data?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD ?? new Date();
   }
 
   // tranfer UI -> Data
@@ -397,7 +577,7 @@ export class ReportDetailModel {
         elderlyWorkers: this.thongTinLaoDong.laoDongNguoiCaoTuoi.getNumber(),
       },
       accidentData: {
-        totAccidents: this.thongTinTaiNanLaoDong.tongSoVuTNLĐ.value.toString(),
+        totAccidents: this.thongTinTaiNanLaoDong.tongSoVuTNLĐ.getNumber(),
         fatalAccidents:
           this.thongTinTaiNanLaoDong.soVuCoNguoiBiTNLĐ.getNumber(),
         injuredWorkers: this.thongTinTaiNanLaoDong.soNguoiBiTNLĐ.getNumber(),
@@ -554,9 +734,7 @@ export class ReportDetailModel {
         oshOrgName: this.toChucCungCapDichVu.tenToChucDichVuATVSLDDuocThue,
         medOrgName: this.toChucCungCapDichVu.tenToChucDichVuYTeDuocThue,
       },
-      evalDate: this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD.thangNam
-        ? new Date(`${this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD.thangNam}/01`)
-        : undefined,
+      evalDate: this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
     };
   }
 
@@ -730,13 +908,7 @@ export class ReportDetailModel {
         tenToChucDichVuATVSLDDuocThue: dto.serviceData?.oshOrgName || "",
         tenToChucDichVuYTeDuocThue: dto.serviceData?.medOrgName || "",
       },
-      thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: {
-        thangNam: dto.evalDate
-          ? `${(dto.evalDate.getMonth() + 1)
-              .toString()
-              .padStart(2, "0")}/${dto.evalDate.getFullYear()}`
-          : "",
-      },
+      thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: dto?.evalDate,
     });
   }
 
