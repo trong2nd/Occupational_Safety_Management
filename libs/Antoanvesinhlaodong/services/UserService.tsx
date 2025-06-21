@@ -37,6 +37,8 @@ const UserService = {
   create: async (data: CreateUserModel): Promise<UserModel> => {
     try {
       const response = await axiosInstance.post(`${API_URL}/api/users`, data);
+
+      console.table(response.data);
       return response.data;
     } catch (error) {
       console.error("Failed to create user:", error);

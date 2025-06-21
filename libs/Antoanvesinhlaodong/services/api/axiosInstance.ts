@@ -89,6 +89,10 @@ axiosInstance.interceptors.response.use(
           { withCredentials: true }
         );
 
+        console.log("Token refreshed:", response.data);
+
+        localStorage.setItem("accessToken", response.data.access_token);
+
         const newToken = response.data.access_token;
         Cookies.set("accessToken", newToken);
 
@@ -102,6 +106,7 @@ axiosInstance.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         Cookies.remove("accessToken");
+
         window.location.href = "/login";
         return Promise.reject(refreshError);
       } finally {

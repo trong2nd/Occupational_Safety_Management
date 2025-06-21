@@ -310,6 +310,7 @@ const ReportDetail = () => {
     };
 
     if (Object.keys(allErrors).length > 0) {
+      console.log(allErrors);
       setErrors(allErrors);
       return;
     }
@@ -554,34 +555,63 @@ const ReportDetail = () => {
                   { label: "Số ngày công vì TNLĐ", key: "soNgayCongViTNLĐ" },
                 ].map((label, index) => (
                   <Grid size={4} key={index}>
-                    <TextField
-                      fullWidth
-                      label={label.label}
-                      type="number"
-                      value={
-                        reportData?.thongTinTaiNanLaoDong?.[
-                          label.key as keyof ThongTinTaiNanLaoDong
-                        ]?.value
-                      }
-                      onChange={(e) =>
-                        setReportData((prevData: ReportDetailModel) => {
-                          if (!prevData) return prevData;
-                          const newData = {
-                            ...prevData,
-                            thongTinTaiNanLaoDong: {
+                    {label.key === "tongChiPhiChoTNLĐ" ? (
+                      <NumberFormattedInput
+                        label={label.label}
+                        value={Number(
+                          (
+                            reportData.thongTinTaiNanLaoDong?.[
+                              label.key as keyof ThongTinTaiNanLaoDong
+                            ] as NumericOrStringField
+                          )?.value ?? ""
+                        )}
+                        onChange={(newValue) => {
+                          setReportData((prevData: ReportDetailModel) => {
+                            const newSection = {
                               ...prevData.thongTinTaiNanLaoDong,
-                              [label.key]: {
-                                ...prevData.thongTinTaiNanLaoDong[
-                                  label.key as keyof ThongTinTaiNanLaoDong
-                                ],
-                                value: e.target.value,
+                              [label.key]: new NumericOrStringField(
+                                newValue ?? undefined
+                              ),
+                            };
+                            return new ReportDetailModel({
+                              ...prevData,
+                              thongTinTaiNanLaoDong: newSection,
+                            });
+                          });
+                        }}
+                      />
+                    ) : (
+                      <TextField
+                        fullWidth
+                        label={label.label}
+                        type="number"
+                        value={
+                          reportData?.thongTinTaiNanLaoDong?.[
+                            label.key as keyof ThongTinTaiNanLaoDong
+                          ]?.value
+                        }
+                        error={Boolean(errors?.[label.key])}
+                        helperText={errors?.[label.key]}
+                        onChange={(e) =>
+                          setReportData((prevData: ReportDetailModel) => {
+                            if (!prevData) return prevData;
+                            const newData = {
+                              ...prevData,
+                              thongTinTaiNanLaoDong: {
+                                ...prevData.thongTinTaiNanLaoDong,
+                                [label.key]: {
+                                  ...prevData.thongTinTaiNanLaoDong[
+                                    label.key as keyof ThongTinTaiNanLaoDong
+                                  ],
+                                  value: e.target.value,
+                                },
                               },
-                            },
-                          };
-                          return new ReportDetailModel(newData);
-                        })
-                      }
-                    />
+                            };
+                            return new ReportDetailModel(newData);
+                          })
+                        }
+                      />
+                    )}
                   </Grid>
                 ))}
               </Grid>
@@ -589,68 +619,6 @@ const ReportDetail = () => {
 
             {/* 3. Bệnh nghề nghiệp */}
             <Section title="3. Bệnh nghề nghiệp" hidden={true}>
-              {/* <Grid container spacing={2}> */}
-              {/* {
-              [
-                  {
-                    label: "Tổng số người bị BNN tới thời điểm BC",
-                    key: "tongSoNguoiBNNToiThoiDiemBC",
-                  },
-                  { label: "Số người mắc mới BNN", key: "soNguoiMacMoiBNN" },
-                  {
-                    label: "Số ngày công nghỉ phép về BNN",
-                    key: "soNgayCongNghiPhepVeBNN",
-                  },
-                  {
-                    label: "Số người phải nghỉ trước tuổi hưu vì BNN",
-                    key: "soNguoiPhaiNghiTruocTuoiHuuBNN",
-                  },
-                  {
-                    label: "Tổng chi phí BNN phát sinh trong năm",
-                    key: "tongChiPhiBNNPhatSinhTrongNam",
-                  },
-                ].map((label, index) => (
-                  <Grid size={4} key={index}>
-                    <TextField
-                      sx={{ width: "100%" }}
-                      fullWidth
-                      label={label.label}
-                      type="number"
-                      value={
-                        reportData?.benhNgheNghiep[
-                          label.label as keyof BenhNgheNghiep
-                        ]?.value
-                      }
-                      onChange={(e) =>
-                        setReportData((prevData: ReportDetailModel) => {
-                          if (!prevData) return prevData;
-                          const newData = {
-                            ...prevData,
-                            benhNgheNghiep: {
-                              ...prevData.benhNgheNghiep,
-                              [label.key]: {
-                                ...prevData.benhNgheNghiep[
-                                  label.key as keyof BenhNgheNghiep
-                                ],
-                                value: e.target.value,
-                              },
-                            },
-                          };
-                          return new ReportDetailModel(newData);
-                        })
-                      }
-                      InputProps={{
-                        endAdornment:
-                          label.label.includes("chi phí") ||
-                          label.label.includes("BNN phát sinh") ? (
-                            <span style={styleMillionSx}>Triệu đồng</span>
-                          ) : null,
-                      }}
-                    />
-                  </Grid>
-                ))} */}
-              {/* </Grid> */}
-
               <Grid container spacing={2}>
                 {[
                   {
@@ -703,33 +671,27 @@ const ReportDetail = () => {
                           label={item.label}
                           type="number"
                           value={
-                            reportData.benhNgheNghiep[item.key]?.value || ""
+                            reportData.benhNgheNghiep[item.key]?.value ?? ""
                           }
                           onChange={(e) =>
                             setReportData((prevData: ReportDetailModel) => {
-                              if (!prevData) return prevData; // Defensive check
+                              if (!prevData) return prevData;
 
-                              // Create immutable copy of the nested object
                               const newBenhNgheNghiep = {
                                 ...prevData.benhNgheNghiep,
                               };
-                              // Update the specific field using item.key
+
                               newBenhNgheNghiep[item.key] =
                                 new NumericOrStringField(e.target.value);
 
-                              // Create a new ReportDetailModel instance with the updated benhNgheNghiep object
                               return new ReportDetailModel({
                                 ...prevData,
                                 benhNgheNghiep: newBenhNgheNghiep,
                               });
                             })
                           }
-                          // InputProps for "Triệu đồng" adornment (only for TextField if needed)
                           InputProps={{
                             endAdornment:
-                              // Apply adornment if the label indicates a cost (e.g., "chi phí" or "BNN phát sinh")
-                              // NOTE: If NumberFormattedInput is used for ALL currency fields, this check might be redundant
-                              // or could be adjusted for other units (e.g., "người", "ngày công")
                               item.label.includes("chi phí") ||
                               item.label.includes("BNN phát sinh") ? (
                                 <InputAdornment
@@ -798,63 +760,6 @@ const ReportDetail = () => {
               hidden={true}
             >
               <Grid container spacing={2}>
-                {/* {[
-                  {
-                    label: "Nhóm 1: SL huấn luyện/SL hiện có (người/người)",
-                    key: "nhom1",
-                  },
-                  {
-                    label: "Nhóm 2: SL huấn luyện/SL hiện có (người/người)",
-                    key: "nhom2",
-                  },
-                  {
-                    label: "Nhóm 3: SL huấn luyện/SL hiện có (người/người)",
-                    key: "nhom3",
-                  },
-                  { label: "Trong đó: Tự huấn luyện", key: "tuHuanLuyen" },
-                  {
-                    label: "Thuê tổ chức cung cấp dịch vụ huấn luyện",
-                    key: "thueToChucCungCapDichVuHuanLuyen",
-                  },
-                  {
-                    label: "Nhóm 4: SL huấn luyện/SL hiện có (người/người)",
-                    key: "nhom4",
-                  },
-                  {
-                    label: "Nhóm 5: SL huấn luyện/SL hiện có (người/người)",
-                    key: "nhom5",
-                  },
-                  {
-                    label: "Nhóm 6: SL huấn luyện/SL hiện có (người/người)",
-                    key: "nhom6",
-                  },
-                ].map((label, index) => (
-                  <Grid size={4} key={index}>
-                    <TextField
-                      fullWidth
-                      label={label.label}
-                      value={
-                        reportData?.huanLuyenVeVeSinhAnToanLaoDong[
-                          label.label as keyof HuanLuyenVeVeSinhAnToanLaoDong
-                        ]
-                      }
-                      onChange={(e) =>
-                        setReportData((prevData: ReportDetailModel) => {
-                          if (!prevData) return prevData;
-                          const newData = {
-                            ...prevData,
-                            huanLuyenVeVeSinhAnToanLaoDong: {
-                              ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
-                              [label.key]: e.target.value,
-                            },
-                          };
-                          return new ReportDetailModel(newData);
-                        })
-                      }
-                    />
-                  </Grid>
-                ))} */}
-
                 <Grid container spacing={2}>
                   {[
                     {
@@ -921,12 +826,12 @@ const ReportDetail = () => {
                               return new ReportDetailModel(newData);
                             })
                           }
-                          {...(item.key === "nhom3"
-                            ? {
-                                error: Boolean(errors?.nhom3),
-                                helperText: errors?.nhom3 || "",
-                              }
-                            : {})}
+                          {...(item.key !== "nhom3"
+                            ? {}
+                            : {
+                                error: Boolean(errors[item.key]),
+                                helperText: errors?.["nhom3"] || "",
+                              })}
                         />
                       ) : (
                         <TextField
@@ -959,10 +864,12 @@ const ReportDetail = () => {
                 <Grid size={4}>
                   <NumberFormattedInput
                     label="Tổng chi phí huấn luyện"
-                    value={Number(
-                      reportData?.huanLuyenVeVeSinhAnToanLaoDong
-                        .tongChiPhiHuanLuyen?.value
-                    )}
+                    value={
+                      Number(
+                        reportData?.huanLuyenVeVeSinhAnToanLaoDong
+                          .tongChiPhiHuanLuyen?.value
+                      ) || null
+                    }
                     onChange={(newValue) => {
                       setReportData((prevData: ReportDetailModel) => {
                         if (!prevData) return prevData;

@@ -22,8 +22,6 @@ interface BaoCaoATVSLDProps {
 }
 
 export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
-  console.log(data);
-
   return (
     <Container
       sx={{
@@ -89,16 +87,25 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell rowSpan={9}>1</TableCell>
+                <TableCell rowSpan={10}>1</TableCell>
+                <TableCell>Lao động</TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+
+              <TableRow>
                 <TableCell>1.1 Tổng số lao động</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
-                  {data.thongTinLaoDong.tongSoLaoDong as unknown as string}
+                  {data?.thongTinLaoDong?.tongSoLaoDong as unknown as string}
                 </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>1.2 Người làm công tác ATVSLĐ</TableCell>
+                <TableCell>
+                  - Trong đó : <br></br>+ Người làm công tác an toàn vệ sinh lao
+                  động
+                </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -109,7 +116,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>1.3 Người làm công tác y tế</TableCell>
+                <TableCell>+ Người làm công tác y tế</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.thongTinLaoDong.nguoiLamCongTacYTe as unknown as string}
@@ -117,14 +124,17 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>1.4 Lao động nữ</TableCell>
+                <TableCell>+ Lao động nữ</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.thongTinLaoDong.laoDongNu as unknown as string}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>1.5 Lao động làm việc điều kiện độc hại</TableCell>
+                <TableCell>
+                  + Lao động làm việc trong Điều kiều kiện nặng nhọc, độc hại,
+                  nguy hiểm (Điều kiện lao động loại IV,V,VI)
+                </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -135,7 +145,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>1.6 Lao động là người chưa vị thành niên</TableCell>
+                <TableCell>+ Lao động là người chưa vị thành niên</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -146,7 +156,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>1.7 Lao động dưới 15 tuổi</TableCell>
+                <TableCell>+ Lao động dưới 15 tuổi</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.thongTinLaoDong.laoDongDuoi15Tuoi as unknown as string}
@@ -154,7 +164,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>1.8 Lao động khuyết tật</TableCell>
+                <TableCell>+ Lao động khuyết tật</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -165,7 +175,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>1.9 Lao động cao tuổi</TableCell>
+                <TableCell>+ Lao động cao tuổi</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -177,37 +187,22 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 2. Tai nạn lao động */}
               <TableRow>
-                <TableCell rowSpan={6}>2</TableCell>
-                <TableCell>2.1 Tổng số vụ tai nạn lao động</TableCell>
+                <TableCell rowSpan={7}>2</TableCell>
+                <TableCell>Tai nạn lao động</TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>- Tổng số vụ tai nạn lao động</TableCell>
                 <TableCell>Vụ</TableCell>
                 <TableCell>
                   {data.thongTinTaiNanLaoDong.tongSoVuTNLĐ as unknown as string}
                 </TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>2.2 Số vụ có người chết</TableCell>
-                <TableCell>Vụ</TableCell>
-                <TableCell>
-                  {
-                    data.thongTinTaiNanLaoDong
-                      .soVuCoNguoiBiTNLĐ as unknown as string
-                  }
-                </TableCell>
-              </TableRow>
 
               <TableRow>
-                <TableCell>2.3 Số người bị TNLD</TableCell>
-                <TableCell>Vụ</TableCell>
-                <TableCell>
-                  {
-                    data.thongTinTaiNanLaoDong
-                      .soNguoiBiTNLĐ as unknown as string
-                  }
-                </TableCell>
-              </TableRow>
-
-              <TableRow>
-                <TableCell>2.4 Số người chết vì TNLD</TableCell>
+                <TableCell>+ Trong đó, Số vụ có người chết</TableCell>
                 <TableCell>Vụ</TableCell>
                 <TableCell>
                   {
@@ -218,8 +213,33 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>2.5 Tổng chi phí TNLD</TableCell>
-                <TableCell>Vụ</TableCell>
+                <TableCell>- Tổng số người bị TNLD</TableCell>
+                <TableCell>Người</TableCell>
+                <TableCell>
+                  {
+                    data.thongTinTaiNanLaoDong
+                      .soNguoiBiTNLĐ as unknown as string
+                  }
+                </TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>+ Trogn đó, số người chết vì TNLD</TableCell>
+                <TableCell>Người</TableCell>
+                <TableCell>
+                  {
+                    data.thongTinTaiNanLaoDong
+                      .soNguoiChetViTNLĐ as unknown as string
+                  }
+                </TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>
+                  - Tổng chi phí cho tai nạn lao động (cấp cứu, Điều trị trả
+                  tiền lương trong ngày nghỉ,bồi thường, trợ cấp...)
+                </TableCell>
+                <TableCell>Triệu động</TableCell>
                 <TableCell>
                   {
                     data.thongTinTaiNanLaoDong
@@ -229,8 +249,8 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>2.6 Số ngày công vì TNLD</TableCell>
-                <TableCell>Vụ</TableCell>
+                <TableCell>- Số ngày công vì TNLD</TableCell>
+                <TableCell>Ngày</TableCell>
                 <TableCell>
                   {
                     data.thongTinTaiNanLaoDong
@@ -241,8 +261,17 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 3. Bệnh nghề nghiệp */}
               <TableRow>
-                <TableCell rowSpan={5}>3</TableCell>
-                <TableCell>3.1 Tổng số người BNN tới thời điểm BC</TableCell>
+                <TableCell rowSpan={6}>3</TableCell>
+                <TableCell>Bệnh nghề nghiệp</TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>
+                  Tổng số người bị bệnh nghề nghiệp cộng dồn tại thời Điểm báo
+                  cáo
+                </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -251,15 +280,18 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                   }
                 </TableCell>
               </TableRow>
+
               <TableRow>
-                <TableCell>3.2 Số người mắc mới BNN</TableCell>
+                <TableCell>
+                  Trong đó, số người mắc mới bệnh nghề nghiệp
+                </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.benhNgheNghiep.soNguoiMacMoiBNN as unknown as string}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>3.3 Số ngày nghỉ phép vì BNN</TableCell>
+                <TableCell>- Số ngày công nghỉ vì bệnh nghề nghiệp </TableCell>
                 <TableCell>Ngày</TableCell>
                 <TableCell>
                   {
@@ -270,9 +302,9 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
               <TableRow>
                 <TableCell>
-                  3.4 Số người phải nghỉ trước tổi hưu vì BNN
+                  - Số người phải nghỉ trước tuổi hưu vì bệnh nghề nghiệp
                 </TableCell>
-                <TableCell>Ngày</TableCell>
+                <TableCell>Người</TableCell>
                 <TableCell>
                   {
                     data.benhNgheNghiep
@@ -282,8 +314,13 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>3.5 Số ngày nghỉ phép vì BNN</TableCell>
-                <TableCell>Ngày</TableCell>
+                <TableCell>
+                  - Tổng chi phí cho người bị bệnh nghề nghiệp phát sinh trong
+                  năm (Các Khoản chi không tính trong kế hoạch an toàn - vệ sinh
+                  lao động như: Điều trị, trả tiền lương trong ngày nghỉ, bồi
+                  thường, trợ cấp ...){" "}
+                </TableCell>
+                <TableCell>Triệu đồng </TableCell>
                 <TableCell>
                   {
                     data.benhNgheNghiep
@@ -294,36 +331,45 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 4. Kết quả phân loại sức khỏe */}
               <TableRow>
-                <TableCell rowSpan={5}>4</TableCell>
-                <TableCell>4.1 Sức khỏe loại I</TableCell>
+                <TableCell rowSpan={6}>4</TableCell>
+                <TableCell>
+                  Kết quả phân loại sức khỏe của người lao động{" "}
+                </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>+ Loại I </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.ketQuaPhanLoaiSucKhoe.loaiI as unknown as string}
                 </TableCell>
               </TableRow>
+
               <TableRow>
-                <TableCell>4.2 Sức khỏe loại II</TableCell>
+                <TableCell>+ Loại II</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.ketQuaPhanLoaiSucKhoe.loaiII as unknown as string}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>4.3 Sức khỏe loại III</TableCell>
+                <TableCell>+ Loại III</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.ketQuaPhanLoaiSucKhoe.loaiIII as unknown as string}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>4.4 Sức khỏe loại IV</TableCell>
+                <TableCell>+ Loại IV</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.ketQuaPhanLoaiSucKhoe.loaiIV as unknown as string}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>4.5 Sức khỏe loại V</TableCell>
+                <TableCell>+ Loại V</TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {data.ketQuaPhanLoaiSucKhoe.loaiV as unknown as string}
@@ -332,8 +378,16 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 5. Huấn luyện ATVSLĐ */}
               <TableRow>
-                <TableCell rowSpan={9}>5</TableCell>
-                <TableCell>5.1 Nhóm 1: SL huấn luyện/SL hiện có</TableCell>
+                <TableCell rowSpan={10}>5</TableCell>
+                <TableCell>Huấn luyện về an toàn - vệ sinh lao động </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  a) Tổng số người nhóm 1 được huấn luyện/ tổng số người nhóm 1
+                  hiện có{" "}
+                </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
                   {
@@ -343,7 +397,10 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>5.2 Nhóm 2: SL huấn luyện/SL hiện có</TableCell>
+                <TableCell>
+                  b) Tổng số người nhóm 2 được huấn luyện/ tổng số người nhóm 2
+                  hiện có{" "}
+                </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
                   {
@@ -354,7 +411,10 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>5.3 Nhóm 3: SL huấn luyện/SL hiện có</TableCell>
+                <TableCell>
+                  c) Tổng số người nhóm 3 được huấn luyện/ tổng số người nhóm 3
+                  hiện có{" "}
+                </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
                   {
@@ -365,7 +425,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>5.4 Tự huấn luyện</TableCell>
+                <TableCell>Trong đó: - Tự huấn luyện </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -377,7 +437,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               <TableRow>
                 <TableCell>
-                  5.5 Thuê tổ chức cung cấp dịch vụ huấn luyện
+                  - Thuê tổ chức cung cấp dịch vụ huấn luyện
                 </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
@@ -389,7 +449,10 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>5.6 Nhóm 4: SL huấn luyện/SL hiện có</TableCell>
+                <TableCell>
+                  d) Tổng số người nhóm 4 được huấn luyện/ tổng số người nhóm 4
+                  hiện có{" "}
+                </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
                   {data.huanLuyenVeVeSinhAnToanLaoDong.nhom4}
@@ -397,7 +460,10 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>5.7 Nhóm 5: SL huấn luyện/SL hiện có</TableCell>
+                <TableCell>
+                  đ) Tổng số người nhóm 5 được huấn luyện/ tổng số người nhóm 5
+                  hiện có{" "}
+                </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
                   {data.huanLuyenVeVeSinhAnToanLaoDong.nhom5}
@@ -405,7 +471,10 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>5.8 Nhóm 6: SL huấn luyện/SL hiện có</TableCell>
+                <TableCell>
+                  e) Tổng số người nhóm 6 được huấn luyện/tổng số người nhóm 6
+                  hiện có{" "}
+                </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
                   {data.huanLuyenVeVeSinhAnToanLaoDong.nhom6}
@@ -413,7 +482,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>5.9 Tổng chi phí huấn luyện</TableCell>
+                <TableCell>g) Tổng chi phí huấn luyện </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -425,8 +494,16 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 6. Máy thiết bị vật tư nghiêm ngặt ATVSLĐ */}
               <TableRow>
-                <TableCell rowSpan={6}>6</TableCell>
-                <TableCell>6.1 Tổng số</TableCell>
+                <TableCell rowSpan={7}>6</TableCell>
+                <TableCell>
+                  Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn, vệ
+                  sinh lao động{" "}
+                </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>- Tổng số </TableCell>
                 <TableCell>Cái</TableCell>
                 <TableCell>
                   {
@@ -437,7 +514,8 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
               <TableRow>
                 <TableCell>
-                  6.2 Máy có yêu cầu nghiêm ngặt ATVSLĐ đang sử dụng
+                  - Trong đó: + Máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về
+                  AT-VSLĐ đang được sử dụng
                 </TableCell>
                 <TableCell>Cái</TableCell>
                 <TableCell>
@@ -448,7 +526,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>6.3 Số đã được kiểm định</TableCell>
+                <TableCell>+ Số đã được kiểm định </TableCell>
                 <TableCell>Cái</TableCell>
                 <TableCell>
                   {
@@ -458,7 +536,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>6.4 Số chưa được kiểm định</TableCell>
+                <TableCell>+ Số chưa được kiểm định </TableCell>
                 <TableCell>Cái</TableCell>
                 <TableCell>
                   {
@@ -468,7 +546,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>6.5 Số đã được khai báo</TableCell>
+                <TableCell>+ Số đã được khai báo </TableCell>
                 <TableCell>Cái</TableCell>
                 <TableCell>
                   {
@@ -478,7 +556,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>6.6 Số chưa được khai báo</TableCell>
+                <TableCell>+ Số chưa được khai báo </TableCell>
                 <TableCell>Cái</TableCell>
                 <TableCell>
                   {
@@ -490,8 +568,13 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 7. Thời gian làm việc và nghỉ ngơi */}
               <TableRow>
-                <TableCell rowSpan={3}>7</TableCell>
-                <TableCell>7.1 Tổng số người làm thêm trong năm</TableCell>
+                <TableCell rowSpan={4}>7</TableCell>
+                <TableCell>Thời giờ làm việc, thời giờ nghỉ ngơi </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>- Tổng số người làm thêm trong năm </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -501,7 +584,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>7.2 Tổng số giờ làm thêm trong năm</TableCell>
+                <TableCell>- Tổng số giờ làm thêm trong năm </TableCell>
                 <TableCell>Giờ</TableCell>
                 <TableCell>
                   {
@@ -511,10 +594,8 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>
-                  7.3 Số giờ làm thêm cao nhất trong 1 tháng
-                </TableCell>
-                <TableCell>Người</TableCell>
+                <TableCell>- Số giờ làm thêm cao nhất trong 01 tháng</TableCell>
+                <TableCell>Giờ</TableCell>
                 <TableCell>
                   {
                     data.thoiGianLamViecThoiGianNghiNgoi
@@ -525,8 +606,13 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 8. Bồi dưỡng chống độc hại bằng hiện vật */}
               <TableRow>
-                <TableCell rowSpan={2}>8</TableCell>
-                <TableCell>8.1 Tổng số người</TableCell>
+                <TableCell rowSpan={3}>8</TableCell>
+                <TableCell>Bồi dưỡng chống độc hại bằng hiện vật </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>- Tổng số người </TableCell>
                 <TableCell>Người</TableCell>
                 <TableCell>
                   {
@@ -536,8 +622,11 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>8.2 Tổng chi phí qui định tại điểm 10</TableCell>
-                <TableCell>Đồng</TableCell>
+                <TableCell>
+                  - Tổng chi phí (Chi phí này nằm trong Chi phí chăm sóc sức
+                  khỏe nêu tại Điểm 10){" "}
+                </TableCell>
+                <TableCell>Triệu đồng </TableCell>
                 <TableCell>
                   {
                     data.boiDuongChongDocHaiBangHienVat
@@ -548,8 +637,13 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
               {/* 9. Quan trắc môi trường */}
               <TableRow>
-                <TableCell rowSpan={13}>9</TableCell>
-                <TableCell>9.1 Số mẫu quan trắc môi trường lao động</TableCell>
+                <TableCell rowSpan={15}>9</TableCell>
+                <TableCell>Tình hình quan trắc môi trường lao động </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>- Số mẫu quan trắc môi trường lao động </TableCell>
                 <TableCell>Mẫu</TableCell>
                 <TableCell>
                   {
@@ -558,8 +652,9 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                   }
                 </TableCell>
               </TableRow>
+
               <TableRow>
-                <TableCell>9.2 Số mẫu không đạt tiêu chuẫn</TableCell>
+                <TableCell>- Số mẫu không đạt tiêu chuẩn </TableCell>
                 <TableCell>Mẫu</TableCell>
                 <TableCell>
                   {
@@ -568,128 +663,226 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                   }
                 </TableCell>
               </TableRow>
-
               <TableRow>
-                <TableCell>9.3 Mẫu nhiệt độ không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
                 <TableCell>
-                  {data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.numerator /
-                    data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat
-                      .denominator}
+                  - Số mẫu không đạt tiêu chuẩn cho phép/Tổng số mẫu đo{" "}
                 </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>9.4 Mẫu độ ẩm không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
+                <TableCell>+ Nhiệt độ </TableCell>
+                <TableCell rowSpan={11}>Mẫu/Mẫu</TableCell>
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauDoAmKhongDat as unknown as string
-                  }
-                </TableCell>
-              </TableRow>
-
-              <TableRow>
-                <TableCell>9.5 Mẫu tốc độ gió không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
-                <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauTocDoGioKhongDat as unknown as string
-                  }
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong
+                    ?.mauNhietDoKhongDat === "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>9.6 Mẫu ánh sáng không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
+                <TableCell>+ Độ ẩm </TableCell>
+
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauAnhSangKhongDat as unknown as string
-                  }
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong?.mauDoAmKhongDat ===
+                  "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>9.7 Mẫu tiếng ồn không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
+                <TableCell>+ Tốc độ gió </TableCell>
+
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauTiengOnKhongDat as unknown as string
-                  }
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>9.8 Mẫu bụi không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
-                <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauBuiKhongDat as unknown as string
-                  }
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>9.9 Mẫu rung không đạt</TableCell>
-                <TableCell>Mẫu/Mẫu</TableCell>
-                <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauRungKhongDat as unknown as string
-                  }
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>9.10 Mẫu hơi khí độc không đạt</TableCell>
-                <TableCell>Mẫu</TableCell>
-                <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauKhiDocKhongDat as unknown as string
-                  }
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong
+                    ?.mauTocDoGioKhongDat === "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
                 </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>9.11 Mẫu phóng xạ không đạt</TableCell>
-                <TableCell>Mẫu</TableCell>
+                <TableCell>+ Ánh sáng </TableCell>
+
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauPhongXaKhongDat as unknown as string
-                  }
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong
+                    ?.mauAnhSangKhongDat === "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
                 </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>9.12 Mẫu điện từ trường không đạt</TableCell>
-                <TableCell>Mẫu</TableCell>
+                <TableCell>+ Ồn </TableCell>
+
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauDienTuTruongKhongDat as unknown as string
-                  }
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong
+                    ?.mauTiengOnKhongDat === "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>+ Bụi </TableCell>
+                <TableCell>
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauBuiKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong?.mauBuiKhongDat ===
+                  "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauBuiKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauBuiKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauBuiKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>+ Rung </TableCell>
+                <TableCell>
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauRungKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong?.mauRungKhongDat ===
+                  "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauRungKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauRungKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauRungKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>+ Hơi khí độc </TableCell>
+
+                <TableCell>
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong?.mauKhiDocKhongDat ===
+                  "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
                 </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell>9.13 Mẫu khác không đạt</TableCell>
-                <TableCell>Mẫu</TableCell>
+                <TableCell>+ Phóng xạ</TableCell>
+
                 <TableCell>
-                  {
-                    data.tinhHinhQuanTracMoiTruong
-                      .mauKhacKhongDat as unknown as string
-                  }
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong
+                    ?.mauPhongXaKhongDat === "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
+                </TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>+ Điện từ trường </TableCell>
+
+                <TableCell>
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong
+                    ?.mauDienTuTruongKhongDat === "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
+                </TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>+ Khác</TableCell>
+                <TableCell>
+                  {/* {`${data.tinhHinhQuanTracMoiTruong.mauKhacKhongDat}`} */}
+                  {typeof data?.tinhHinhQuanTracMoiTruong?.mauKhacKhongDat ===
+                  "string"
+                    ? data.tinhHinhQuanTracMoiTruong.mauKhacKhongDat
+                    : `${
+                        data.tinhHinhQuanTracMoiTruong.mauKhacKhongDat
+                          ?.numerator || 0
+                      }/${
+                        data.tinhHinhQuanTracMoiTruong.mauKhacKhongDat
+                          ?.denominator || 0
+                      }
+                      `}
                 </TableCell>
               </TableRow>
 
               {/* 10. Chi phí thực hiện kế hoạch ATVSLĐ */}
               <TableRow>
-                <TableCell rowSpan={7}>10</TableCell>
-                <TableCell>10.1 Các pháp kỹ thuật an toàn</TableCell>
+                <TableCell rowSpan={8}>10</TableCell>
+                <TableCell>
+                  Chi phí thực hiện kế hoạch an toàn, vệ sinh lao động{" "}
+                </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>- Các biện pháp kỹ thuật an toàn </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -700,7 +893,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>10.2 Biện pháp kỹ thuật vệ sinh</TableCell>
+                <TableCell>- Các biện pháp kỹ thuật vệ sinh </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -710,7 +903,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>10.3 Trang bị phương tiện bảo vệ cá nhân</TableCell>
+                <TableCell>- Trang bị phương tiện bảo vệ cá nhân </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -721,7 +914,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>10.4 Chăm sóc sức khỏe người lao động</TableCell>
+                <TableCell>- Chăm sóc sức khỏe người lao động </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -732,7 +925,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>10.5 Tuyên truyền huấn luyện</TableCell>
+                <TableCell>- Tuyên truyền, huấn luyện </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -743,7 +936,9 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               </TableRow>
 
               <TableRow>
-                <TableCell>10.6 Đánh giá nguy cơ rủi ro về ATVSLĐ</TableCell>
+                <TableCell>
+                  - Đánh giá nguy cơ rủi ro về an toàn, vệ sinh lao động{" "}
+                </TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -753,7 +948,7 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>10.7 Chi khác</TableCell>
+                <TableCell>- Chi khác</TableCell>
                 <TableCell>Triệu đồng</TableCell>
                 <TableCell>
                   {
@@ -766,8 +961,12 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               {/* 11. Tổ chức cung cấp dịch vụ */}
               <TableRow>
                 <TableCell rowSpan={2}>11</TableCell>
-                <TableCell>11.1 Tổ chức dịch vụ ATVSLĐ được thuê</TableCell>
-                <TableCell>Tổ chức</TableCell>
+                <TableCell>
+                  Tổ chức cung cấp dịch vụ: <br></br>a) Dịch vụ về an toàn, vệ
+                  sinh lao động được thuê theo quy định tại Khoản 5 Điều 72 Luật
+                  an toàn, vệ sinh lao động (nếu thuê){" "}
+                </TableCell>
+                <TableCell>Tên tổ chức </TableCell>
                 <TableCell>
                   {
                     data.toChucCungCapDichVu
@@ -776,8 +975,11 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>11.2 Tổ chức dịch vụ y tế được thuê</TableCell>
-                <TableCell>Tổ chức</TableCell>
+                <TableCell>
+                  b) Dịch vụ về y tế được thuê theo quy định tại Khoản 5 Điều 73
+                  Luật an toàn, vệ sinh lao động (nếu thuê){" "}
+                </TableCell>
+                <TableCell>Tên tổ chức </TableCell>
                 <TableCell>
                   {
                     data.toChucCungCapDichVu
@@ -789,8 +991,11 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
               {/* 12. Thời điểm đánh giá định kỳ nguy cơ rủi ro */}
               <TableRow>
                 <TableCell>12</TableCell>
-                <TableCell>12.1 Thời điểm đánh giá định kỳ</TableCell>
-                <TableCell>Tháng/Năm</TableCell>
+                <TableCell>
+                  Thời Điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về
+                  an toàn, vệ sinh lao động{" "}
+                </TableCell>
+                <TableCell>Tháng, năm </TableCell>
                 <TableCell>
                   {
                     data.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
