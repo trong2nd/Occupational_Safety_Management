@@ -1,8 +1,8 @@
 "use client";
 import Sidebar from "@libs/components/Sidebar/Sidebar";
-// import useProtectPage from "@libs/core/hooks/useProtectPage";
-import React from "react";
 
+import React from "react";
+import { NotificationDialogProvider } from "@libs/Antoanvesinhlaodong/Context/ReportDialogContext";
 export default function DashboardLayout({
   children,
 }: {
@@ -10,9 +10,11 @@ export default function DashboardLayout({
 }) {
   // useProtectPage();
   return (
-    <div className="flex justify-between items-start">
-      <Sidebar />
-      {children}
-    </div>
+    <NotificationDialogProvider>
+      <div className="flex justify-between items-start">
+        <Sidebar />
+        {children}
+      </div>
+    </NotificationDialogProvider>
   );
 }

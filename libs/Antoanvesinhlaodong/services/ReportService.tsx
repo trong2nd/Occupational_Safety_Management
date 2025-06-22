@@ -5,22 +5,24 @@ import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInsta
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { ReportDetailModel } from "@libs/shared/core/models/report/report-detail.model";
 import { ReportFilterModel } from "@libs/shared/core/models/report/report-filter.model";
-import { ReportEveryModel } from "../../shared/core/models/report/report-every.mode";
-// import { ReportModel } from "@libs/shared/core/models/report/report.model";
+import { ReportEveryModel } from "@libs/shared/core/models/report/report-every.mode";
+import { ReportModel } from "@libs/shared/core/models/report/report.model";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const ReportService = {
-  getDetail: async (id: string): Promise<ReportDetailModel> => {
+  getDetail: async (id: string): Promise<ReportModel> => {
     try {
       const response = await axiosInstance.get(
         `${API_URL}/api/reports/${id}/detail`
       );
 
+      // console.table(response.data);
+
       return response.data;
     } catch (error) {
       console.error("Failed to get user by Id", error);
-      return {} as ReportDetailModel;
+      return {} as ReportModel;
     }
   },
   async export(id: string): Promise<boolean> {
@@ -83,7 +85,7 @@ const ReportService = {
     }
   },
 
-  // ID request is reportID
+  // ID request is reportID -button complete
   submit: async (id: string, reportDetail: ReportDetailModel) => {
     try {
       const response = await axiosInstance.put(
@@ -97,6 +99,8 @@ const ReportService = {
       return false;
     }
   },
+
+  // button save
   update: async (
     id: string,
     reportDetail: ReportDetailModel
@@ -106,8 +110,10 @@ const ReportService = {
         `${API_URL}/api/reports/${id}/update`,
         reportDetail
       );
-      console.log(response.data);
-      return response.data;
+
+      // console.log(response.data);
+
+      return response.status === 200;
     } catch (error) {
       console.error(`Failed to update report with id ${id}:`, error);
       return false;

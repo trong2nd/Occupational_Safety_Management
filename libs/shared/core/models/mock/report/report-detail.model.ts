@@ -255,23 +255,24 @@ export class KetQuaPhanLoaiSucKhoe {
 
 // 5. Huấn luyện về vệ sinh an toàn lao động
 export class HuanLuyenVeVeSinhAnToanLaoDong {
-  nhom1: string;
-  nhom2: string;
-  nhom3: string;
-  nhom4: string;
-  nhom5: string;
-  nhom6: string;
+  nhom1: { numerator: number; denominator: number };
+  nhom2: { numerator: number; denominator: number };
+  nhom3: { numerator: number; denominator: number };
+  nhom4: { numerator: number; denominator: number };
+  nhom5: { numerator: number; denominator: number };
+  nhom6: { numerator: number; denominator: number };
   tuHuanLuyen: string;
   thueToChucCungCapDichVuHuanLuyen: string;
   tongChiPhiHuanLuyen: NumericOrStringField;
 
   constructor(data?: Partial<HuanLuyenVeVeSinhAnToanLaoDong>) {
-    this.nhom1 = data?.nhom1 || "";
-    this.nhom2 = data?.nhom2 || "";
-    this.nhom3 = data?.nhom3 || "";
-    this.nhom4 = data?.nhom4 || "";
-    this.nhom5 = data?.nhom5 || "";
-    this.nhom6 = data?.nhom6 || "";
+    const defaultRatio = { numerator: 0, denominator: 0 };
+    this.nhom1 = data?.nhom1 || { ...defaultRatio };
+    this.nhom2 = data?.nhom2 || { ...defaultRatio };
+    this.nhom3 = data?.nhom3 || { ...defaultRatio };
+    this.nhom4 = data?.nhom4 || { ...defaultRatio };
+    this.nhom5 = data?.nhom5 || { ...defaultRatio };
+    this.nhom6 = data?.nhom6 || { ...defaultRatio };
     this.tuHuanLuyen = data?.tuHuanLuyen || "";
     this.thueToChucCungCapDichVuHuanLuyen =
       data?.thueToChucCungCapDichVuHuanLuyen || "";
@@ -501,15 +502,6 @@ export class ToChucCungCapDichVu {
   }
 }
 
-// // 12. Thời điểm tổ chức tiến hành đánh giá định kỳ nguy cơ rủi ro về ATVSLĐ
-// export class ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD {
-//   thangNam: string;
-
-//   constructor(data?: Partial<ThoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD>) {
-//     this.thangNam = data?.thangNam || "";
-//   }
-// }
-
 // The main ReportDetail class, composed of instances of all section classes
 export class ReportDetailModel {
   thongTinLaoDong: ThongTinLaoDong;
@@ -523,8 +515,7 @@ export class ReportDetailModel {
   tinhHinhQuanTracMoiTruong: TinhHinhQuanTracMoiTruong;
   chiPhiThucHienKeHoachATVSLD: ChiPhiThucHienKeHoachATVSLD;
   toChucCungCapDichVu: ToChucCungCapDichVu;
-  thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: Date;
-
+  thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: Date | null;
   constructor(data?: Partial<ReportDetailModel>) {
     this.thongTinLaoDong = new ThongTinLaoDong(data?.thongTinLaoDong);
     this.thongTinTaiNanLaoDong = new ThongTinTaiNanLaoDong(
@@ -556,7 +547,7 @@ export class ReportDetailModel {
       data?.toChucCungCapDichVu
     );
     this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD =
-      data?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD ?? new Date();
+      data?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD ?? null;
   }
 
   // tranfer UI -> Data
@@ -585,6 +576,7 @@ export class ReportDetailModel {
           this.thongTinTaiNanLaoDong.soNguoiChetViTNLĐ.getNumber(),
         daysLostAccidents:
           this.thongTinTaiNanLaoDong.soNgayCongViTNLĐ.getNumber(),
+        costAccidents: this.thongTinTaiNanLaoDong.tongChiPhiChoTNLĐ.getNumber(),
       },
       occupationalDiseases: {
         totOccDiseases:
@@ -605,12 +597,30 @@ export class ReportDetailModel {
         typeV: this.ketQuaPhanLoaiSucKhoe.loaiV.getNumber(),
       },
       trainData: {
-        group1: this.huanLuyenVeVeSinhAnToanLaoDong.nhom1,
-        group2: this.huanLuyenVeVeSinhAnToanLaoDong.nhom2,
-        group3: this.huanLuyenVeVeSinhAnToanLaoDong.nhom3,
-        group4: this.huanLuyenVeVeSinhAnToanLaoDong.nhom4,
-        group5: this.huanLuyenVeVeSinhAnToanLaoDong.nhom5,
-        group6: this.huanLuyenVeVeSinhAnToanLaoDong.nhom6,
+        group1:
+          typeof this.huanLuyenVeVeSinhAnToanLaoDong.nhom1 === "string"
+            ? this.huanLuyenVeVeSinhAnToanLaoDong.nhom1
+            : `${this.huanLuyenVeVeSinhAnToanLaoDong.nhom1.numerator}/${this.huanLuyenVeVeSinhAnToanLaoDong.nhom1.denominator}`,
+        group2:
+          typeof this.huanLuyenVeVeSinhAnToanLaoDong.nhom2 === "string"
+            ? this.huanLuyenVeVeSinhAnToanLaoDong.nhom2
+            : `${this.huanLuyenVeVeSinhAnToanLaoDong.nhom2.numerator}/${this.huanLuyenVeVeSinhAnToanLaoDong.nhom2.denominator}`,
+        group3:
+          typeof this.huanLuyenVeVeSinhAnToanLaoDong.nhom3 === "string"
+            ? this.huanLuyenVeVeSinhAnToanLaoDong.nhom3
+            : `${this.huanLuyenVeVeSinhAnToanLaoDong.nhom3.numerator}/${this.huanLuyenVeVeSinhAnToanLaoDong.nhom3.denominator}`,
+        group4:
+          typeof this.huanLuyenVeVeSinhAnToanLaoDong.nhom4 === "string"
+            ? this.huanLuyenVeVeSinhAnToanLaoDong.nhom4
+            : `${this.huanLuyenVeVeSinhAnToanLaoDong.nhom4.numerator}/${this.huanLuyenVeVeSinhAnToanLaoDong.nhom4.denominator}`,
+        group5:
+          typeof this.huanLuyenVeVeSinhAnToanLaoDong.nhom5 === "string"
+            ? this.huanLuyenVeVeSinhAnToanLaoDong.nhom5
+            : `${this.huanLuyenVeVeSinhAnToanLaoDong.nhom5.numerator}/${this.huanLuyenVeVeSinhAnToanLaoDong.nhom5.denominator}`,
+        group6:
+          typeof this.huanLuyenVeVeSinhAnToanLaoDong.nhom6 === "string"
+            ? this.huanLuyenVeVeSinhAnToanLaoDong.nhom6
+            : `${this.huanLuyenVeVeSinhAnToanLaoDong.nhom6.numerator}/${this.huanLuyenVeVeSinhAnToanLaoDong.nhom6.denominator}`,
         selfTrain:
           Number(this.huanLuyenVeVeSinhAnToanLaoDong.tuHuanLuyen) || undefined,
         outTrain:
@@ -698,23 +708,7 @@ export class ReportDetailModel {
             ? this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat
             : `${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.denominator}`,
       },
-      //  {
-      //   totSamples:
-      //     this.tinhHinhQuanTracMoiTruong.soMauQuanTracMoiTruongLaoDong.getNumber(),
-      //   samplesNotMet:
-      //     this.tinhHinhQuanTracMoiTruong.soMauKhongDatTieuChuan.getNumber(),
-      //   tempNotMet: `${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauNhietDoKhongDat.denominator}`,
-      //   humidNotMet: `${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDoAmKhongDat.denominator}`,
-      //   windNotMet: `${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTocDoGioKhongDat.denominator}`,
-      //   lightNotMet: `${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauAnhSangKhongDat.denominator}`,
-      //   noiseNotMet: `${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauTiengOnKhongDat.denominator}`,
-      //   dustNotMet: `${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauBuiKhongDat.denominator}`,
-      //   vibNotMet: `${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauRungKhongDat.denominator}`,
-      //   gasNotMet: `${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhiDocKhongDat.denominator}`,
-      //   emfNotMet: `${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauDienTuTruongKhongDat.denominator}`,
-      //   radNotMet: `${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauPhongXaKhongDat.denominator}`,
-      //   otherNotMet: `${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.numerator}/${this.tinhHinhQuanTracMoiTruong.mauKhacKhongDat.denominator}`,
-      // },
+
       costData: {
         costSafety:
           this.chiPhiThucHienKeHoachATVSLD.cacBienPhapKyThuatAnToan.getNumber(),
@@ -734,7 +728,7 @@ export class ReportDetailModel {
         oshOrgName: this.toChucCungCapDichVu.tenToChucDichVuATVSLDDuocThue,
         medOrgName: this.toChucCungCapDichVu.tenToChucDichVuYTeDuocThue,
       },
-      evalDate: this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD,
+      evalDate: this.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD || new Date(),
     };
   }
 
@@ -755,7 +749,7 @@ export class ReportDetailModel {
       thongTinLaoDong: {
         tongSoLaoDong: new NumericOrStringField(dto.laborData?.totWorkers),
         nguoiLamCongTacATVSLD: new NumericOrStringField(
-          dto.laborData?.workersOSH
+          dto.laborData?.workersOSH?.toString()
         ),
         nguoiLamCongTacYTe: new NumericOrStringField(dto.laborData?.workersMed),
         laoDongNu: new NumericOrStringField(dto.laborData?.femaleWorkers),
@@ -778,7 +772,7 @@ export class ReportDetailModel {
       thongTinTaiNanLaoDong: {
         tongSoVuTNLĐ: new NumericOrStringField(dto.accidentData?.totAccidents),
         soVuCoNguoiBiTNLĐ: new NumericOrStringField(
-          dto.accidentData?.fatalAccidents
+          dto.accidentData?.fatalAccidents?.toString()
         ),
         soNguoiBiTNLĐ: new NumericOrStringField(
           dto.accidentData?.injuredWorkers
@@ -789,7 +783,9 @@ export class ReportDetailModel {
         soNgayCongViTNLĐ: new NumericOrStringField(
           dto.accidentData?.daysLostAccidents
         ),
-        tongChiPhiChoTNLĐ: new NumericOrStringField(undefined), // Not present in AccidentDataDto
+        tongChiPhiChoTNLĐ: new NumericOrStringField(
+          dto?.accidentData?.costAccidents
+        ), // Not present in AccidentDataDto
       },
       benhNgheNghiep: {
         tongSoNguoiBNNToiThoiDiemBC: new NumericOrStringField(
@@ -816,12 +812,12 @@ export class ReportDetailModel {
         loaiV: new NumericOrStringField(dto.healthClassification?.typeV),
       },
       huanLuyenVeVeSinhAnToanLaoDong: {
-        nhom1: dto.trainData?.group1 || "",
-        nhom2: dto.trainData?.group2 || "",
-        nhom3: dto.trainData?.group3 || "",
-        nhom4: dto.trainData?.group4 || "",
-        nhom5: dto.trainData?.group5 || "",
-        nhom6: dto.trainData?.group6 || "",
+        nhom1: parseRatio(dto.trainData?.group1),
+        nhom2: parseRatio(dto.trainData?.group2),
+        nhom3: parseRatio(dto.trainData?.group3),
+        nhom4: parseRatio(dto.trainData?.group4),
+        nhom5: parseRatio(dto.trainData?.group5),
+        nhom6: parseRatio(dto.trainData?.group6),
         tuHuanLuyen: dto.trainData?.selfTrain?.toString() || "",
         thueToChucCungCapDichVuHuanLuyen:
           dto.trainData?.outTrain?.toString() || "",
@@ -912,47 +908,237 @@ export class ReportDetailModel {
     });
   }
 
-  public toPlainObject(): Record<string, string | number | object> {
-    const plainObject: Record<string, string | number | object> = {};
+  public static fromDto_Test(dto: NewReportDetailModel): ReportDetailModel {
+    // Helper function to parse ratio strings (e.g., "numerator/denominator") into objects
+    const parseRatio = (
+      ratio: string | undefined
+    ): { numerator: number; denominator: number } => {
+      if (!ratio || !ratio.includes("/")) {
+        console.warn(`Invalid ratio format: ${ratio}`);
+        return { numerator: 0, denominator: 0 };
+      }
+      const [numerator, denominator] = ratio
+        .split("/")
+        .map((num) => Number(num) || 0);
+      return { numerator, denominator };
+    };
+
+    // console.log("dto test ", dto);
+
+    return new ReportDetailModel({
+      thongTinLaoDong: {
+        tongSoLaoDong: new NumericOrStringField(dto.laborData?.totWorkers ?? 0),
+        nguoiLamCongTacATVSLD: new NumericOrStringField(
+          dto.laborData?.workersOSH ?? 0
+        ),
+        nguoiLamCongTacYTe: new NumericOrStringField(
+          dto.laborData?.workersMed ?? 0
+        ),
+        laoDongNu: new NumericOrStringField(dto.laborData?.femaleWorkers ?? 0),
+        laoDongLamViecDieuKienDocHai: new NumericOrStringField(
+          dto.laborData?.workersHaz ?? 0
+        ),
+        laoDongChuaThanhNien: new NumericOrStringField(
+          dto.laborData?.underageWorkers ?? 0
+        ),
+        laoDongDuoi15Tuoi: new NumericOrStringField(
+          dto.laborData?.workersUnder15 ?? 0
+        ),
+        laoDongNguoiKhuyetTat: new NumericOrStringField(
+          dto.laborData?.disabledWorkers ?? 0
+        ),
+        laoDongNguoiCaoTuoi: new NumericOrStringField(
+          dto.laborData?.elderlyWorkers ?? 0
+        ),
+      },
+      thongTinTaiNanLaoDong: {
+        tongSoVuTNLĐ: new NumericOrStringField(
+          dto.accidentData?.totAccidents ?? 0
+        ),
+        soVuCoNguoiBiTNLĐ: new NumericOrStringField(
+          dto.accidentData?.fatalAccidents ?? 0
+        ),
+        soNguoiBiTNLĐ: new NumericOrStringField(
+          dto.accidentData?.injuredWorkers ?? 0
+        ),
+        soNguoiChetViTNLĐ: new NumericOrStringField(
+          dto.accidentData?.deathsAccidents ?? 0
+        ),
+        soNgayCongViTNLĐ: new NumericOrStringField(
+          dto.accidentData?.daysLostAccidents ?? 0
+        ),
+        tongChiPhiChoTNLĐ: new NumericOrStringField(
+          dto?.accidentData?.costAccidents
+        ),
+      },
+      benhNgheNghiep: {
+        tongSoNguoiBNNToiThoiDiemBC: new NumericOrStringField(
+          dto.occupationalDiseases?.totOccDiseases ?? 0
+        ),
+        soNguoiMacMoiBNN: new NumericOrStringField(
+          dto.occupationalDiseases?.newOccDiseases ?? 0
+        ),
+        soNgayCongNghiPhepVeBNN: new NumericOrStringField(
+          dto.occupationalDiseases?.daysOffDiseases ?? 0
+        ),
+        soNguoiPhaiNghiTruocTuoiHuuBNN: new NumericOrStringField(
+          dto.occupationalDiseases?.earlyRetireDiseases ?? 0
+        ),
+        tongChiPhiBNNPhatSinhTrongNam: new NumericOrStringField(
+          dto.occupationalDiseases?.costDiseasesYear ?? 0
+        ),
+      },
+      ketQuaPhanLoaiSucKhoe: {
+        loaiI: new NumericOrStringField(dto.healthClassification?.typeI ?? 0),
+        loaiII: new NumericOrStringField(dto.healthClassification?.typeII ?? 0),
+        loaiIII: new NumericOrStringField(
+          dto.healthClassification?.typeIII ?? 0
+        ),
+        loaiIV: new NumericOrStringField(dto.healthClassification?.typeIV ?? 0),
+        loaiV: new NumericOrStringField(dto.healthClassification?.typeV ?? 0),
+      },
+      huanLuyenVeVeSinhAnToanLaoDong: {
+        nhom1: parseRatio(dto.trainData?.group1),
+        nhom2: parseRatio(dto.trainData?.group2),
+        nhom3: parseRatio(dto.trainData?.group3),
+        nhom4: parseRatio(dto.trainData?.group4),
+        nhom5: parseRatio(dto.trainData?.group5),
+        nhom6: parseRatio(dto.trainData?.group6),
+        tuHuanLuyen: dto.trainData?.selfTrain?.toString() || "0",
+        thueToChucCungCapDichVuHuanLuyen:
+          dto.trainData?.outTrain?.toString() || "0",
+        tongChiPhiHuanLuyen: new NumericOrStringField(
+          dto.trainData?.totTrainCost ?? 0
+        ),
+      },
+      mayThietBiVatTuNghiemNgatATVSLD: {
+        tongSo: new NumericOrStringField(dto.equipData?.totEquip ?? 0),
+        mayCoYeuCauNghiemNgatDangSuDung: new NumericOrStringField(
+          dto.equipData?.equipInUse ?? 0
+        ),
+        soDaDuocKiemDinh: new NumericOrStringField(
+          dto.equipData?.equipInspected ?? 0
+        ),
+        soChuaDuocKiemDinh: new NumericOrStringField(
+          dto.equipData?.equipNotInspected ?? 0
+        ),
+        soDaDuocKhaiBao: new NumericOrStringField(
+          dto.equipData?.equipRegistered ?? 0
+        ),
+        soChuaDuocKhaiBao: new NumericOrStringField(
+          dto.equipData?.equipNotRegistered ?? 0
+        ),
+      },
+      thoiGianLamViecThoiGianNghiNgoi: {
+        tongSoNguoiLamThemTrongNam: new NumericOrStringField(
+          dto.overBonusData?.totOvertimeWorkers ?? 0
+        ),
+        tongSoGioLamThemTrongNam: new NumericOrStringField(
+          dto.overBonusData?.totOvertimeHours ?? 0
+        ),
+        soGioLamThemCaoNhatTrong1Thang: new NumericOrStringField(
+          dto.overBonusData?.maxTotOvertimeHours ?? 0
+        ),
+      },
+      boiDuongChongDocHaiBangHienVat: {
+        tongSoNguoi: new NumericOrStringField(dto.bonusData?.totBonusWorkers),
+        tongChiPhiQuyDinhTaiDiem10: new NumericOrStringField(
+          dto.bonusData?.totBonusCost
+        ),
+      },
+      tinhHinhQuanTracMoiTruong: {
+        soMauQuanTracMoiTruongLaoDong: new NumericOrStringField(
+          dto.monSamples?.totSamples ?? 0
+        ),
+        soMauKhongDatTieuChuan: new NumericOrStringField(
+          dto.monSamples?.samplesNotMet ?? 0
+        ),
+        mauNhietDoKhongDat: parseRatio(dto.monSamples?.tempNotMet),
+        mauDoAmKhongDat: parseRatio(dto.monSamples?.humidNotMet),
+        mauTocDoGioKhongDat: parseRatio(dto.monSamples?.windNotMet),
+        mauAnhSangKhongDat: parseRatio(dto.monSamples?.lightNotMet),
+        mauTiengOnKhongDat: parseRatio(dto.monSamples?.noiseNotMet),
+        mauBuiKhongDat: parseRatio(dto.monSamples?.dustNotMet),
+        mauRungKhongDat: parseRatio(dto.monSamples?.vibNotMet),
+        mauKhiDocKhongDat: parseRatio(dto.monSamples?.gasNotMet),
+        mauDienTuTruongKhongDat: parseRatio(dto.monSamples?.emfNotMet),
+        mauPhongXaKhongDat: parseRatio(dto.monSamples?.radNotMet),
+        mauKhacKhongDat: parseRatio(dto.monSamples?.otherNotMet),
+      },
+      chiPhiThucHienKeHoachATVSLD: {
+        cacBienPhapKyThuatAnToan: new NumericOrStringField(
+          dto.costData?.costSafety ?? 0
+        ),
+        cacBienPhapKyThuatVeSinh: new NumericOrStringField(
+          dto.costData?.costHygiene ?? 0
+        ),
+        chamSocSucKhoeNguoiLaoDong: new NumericOrStringField(
+          dto.costData?.costHealth ?? 0
+        ),
+        trangBiPhuongTienBaoVeCaNhan: new NumericOrStringField(
+          dto.costData?.costPPE ?? 0
+        ),
+        tuyenTruyenHuanLuyen: new NumericOrStringField(
+          dto.costData?.costTrainProp ?? 0
+        ),
+        danhGiaNguyCoRuiRoVeATVSLD: new NumericOrStringField(
+          dto.costData?.costRiskAssess ?? 0
+        ),
+        chiKhac: new NumericOrStringField(dto.costData?.otherCosts ?? 0),
+      },
+      toChucCungCapDichVu: {
+        tenToChucDichVuATVSLDDuocThue: dto.serviceData?.oshOrgName || "",
+        tenToChucDichVuYTeDuocThue: dto.serviceData?.medOrgName || "",
+      },
+      thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD: dto.evalDate || new Date(),
+    });
+  }
+
+  public toPlainObject(): Record<string, unknown> {
+    const plainObject: Record<string, unknown> = {};
 
     for (const key in this) {
-      if (this.hasOwnProperty(key)) {
-        const prop = this[key as keyof ReportDetailModel];
-        if (prop instanceof NumericOrStringField) {
-          plainObject[key] = prop.value;
-        } else if (
-          typeof prop === "object" &&
-          prop !== null &&
-          "toPlainObject" in prop &&
-          typeof prop.toPlainObject === "function"
+      if (!Object.prototype.hasOwnProperty.call(this, key)) continue;
+
+      const prop = this[key as keyof ReportDetailModel];
+
+      if (prop instanceof NumericOrStringField) {
+        // unwrap value
+        plainObject[key] = prop.value;
+      } else if (prop instanceof Date) {
+        // convert Date to ISO string
+        plainObject[key] = prop.toISOString();
+      } else if (prop && typeof prop === "object") {
+        // object có hàm toPlainObject (đệ quy)
+        if (
+          typeof (prop as { toPlainObject?: unknown }).toPlainObject ===
+          "function"
         ) {
           plainObject[key] = (
-            prop.toPlainObject as () => Record<string, string | number | object>
-          )();
-        } else if (typeof prop === "object" && prop !== null) {
-          const nestedPlain: Record<string, string | number | object> = {};
-
-          for (const nestedKey in prop) {
-            if (prop.hasOwnProperty(nestedKey)) {
-              const nestedProp = prop[nestedKey as keyof typeof prop];
-
-              if ((nestedProp as object) instanceof NumericOrStringField) {
-                nestedPlain[nestedKey] = (
-                  nestedProp as NumericOrStringField
-                ).value;
-              } else {
-                nestedPlain[nestedKey] = nestedProp;
-              }
-            }
-          }
-          plainObject[key] = nestedPlain;
+            prop as { toPlainObject: () => unknown }
+          ).toPlainObject();
         } else {
-          plainObject[key] = prop;
+          // object thường (nhưng không có .toPlainObject), xử lý lồng
+          const nestedPlain: Record<string, unknown> = {};
+
+          Object.entries(prop).forEach(([nestedKey, nestedProp]) => {
+            if (nestedProp instanceof NumericOrStringField) {
+              nestedPlain[nestedKey] = nestedProp.value;
+            } else if (nestedProp instanceof Date) {
+              nestedPlain[nestedKey] = nestedProp.toISOString();
+            } else {
+              nestedPlain[nestedKey] = nestedProp;
+            }
+          });
+
+          plainObject[key] = nestedPlain;
         }
+      } else {
+        // primitive types
+        plainObject[key] = prop;
       }
     }
+
     return plainObject;
   }
 }
-
-// export default ReportDetailModel;

@@ -393,10 +393,16 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
-                  {
-                    data.huanLuyenVeVeSinhAnToanLaoDong
-                      .nhom1 as unknown as string
-                  }
+                  {typeof data?.huanLuyenVeVeSinhAnToanLaoDong?.nhom1 ===
+                  "string"
+                    ? data.huanLuyenVeVeSinhAnToanLaoDong.nhom1
+                    : `${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom1?.numerator ||
+                        0
+                      }/${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom1
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -406,10 +412,16 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
-                  {
-                    data.huanLuyenVeVeSinhAnToanLaoDong
-                      .nhom2 as unknown as string
-                  }
+                  {typeof data?.huanLuyenVeVeSinhAnToanLaoDong?.nhom2 ===
+                  "string"
+                    ? data.huanLuyenVeVeSinhAnToanLaoDong.nhom2
+                    : `${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom2?.numerator ||
+                        0
+                      }/${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom2
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
@@ -420,10 +432,20 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
-                  {
+                  {/* {
                     data.huanLuyenVeVeSinhAnToanLaoDong
                       .nhom3 as unknown as string
-                  }
+                  } */}
+                  {typeof data?.huanLuyenVeVeSinhAnToanLaoDong?.nhom3 ===
+                  "string"
+                    ? data.huanLuyenVeVeSinhAnToanLaoDong.nhom3
+                    : `${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom3?.numerator ||
+                        0
+                      }/${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom3
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
@@ -458,7 +480,17 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
-                  {data.huanLuyenVeVeSinhAnToanLaoDong.nhom4}
+                  {/* {data.huanLuyenVeVeSinhAnToanLaoDong.nhom4} */}
+                  {typeof data?.huanLuyenVeVeSinhAnToanLaoDong?.nhom4 ===
+                  "string"
+                    ? data.huanLuyenVeVeSinhAnToanLaoDong.nhom4
+                    : `${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom4?.numerator ||
+                        0
+                      }/${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom4
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
@@ -469,7 +501,17 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
-                  {data.huanLuyenVeVeSinhAnToanLaoDong.nhom5}
+                  {/* {data.huanLuyenVeVeSinhAnToanLaoDong.nhom5} */}
+                  {typeof data?.huanLuyenVeVeSinhAnToanLaoDong?.nhom5 ===
+                  "string"
+                    ? data.huanLuyenVeVeSinhAnToanLaoDong.nhom5
+                    : `${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom5?.numerator ||
+                        0
+                      }/${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom5
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
@@ -480,7 +522,16 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                 </TableCell>
                 <TableCell>Người/Người</TableCell>
                 <TableCell>
-                  {data.huanLuyenVeVeSinhAnToanLaoDong.nhom6}
+                  {typeof data?.huanLuyenVeVeSinhAnToanLaoDong?.nhom6 ===
+                  "string"
+                    ? data.huanLuyenVeVeSinhAnToanLaoDong.nhom6
+                    : `${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom6?.numerator ||
+                        0
+                      }/${
+                        data.huanLuyenVeVeSinhAnToanLaoDong.nhom6
+                          ?.denominator || 0
+                      }`}
                 </TableCell>
               </TableRow>
 
@@ -999,11 +1050,19 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
                   an toàn, vệ sinh lao động{" "}
                 </TableCell>
                 <TableCell>Tháng, năm </TableCell>
-                <TableCell>
-                  {
-                    data.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
-                      .thangNam as unknown as string
-                  }
+                <TableCell sx={{ textAlign: "center", fontSize: "13px" }}>
+                  {data?.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
+                    ? (() => {
+                        const date = new Date(
+                          data.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD
+                        );
+                        const month = date.getMonth() + 1;
+                        const year = date.getFullYear();
+                        return ` ${month
+                          .toString()
+                          .padStart(2, "0")},  ${year}`;
+                      })()
+                    : "--"}
                 </TableCell>
               </TableRow>
 

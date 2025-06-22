@@ -27,6 +27,8 @@ export class AccidentDataDto {
 
   deathsAccidents?: number;
 
+  costAccidents?: number;
+
   daysLostAccidents?: number;
 }
 

@@ -109,17 +109,15 @@ const Content: React.FC<ContentProps> = ({ year }) => {
   };
 
   const handleViewReport =
-    (id: string, idDetail: string) =>
-    (event: React.MouseEvent<HTMLButtonElement>) => {
+    (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/view?id=${id}&idDetail=${idDetail}`);
+      router.push(`/dashboard/reports/view?id=${id}`);
     };
 
   const handleEditReport =
-    (id: string, idDetail: string) =>
-    (event: React.MouseEvent<HTMLButtonElement>) => {
+    (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/edit?id=${id}&idDetail=${idDetail}`);
+      router.push(`/dashboard/reports/edit?id=${id}`);
     };
 
   return (
@@ -396,6 +394,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     row.reportConfig.endDate.toString()
                   );
 
+                  const isComplete = row.status === ReportStatus.COMPLETED;
                   // console.log(expired);
 
                   return (
@@ -419,14 +418,11 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                                 cursor: "pointer",
                                 "&:hover": { color: "var(--color-primary)" },
                               }}
-                              onClick={handleViewReport(
-                                row.id,
-                                row.detail?.id ?? ""
-                              )}
+                              onClick={handleViewReport(row.id)}
                             >
                               <Visibility />
                             </IconButton>
-                            {expired ? (
+                            {expired && !isComplete ? (
                               <IconButton
                                 size="small"
                                 sx={{
@@ -439,10 +435,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                                     color: "var(--color-primary)",
                                   },
                                 }}
-                                onClick={handleEditReport(
-                                  row.id,
-                                  row.detail.id ?? ""
-                                )}
+                                onClick={handleEditReport(row.id)}
                               >
                                 <Edit />
                               </IconButton>
@@ -500,9 +493,11 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             sx={tableCellSx}
                             width={widthTableHead.dayUpdate}
                           >
-                            {row?.updatedDate instanceof Date
-                              ? row?.updatedDate.toLocaleDateString("vi-VN")
-                              : ""}
+                            {row?.updatedDate
+                              ? new Date(row.updatedDate).toLocaleDateString(
+                                  "vi-VN"
+                                )
+                              : "--"}
                           </TableCell>
 
                           <TableCell
@@ -521,12 +516,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
               </TableBody>
             </Table>
           </TableContainer>
-
-          {/* <ReportConfigDialog
-          open={openDialog}
-          onClose={() => setOpenDialog(false)}
-          onCreateSuccess={() => {}}
-        /> */}
         </Box>
       </LoadingScreen>
     </>
