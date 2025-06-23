@@ -719,68 +719,76 @@ const FormAdd = () => {
                 >
                   Thông tin doanh nghiệp
                 </Typography>
-                <Box>
-                  <Divider
-                    sx={{
-                      width: "134px",
-                      mx: 2,
-                      borderColor: "#bdbdbd",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }} // Set fixed width and remove flexGrow
-                    orientation="horizontal"
-                    variant="middle"
-                    flexItem
-                  />
-                </Box>
+                {isView ?? (
+                  <Box>
+                    <Divider
+                      sx={{
+                        width: "134px",
+                        mx: 2,
+                        borderColor: "#bdbdbd",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }} // Set fixed width and remove flexGrow
+                      orientation="horizontal"
+                      variant="middle"
+                      flexItem
+                    />
+                  </Box>
+                )}
               </Box>
 
               {/* Step 2 */}
-              <Box sx={{ display: "flex", alignItems: "center" }}>
-                <Box
-                  sx={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: "50%",
-                    bgcolor: `${
-                      confirm || isCofirm ? "var(--color-primary)" : "#B0BEC5"
-                    }`, // Grey for inactive step
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    mr: 1,
-                  }}
-                >
-                  <Typography
-                    variant="body1"
-                    sx={{ color: "white", fontWeight: "bold" }}
-                  >
-                    2
-                  </Typography>
-                </Box>
-                <Typography
-                  variant="body1"
-                  sx={{ color: "#777", whiteSpace: "nowrap" }}
-                >
-                  Xác nhận đăng ký
-                </Typography>
-              </Box>
-              <Box>
-                <Divider
-                  sx={{
-                    width: "134px",
-                    mx: 2,
-                    borderColor: "#bdbdbd",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }} // Set fixed width and remove flexGrow
-                  orientation="horizontal"
-                  variant="middle"
-                  flexItem
-                />
-              </Box>
+              {isView ?? (
+                <>
+                  <Box sx={{ display: "flex", alignItems: "center" }}>
+                    <Box
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: "50%",
+                        bgcolor: `${
+                          confirm || isCofirm
+                            ? "var(--color-primary)"
+                            : "#B0BEC5"
+                        }`, // Grey for inactive step
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        mr: 1,
+                      }}
+                    >
+                      <Typography
+                        variant="body1"
+                        sx={{ color: "white", fontWeight: "bold" }}
+                      >
+                        2
+                      </Typography>
+                    </Box>
+                    <Typography
+                      variant="body1"
+                      sx={{ color: "#777", whiteSpace: "nowrap" }}
+                    >
+                      Xác nhận đăng ký
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Divider
+                      sx={{
+                        width: "134px",
+                        mx: 2,
+                        borderColor: "#bdbdbd",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }} // Set fixed width and remove flexGrow
+                      orientation="horizontal"
+                      variant="middle"
+                      flexItem
+                    />
+                  </Box>
+                </>
+              )}
             </Box>
 
             {/* Close Icon on the far right */}

@@ -591,9 +591,7 @@ const ManageDepartment = () => {
                         displayEmpty
                         inputProps={{ "aria-label": "Without label" }}
                       >
-                        <MenuItem value="">
-                          <em>Tất cả</em>
-                        </MenuItem>
+                        <MenuItem value="">Tất cả</MenuItem>
                         {Object.entries(BusinessType).map(([key, value]) => (
                           <MenuItem key={key} value={value}>
                             {value}

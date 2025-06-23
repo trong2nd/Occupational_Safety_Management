@@ -110,11 +110,12 @@ axiosInstance.interceptors.response.use(
 
         console.error("Refresh token failed:", refreshError);
 
-        // Cookies.remove("accessToken");
-        // Cookies.remove("refreshToken");
+        Cookies.remove("accessToken");
+
+        Cookies.remove("refreshToken");
 
         // Optional: redirect về login nếu cần
-        // window.location.href = "/login";
+        window.location.href = "/login";
 
         return Promise.reject(refreshError);
       } finally {

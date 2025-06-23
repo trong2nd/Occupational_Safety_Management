@@ -14,6 +14,7 @@ import {
   Box,
   Typography,
   Autocomplete,
+  Switch,
   //   FormControl, // Added for consistency if needed with InputLabel + Select
 } from "@mui/material";
 import {
@@ -45,6 +46,8 @@ import NotificationDialog, {
   FieldCase,
   FieldType,
 } from "../../Dialog/NotificationDialog";
+import CloseIcon from "@mui/icons-material/Close";
+// import IconButton from "@mui/material/IconButton";
 
 interface AddUserDialogProps {
   open: boolean;
@@ -86,6 +89,7 @@ export default function AddUserDialog({
   const [ward, setWard] = useState<string>("");
   const [address, setAddress] = useState<string>("");
   const [avatar, setAvatar] = useState<FileModel | null>(null);
+  const [active, setActive] = useState<boolean>(false);
 
   const [departments, setDepartments] = useState<DepartmentModel[] | null>();
   const [roles, setRoles] = useState<RoleModel[]>();
@@ -184,6 +188,7 @@ export default function AddUserDialog({
           setAddress(user.address);
           setAvatar(new FileModel("", user.avatar, "avatar"));
           setAvatarPreview(user.avatar);
+          setActive(user?.active);
         }
       }
     } catch (error) {
@@ -195,7 +200,7 @@ export default function AddUserDialog({
     // const currentIsEdit = searchParams.get("edit") !== null;
 
     if (isEdit) {
-      console.log("edit");
+      // console.log("edit");
       fetchUser();
     }
   }, [isEdit, open]);
@@ -226,6 +231,7 @@ export default function AddUserDialog({
       setAddress("");
       setAvatar(null);
       setAvatarPreview(null); // Clear avatar preview as well
+      setActive(true);
       setErrors({}); // Clear any previous errors
     }
   }, [open]);
@@ -459,6 +465,12 @@ export default function AddUserDialog({
     }
   };
 
+  const handleStatus = async (id: string) => {
+    setActive(!active);
+
+    await UserService.active(id);
+  };
+
   return (
     <>
       <Dialog
@@ -491,6 +503,7 @@ export default function AddUserDialog({
         </DialogTitle>
         <DialogContent dividers sx={{ display: "flex", p: 3, gap: 3 }}>
           {/* Avatar Section */}
+
           <Box
             sx={{
               width: 220,
@@ -503,16 +516,45 @@ export default function AddUserDialog({
               border: "1px solid #E5E7EB",
               borderRadius: "8px",
               gap: 1,
+              position: "relative", // cần để định vị nút X
             }}
           >
-            <Avatar
-              src={avatarPreview || ""} // Show preview or nothing
-              sx={{ width: 150, height: 150, mb: 1, bgcolor: "grey.200" }}
-            >
-              {!avatarPreview && (
-                <CloudUploadIcon sx={{ fontSize: 60, color: "grey.400" }} />
+            <Box sx={{ position: "relative", width: 150, height: 150 }}>
+              <Avatar
+                src={avatarPreview || ""}
+                sx={{
+                  width: 150,
+                  height: 150,
+                  mb: 1,
+                  bgcolor: "grey.200",
+                }}
+              >
+                {!avatarPreview && (
+                  <CloudUploadIcon sx={{ fontSize: 60, color: "grey.400" }} />
+                )}
+              </Avatar>
+
+              {/* Nút X */}
+              {avatarPreview && (
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    setAvatarPreview("");
+                    setAvatar(null);
+                  }}
+                  sx={{
+                    position: "absolute",
+                    top: 4,
+                    right: 4,
+                    bgcolor: "rgba(255,255,255,0.8)",
+                    "&:hover": { bgcolor: "rgba(255,255,255,1)" },
+                  }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
               )}
-            </Avatar>
+            </Box>
+
             <Button
               variant="outlined"
               component="label"
@@ -528,9 +570,29 @@ export default function AddUserDialog({
                 onChange={handleAvatarChange}
               />
             </Button>
+
             <Typography variant="caption" color="textSecondary">
               *.jpeg, *.jpg, *.png. Tối đa 300 KB
             </Typography>
+
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography
+                sx={{
+                  color: "#212B36",
+                  fontWeight: "bold",
+                  fontSize: "14px",
+                  lineHeight: "22px",
+                }}
+              >
+                Active
+              </Typography>
+              <Switch
+                checked={active || false}
+                onChange={() => {
+                  handleStatus(searchParams.get("id") as string);
+                }}
+              />
+            </Box>
           </Box>
 
           {/* Form Inputs Section */}

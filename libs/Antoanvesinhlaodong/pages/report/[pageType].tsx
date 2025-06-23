@@ -41,14 +41,14 @@ import ReportService from "@libs/Antoanvesinhlaodong/services/ReportService";
 import {
   FieldCase,
   FieldType,
-  // NotificationDialogProps,
+  NotificationDialogProps,
 } from "@libs/Antoanvesinhlaodong/components/Dialog/NotificationDialog";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs, { Dayjs } from "dayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useNotificationDialog } from "@libs/Antoanvesinhlaodong/Context/ReportDialogContext";
-// import NotificationDialog from "@libs/Antoanvesinhlaodong/components/Dialog/NotificationDialog";
+import NotificationDialog from "@libs/Antoanvesinhlaodong/components/Dialog/NotificationDialog";
 
 const closeIconWidth = 24;
 
@@ -160,13 +160,13 @@ const ReportDetail = () => {
 
   const { showNotification } = useNotificationDialog();
 
-  // const [notiProps, setNotiProps] = useState<NotificationDialogProps>({
-  //   open: open,
-  //   onClose: () => {},
-  //   type: type,
-  //   caseType: reportCase,
-  //   message: message,
-  // });
+  const [notiProps, setNotiProps] = useState<NotificationDialogProps>({
+    open: open,
+    onClose: () => {},
+    type: type,
+    caseType: reportCase,
+    message: message,
+  });
 
   const isEdit = pageType?.pageType === "edit";
   const isView = pageType?.pageType === "view";
@@ -186,7 +186,7 @@ const ReportDetail = () => {
   useEffect(() => {
     const id = query.get("id");
     const data = localStorage.getItem("reportData");
-    // console.log(data);
+    console.log(data);
     if (id) {
       setId(id);
     }
@@ -205,6 +205,19 @@ const ReportDetail = () => {
       caseType: reportCase,
       message: message,
     });
+    setNotiProps({
+      open: open,
+      onClose: () => {
+        setOpen(false);
+      },
+      type: type,
+      caseType: reportCase,
+      message: message,
+    });
+
+    setTimeout(() => {
+      setOpen(false);
+    }, 3000);
   }, [open, message, reportCase, type]);
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -375,6 +388,7 @@ const ReportDetail = () => {
       ...errorsTaiNan,
       ...errorsHuanLuyen,
       ...errorsMtb,
+      ...errorsQuanTrac,
     };
 
     if (Object.keys(allErrors).length > 0) {
@@ -424,7 +438,7 @@ const ReportDetail = () => {
     }
     router.push("/dashboard/reports");
 
-    // localStorage.removeItem("reportData");
+    localStorage.removeItem("reportData");
   };
 
   const handleSave = async () => {
@@ -453,7 +467,7 @@ const ReportDetail = () => {
           : "Báo cáo lưu thất bại."
       );
 
-      router.push("/dashboard/reports");
+      // router.push("/dashboard/reports");
 
       // localStorage.removeItem("reportData");
     }
@@ -1554,7 +1568,7 @@ const ReportDetail = () => {
                 </Button>
                 <Button
                   sx={{
-                    height: "37px",
+                    height: "36px",
                     fontSize: "14px",
                     fontWeight: "bold",
                     lineHeight: "24px",
@@ -1565,6 +1579,7 @@ const ReportDetail = () => {
                     textOverflow: "ellipsis",
                     marginRight: "10px",
                     corlor: "#919EAB",
+                    border: "1px solid var(--color-primary)",
                   }}
                   onClick={() => {
                     handleCancel();
@@ -1716,7 +1731,7 @@ const ReportDetail = () => {
             data={JSON.parse(localStorage.getItem("reportData") as string)}
           />
         </Box>
-        {/* <NotificationDialog {...notiProps} /> */}
+        <NotificationDialog {...notiProps} />
       </>
     );
 };

@@ -34,6 +34,7 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { ReportEveryModel } from "@libs/shared/core/models/report/report-every.mode";
 import LoadingScreen from "../../Dialog/LoadingScreen";
 import { isNextEndDateOfBussinessDay, isTodayWithinRangeRaw } from "@/utils";
+import { ReportDetailModel } from "@libs/shared/core/models/mock/report/report-detail.model";
 
 const widthTableHead = {
   operation: 88,
@@ -71,26 +72,28 @@ const Content: React.FC<ContentProps> = ({ year }) => {
   });
 
   useEffect(() => {
-    // console.log("User in useEffect:", user);
-    if (user?.departmentId) {
-      search(
-        new ReportFilterModel(user.departmentId, year.getFullYear().toString())
-      );
-    } else {
-      console.warn("departmentId not available, skipping initial search.");
-    }
-  }, [user]);
+    const storedYear = localStorage.getItem("year");
 
-  useEffect(() => {
-    if (user?.departmentId) {
-      console.log(year);
-      search(
-        new ReportFilterModel(user.departmentId, year.getFullYear().toString())
-      );
+    if (storedYear && storedYear !== "null") {
+      const year = JSON.parse(storedYear);
+      const date = new Date(`${year}-01-01T00:00:00`);
+      const yearString = date.getFullYear().toString();
+      // console.log("Using year from local storage:", yearString);
+
+      if (user?.departmentId)
+        search(new ReportFilterModel(user?.departmentId as string, yearString));
     } else {
-      console.warn("departmentId not available, skipping initial search.");
+      // console.log("No year found in local storage");
+
+      if (user?.departmentId)
+        search(
+          new ReportFilterModel(
+            user?.departmentId as string,
+            year.getFullYear().toString()
+          )
+        );
     }
-  }, [year]);
+  }, [year, user?.departmentId]);
 
   const search = async (filter: ReportFilterModel) => {
     try {
@@ -109,10 +112,33 @@ const Content: React.FC<ContentProps> = ({ year }) => {
     }
   };
 
+  const getReportById = async (id: string) => {
+    try {
+      const response = await ReportService.getDetail(id);
+      return response;
+    } catch (error) {
+      console.error("Failed to get user", error);
+      return null;
+    }
+  };
+
   const handleViewReport =
-    (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    (id: string) => async (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      router.push(`/dashboard/reports/view?id=${id}`);
+
+      const report = await getReportById(id);
+
+      if (!report) {
+        console.error("Failed to get report with id:", id);
+        return;
+      }
+
+      const planObject = ReportDetailModel.fromDto_Test(
+        report.detail
+      ).toPlainObject();
+
+      localStorage.setItem("reportData", JSON.stringify(planObject));
+      router.push(`/dashboard/reports/viewdeclare?id=${id}&review=true`);
     };
 
   const handleEditReport =

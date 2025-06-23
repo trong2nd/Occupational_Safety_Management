@@ -106,7 +106,7 @@ const NotificationDialog: React.FC<NotificationDialogProps> = ({
           borderRadius: "8px",
           overflow: "hidden",
           position: "relative",
-          transform: "translateY(-500%) translateX(135%)",
+          transform: "translateY(-600%) translateX(135%)",
           transition: "transform 0.3s ease-in-out",
         },
       }}
