@@ -157,7 +157,7 @@ export default function AddUserDialog({
 
       if (id) {
         const user = await UserService.getById(id);
-        console.log(user);
+        // console.log(new Date(user.birthday));
         if (user) {
           setId(user.id);
           setAccount(user.account);
@@ -168,7 +168,14 @@ export default function AddUserDialog({
           const roleId =
             roles?.find((role) => role.id === user.roleId)?.id || "";
           setRole(roleId);
-          setDateOfBirth(new Date(user.birthday));
+          const birthdayDate = new Date(user.birthday);
+          if (!isNaN(birthdayDate.getTime())) {
+            // console.log("Ngày sinh hợp lệ:", birthdayDate);
+            setDateOfBirth(birthdayDate);
+          } else {
+            // console.error("Ngày sinh không hợp lệ:", user.birthday);
+            setDateOfBirth(new Date()); // Giá trị mặc định khi dữ liệu không hợp lệ
+          }
           setGender(user.gender);
           setEmail(user.email);
           setProvince(user.province);
@@ -713,20 +720,22 @@ export default function AddUserDialog({
               <Grid size={6}>
                 {dateOfBirth && (
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <DatePicker
-                      label="Ngày sinh"
-                      value={dateOfBirth}
-                      onChange={(newValue) => {
-                        if (newValue) setDateOfBirth(newValue as Date);
-                      }}
-                      maxDate={new Date()}
-                      format="dd/MM/yyyy"
-                      slotProps={{
-                        textField: { fullWidth: true, size: "small" },
-                      }}
-
-                      //   disabled={isView}
-                    />
+                    {dateOfBirth && (
+                      <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <DatePicker
+                          label="Ngày sinh"
+                          value={dateOfBirth}
+                          onChange={(newValue) => {
+                            if (newValue) setDateOfBirth(newValue as Date);
+                          }}
+                          maxDate={isEdit ? undefined : new Date()}
+                          format="dd/MM/yyyy"
+                          slotProps={{
+                            textField: { fullWidth: true, size: "small" },
+                          }}
+                        />
+                      </LocalizationProvider>
+                    )}
                   </LocalizationProvider>
                 )}
               </Grid>

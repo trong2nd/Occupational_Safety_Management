@@ -3,21 +3,21 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   IconButton,
-  MenuItem,
+  // MenuItem,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
+  // TextField,
 } from "@mui/material";
 
-import { boxSx, fieldSx, tableCellSx } from "../../Roles/content/Content";
+import { boxSx, tableCellSx } from "../../Roles/content/Content";
 
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+// import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+// import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+// import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useRouter } from "next/navigation";
 import { ReportStatus } from "@libs/shared/core/enums/report-status.enum";
 
@@ -54,13 +54,13 @@ const Content: React.FC<ContentProps> = ({ year }) => {
 
   const { user, isLoading } = useAuth();
 
-  const [status, setStatus] = useState<ReportStatus>(ReportStatus.WAITING);
-  const [nameDepartmentSearch, setNameDepartmentSearch] = useState<string>("");
-  const [startTimeSearch, setStartTimeSearch] = useState<Date | null>(null);
-  const [endTimeSearch, setEndTimeSearch] = useState<Date | null>(null);
-  const [periodReportSearch, setPeriodReportSearch] = useState<string>("");
-  const [dayUpdateSearch, setDayUpdateSearch] = useState<Date | null>(null);
-  const [userEditSearch, setUserEditSearch] = useState<string>("");
+  // const [status, setStatus] = useState<ReportStatus>(ReportStatus.WAITING);
+  // const [nameDepartmentSearch, setNameDepartmentSearch] = useState<string>("");
+  // const [startTimeSearch, setStartTimeSearch] = useState<Date | null>(null);
+  // const [endTimeSearch, setEndTimeSearch] = useState<Date | null>(null);
+  // const [periodReportSearch, setPeriodReportSearch] = useState<string>("");
+  // const [dayUpdateSearch, setDayUpdateSearch] = useState<Date | null>(null);
+  // const [userEditSearch, setUserEditSearch] = useState<string>("");
 
   const [reports, setReports] = useState<PageResponse<ReportEveryModel>>({
     items: [],
@@ -205,13 +205,11 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                 </TableRow>
 
                 {/* <TableRow sx={{ height: 56 }}>
-                  
                   <TableCell
                     sx={{ ...tableCellHeadSx }}
                     width={widthTableHead.operation}
                   ></TableCell>
 
-                  
                   <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
                     <TextField
                       fullWidth
@@ -235,7 +233,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     </TextField>
                   </TableCell>
 
-                  
                   <TableCell
                     sx={{ ...tableCellHeadSx }}
                     width={widthTableHead.nameDepartment}
@@ -251,7 +248,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     ></TextField>
                   </TableCell>
 
-                  
                   <TableCell
                     sx={tableCellHeadSx}
                     width={widthTableHead.startTime}
@@ -276,7 +272,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                       />
                     </LocalizationProvider>
                   </TableCell>
-                  
+
                   <TableCell
                     sx={tableCellHeadSx}
                     width={widthTableHead.endTime}
@@ -302,7 +298,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     </LocalizationProvider>
                   </TableCell>
 
-                  
                   <TableCell
                     sx={tableCellHeadSx}
                     width={widthTableHead.periodReport}
@@ -353,7 +348,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     </LocalizationProvider>
                   </TableCell>
 
-                  
                   <TableCell
                     sx={{ ...tableCellHeadSx }}
                     width={widthTableHead.userEdit}
