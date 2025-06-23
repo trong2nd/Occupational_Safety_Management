@@ -83,6 +83,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
 
   useEffect(() => {
     if (user?.departmentId) {
+      console.log(year);
       search(
         new ReportFilterModel(user.departmentId, year.getFullYear().toString())
       );
@@ -203,14 +204,14 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                   </TableCell>
                 </TableRow>
 
-                <TableRow sx={{ height: 56 }}>
-                  {/* Thao tác */}
+                {/* <TableRow sx={{ height: 56 }}>
+                  
                   <TableCell
                     sx={{ ...tableCellHeadSx }}
                     width={widthTableHead.operation}
                   ></TableCell>
 
-                  {/*Trạng thái */}
+                  
                   <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
                     <TextField
                       fullWidth
@@ -234,7 +235,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     </TextField>
                   </TableCell>
 
-                  {/* Tên báo cáo */}
+                  
                   <TableCell
                     sx={{ ...tableCellHeadSx }}
                     width={widthTableHead.nameDepartment}
@@ -250,7 +251,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     ></TextField>
                   </TableCell>
 
-                  {/* Thời gian bắt đầu  */}
+                  
                   <TableCell
                     sx={tableCellHeadSx}
                     width={widthTableHead.startTime}
@@ -275,7 +276,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                       />
                     </LocalizationProvider>
                   </TableCell>
-                  {/* Thời gian kết thúc */}
+                  
                   <TableCell
                     sx={tableCellHeadSx}
                     width={widthTableHead.endTime}
@@ -301,7 +302,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     </LocalizationProvider>
                   </TableCell>
 
-                  {/* Kỳ báo cáo */}
+                  
                   <TableCell
                     sx={tableCellHeadSx}
                     width={widthTableHead.periodReport}
@@ -352,7 +353,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     </LocalizationProvider>
                   </TableCell>
 
-                  {/* Người chỉnh sửa */}
+                  
                   <TableCell
                     sx={{ ...tableCellHeadSx }}
                     width={widthTableHead.userEdit}
@@ -367,7 +368,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                       disabled={true}
                     ></TextField>
                   </TableCell>
-                </TableRow>
+                </TableRow> */}
               </TableHead>
 
               <TableBody>

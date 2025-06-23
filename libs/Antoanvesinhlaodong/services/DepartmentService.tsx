@@ -1,4 +1,4 @@
-import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
+import axiosInstance from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import { CreateDepartmentModel } from "@libs/shared/core/models/department/create-department.model";

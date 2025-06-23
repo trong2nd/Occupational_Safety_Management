@@ -270,11 +270,11 @@ const Content: React.FC<ContentProps> = ({
       page + 1 || 1,
       rowsPerPage || 10,
       "DESC",
-      fullnameSearch,
-      accountSearch,
-      emailSearch,
-      titleSearch,
-      departmentSearch,
+      fullnameSearch || undefined,
+      accountSearch || undefined,
+      emailSearch || undefined,
+      titleSearch || undefined,
+      departmentSearch || undefined,
       roleId?.trim() || undefined,
       activeSearch !== null ? activeSearch : undefined // Nếu null thì không truyền
     );
@@ -468,7 +468,7 @@ const Content: React.FC<ContentProps> = ({
                     }}
                     size="small"
                   >
-                    <MenuItem value="">Department</MenuItem>
+                    <MenuItem value="">Tất cả</MenuItem>
                     {departments?.map((item) => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.name}
@@ -491,7 +491,7 @@ const Content: React.FC<ContentProps> = ({
                     size="small"
                     // fullWidth
                   >
-                    <MenuItem value="">Role</MenuItem>
+                    <MenuItem value="">Vai trò</MenuItem>
                     {roles?.map((item) => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.name}
@@ -500,7 +500,10 @@ const Content: React.FC<ContentProps> = ({
                   </TextField>
                 </TableCell>
 
-                <TableCell sx={tableCellHeadSx} width={widthTableHead.title}>
+                <TableCell
+                  sx={{ ...tableCellHeadSx }}
+                  width={widthTableHead.title}
+                >
                   <TextField
                     onChange={(e) => setTitleSearch(e.target.value)}
                     value={titleSearch}
@@ -551,6 +554,7 @@ const Content: React.FC<ContentProps> = ({
                         placeholder="Trạng thái"
                         sx={{
                           ...fieldSx,
+                          backgroundColor: "#ffffff",
                           "& .MuiInputBase-input": {
                             textOverflow: "ellipsis",
                           },

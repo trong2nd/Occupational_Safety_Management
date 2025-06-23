@@ -1,5 +1,5 @@
 "use client";
-import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
+import axiosInstance from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { UserModel } from "@libs/shared/core/models/user/user.model";
 import { CreateUserModel } from "@libs/shared/core/models/user/create-user.model";

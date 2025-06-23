@@ -1,4 +1,4 @@
-import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
+import axiosInstance from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { PermissionFilterModel } from "@libs/shared/core/models/permission/permission-filter.model";

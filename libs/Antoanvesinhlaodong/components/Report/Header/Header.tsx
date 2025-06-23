@@ -52,11 +52,7 @@ interface HeaderProps {
   setYear: React.Dispatch<React.SetStateAction<Date>>;
 }
 
-const Header: React.FC<HeaderProps> = ({
-  //  onCreateSuccess
-  year,
-  setYear,
-}) => {
+const Header: React.FC<HeaderProps> = ({ year, setYear }) => {
   const [yearsReport, setYearsReport] = React.useState<string[]>([]);
 
   const fetchYears = async () => {
@@ -88,7 +84,8 @@ const Header: React.FC<HeaderProps> = ({
             getOptionLabel={(option) => option}
             value={year.getFullYear().toString()}
             onChange={(event, newValue) => {
-              console.log(newValue);
+              // console.log(newValue);
+              localStorage.setItem("year", JSON.stringify(newValue));
               if (newValue) {
                 setYear(new Date(newValue));
               } else {

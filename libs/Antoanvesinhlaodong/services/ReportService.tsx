@@ -1,6 +1,6 @@
 "use client";
 
-import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
+import axiosInstance from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
 import { ReportDetailModel } from "@libs/shared/core/models/report/report-detail.model";

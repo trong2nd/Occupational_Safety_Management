@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { axiosInstance } from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
+import axiosInstance from "@libs/Antoanvesinhlaodong/services/api/axiosInstance";
 
 import { ForgotPasswordModel } from "@libs/shared/core/models/auth/forgot-pw.model";
 import { LoginModel } from "@libs/shared/core/models/auth/login.model";

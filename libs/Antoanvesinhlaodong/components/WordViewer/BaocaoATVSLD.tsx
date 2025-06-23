@@ -1166,7 +1166,9 @@ export const BaoCaoATVSLD: React.FC<BaoCaoATVSLDProps> = ({ data }) => {
 
           {/* Bên phải */}
           <Box sx={{ textAlign: "center", whiteSpace: "pre-line" }}>
-            Thành phố Hồ Chí Minh, ngày .... tháng .... năm 2025{"\n"}
+            Thành phố Hồ Chí Minh, ngày {new Date().getDate()} tháng{" "}
+            {new Date().getMonth() + 1} năm {new Date().getFullYear()}
+            {"\n"}
             <b>Thủ trưởng đơn vị</b>
             {"\n"}
             <i>(Ký tên, đóng dấu)</i>

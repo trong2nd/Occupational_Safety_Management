@@ -1,14 +1,15 @@
 "use client";
-import axios, { AxiosError, AxiosResponse } from "axios";
-import { JwtResponse } from "@libs/shared/core/models/auth/jwt.model";
-import Cookies from "js-cookie";
-import { AxiosRequestConfig } from "axios";
 
+import axios, { AxiosError, AxiosResponse, AxiosRequestConfig } from "axios";
+import Cookies from "js-cookie";
+import { JwtResponse } from "@libs/shared/core/models/auth/jwt.model";
+
+// Mở rộng Axios config để có `_retry` flag
 interface RetryAxiosRequestConfig extends AxiosRequestConfig {
-  _retry: boolean;
+  _retry?: boolean;
 }
 
-// Định nghĩa hàm resolve / reject cho hàng đợi
+// Cấu trúc hàng đợi khi token đang được làm mới
 interface FailedRequest {
   resolve: (token: string) => void;
   reject: (error: unknown) => void;
@@ -17,40 +18,38 @@ interface FailedRequest {
 let isRefreshing = false;
 let failedQueue: FailedRequest[] = [];
 
-const processQueue = (error: unknown, token: string | null = null) => {
+const processQueue = (error: unknown, token: string | null) => {
   failedQueue.forEach((prom) => {
-    if (error) {
+    if (error || !token) {
       prom.reject(error);
-    } else if (token) {
+    } else {
       prom.resolve(token);
     }
   });
   failedQueue = [];
 };
 
+// Khởi tạo Axios instance
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
-export const axiosInstance = axios.create({
+const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-axiosInstance.interceptors.request.use(async (req) => {
-  const TOKEN = Cookies.get("accessToken") ?? "";
-
-  if (TOKEN === "undefined") {
+// Interceptor cho request → gắn access token vào header
+axiosInstance.interceptors.request.use((request) => {
+  const accessToken = Cookies.get("accessToken");
+  if (accessToken && accessToken !== "undefined") {
+    request.headers.Authorization = `Bearer ${accessToken}`;
+  } else if (accessToken === "undefined") {
     Cookies.remove("accessToken");
-    return req;
   }
-
-  if (TOKEN) {
-    req.headers.Authorization = `Bearer ${TOKEN}`;
-  }
-
-  return req;
+  return request;
 });
 
 axiosInstance.interceptors.response.use(
@@ -66,7 +65,7 @@ axiosInstance.interceptors.response.use(
           failedQueue.push({
             resolve: (token: string) => {
               if (originalRequest.headers) {
-                originalRequest.headers["Authorization"] = "Bearer " + token;
+                originalRequest.headers["Authorization"] = `Bearer ${token}`;
               }
               resolve(axiosInstance(originalRequest));
             },
@@ -77,8 +76,12 @@ axiosInstance.interceptors.response.use(
 
       isRefreshing = true;
 
+      // console.log(Cookies.get("refresh_token"));
+
       try {
-        const response = await axios.post<JwtResponse>(
+        console.log(`${API_BASE_URL}/api/auth/refresh-token`);
+
+        const refreshResponse = await axios.post<JwtResponse>(
           `${API_BASE_URL}/api/auth/refresh-token`,
           {},
           {
@@ -89,24 +92,28 @@ axiosInstance.interceptors.response.use(
           }
         );
 
-        const newToken = response.data.access_token;
+        const newAccessToken = refreshResponse.data.access_token;
 
-        Cookies.set("accessToken", newToken);
+        if (!newAccessToken) throw new Error("No access token received");
 
-        processQueue(null, newToken);
+        Cookies.set("accessToken", newAccessToken);
+
+        processQueue(null, newAccessToken);
 
         if (originalRequest.headers) {
-          originalRequest.headers["Authorization"] = "Bearer " + newToken;
+          originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
         }
 
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
 
-        console.error("Failed to refresh token:", refreshError);
+        console.error("Refresh token failed:", refreshError);
 
         // Cookies.remove("accessToken");
+        // Cookies.remove("refreshToken");
 
+        // Optional: redirect về login nếu cần
         // window.location.href = "/login";
 
         return Promise.reject(refreshError);
@@ -118,3 +125,5 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export default axiosInstance;

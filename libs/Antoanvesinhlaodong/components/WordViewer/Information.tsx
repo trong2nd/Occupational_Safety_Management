@@ -1,6 +1,36 @@
+import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
+import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
+import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import { Box, Typography, Container, Grid } from "@mui/material";
+import { useEffect, useState } from "react";
 
 export default function ThongTinChung() {
+  const { user } = useAuth();
+  const [department, setDepartment] = useState<DepartmentModel>();
+
+  const getDepartment = async () => {
+    console.log(user);
+
+    if (!user?.departmentId) return;
+
+    try {
+      const response = await DepartmentService.getById(
+        user?.departmentId as string
+      );
+      setDepartment(response as DepartmentModel);
+    } catch (error) {
+      console.error("Failed to get user by Id", error);
+      setDepartment({} as DepartmentModel);
+    }
+  };
+
+  useEffect(() => {
+    getDepartment();
+  }, []);
+
+  // useEffect(() => {
+  //   console.log(department);
+  // }, [department]);
   return (
     <Container sx={{ backgroundColor: "#fff" }}>
       <Box>
@@ -26,20 +56,20 @@ export default function ThongTinChung() {
           <Grid container spacing={1}>
             <Grid size={12}>
               <Typography>
-                Tên<sup>1</sup>:
-                ...............................................................
+                Tên<sup>1</sup>: {""}
+                {department?.name}
               </Typography>
             </Grid>
             <Grid size={12}>
               <Typography>
-                Ngành nghề sản xuất kinh doanh<sup>2</sup>:
-                ...............................................................
+                Ngành nghề sản xuất kinh doanh<sup>2</sup>: {""}
+                {department?.businessMain}
               </Typography>
             </Grid>
             <Grid size={12}>
               <Typography>
-                Loại hình<sup>3</sup>:
-                ...............................................................
+                Loại hình<sup>3</sup>: {""}
+                {department?.businessType}
               </Typography>
             </Grid>
             <Grid size={12}>
@@ -50,14 +80,15 @@ export default function ThongTinChung() {
             </Grid>
             <Grid size={12}>
               <Typography>
-                Địa chỉ: (Số nhà, đường phố, quận, huyện, thị xã):
-                ...............................................................
+                Địa chỉ: (Số nhà, đường phố, quận, huyện, thị xã): {""}
+                {department?.address}, {department?.ward},{" "}
+                {department?.district}, {department?.province}
               </Typography>
             </Grid>
             <Grid size={12}>
               <Typography>
-                Điện thoại:
-                ...............................................................
+                Điện thoại: {""}
+                {department?.detail?.phone}
               </Typography>
             </Grid>
           </Grid>

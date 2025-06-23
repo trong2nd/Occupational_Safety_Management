@@ -6,6 +6,7 @@ import {
   IconButton,
   InputAdornment,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -183,19 +184,12 @@ const ReportDetail = () => {
   };
 
   useEffect(() => {
-    console.log("reportData", reportData);
-  }, [reportData]);
-
-  useEffect(() => {
     const id = query.get("id");
+    const data = localStorage.getItem("reportData");
+    // console.log(data);
     if (id) {
       setId(id);
-      getReportDetail(id);
     }
-  }, [id]);
-
-  useEffect(() => {
-    const data = localStorage.getItem("reportData");
     if (data) {
       const parsedData = JSON.parse(data);
       const reportModel = new ReportDetailModel(parsedData);
@@ -203,18 +197,9 @@ const ReportDetail = () => {
     } else {
       getReportDetail(id as string);
     }
-  }, []);
+  }, [id]);
 
   useEffect(() => {
-    // setNotiProps({
-    //   open: open,
-    //   onClose: () => {
-    //     setOpen(false);
-    //   },
-    //   type: type,
-    //   caseType: reportCase,
-    //   message: message,
-    // });
     showNotification({
       type: type,
       caseType: reportCase,
@@ -285,7 +270,7 @@ const ReportDetail = () => {
         ? hl.nhom3.value
         : hl.nhom3 || "";
 
-    console.log(nhom3Value);
+    // console.log(nhom3Value);
 
     let numerator3;
     if (typeof nhom3Value === "string") {
@@ -294,7 +279,7 @@ const ReportDetail = () => {
     } else {
       numerator3 = hl.nhom3.numerator;
     }
-    console.log(numerator3);
+    // console.log(numerator3);
     // Parse tự huấn luyện & thuê tổ chức
     const tuHuanLuyen = Number(hl.tuHuanLuyen || 0);
     const thueToChuc = Number(hl.thueToChucCungCapDichVuHuanLuyen || 0);
@@ -425,7 +410,7 @@ const ReportDetail = () => {
 
       const response = await ReportService.submit(id as string, dto);
 
-      console.log("Response:", response);
+      // console.log("Response:", response);
 
       setOpen(true);
 
@@ -436,12 +421,10 @@ const ReportDetail = () => {
           ? "Báo cáo được lưu thành công."
           : "Báo cáo lưu thất bại."
       );
-
-      if (!response) {
-        localStorage.removeItem("reportData");
-      }
     }
     router.push("/dashboard/reports");
+
+    // localStorage.removeItem("reportData");
   };
 
   const handleSave = async () => {
@@ -449,16 +432,16 @@ const ReportDetail = () => {
     if (data) {
       const reportModel = new ReportDetailModel(JSON.parse(data));
 
-      console.log("Report model:", reportModel);
+      // console.log("Report model:", reportModel);
 
       const dto = reportModel.toDto();
 
-      console.log("DTO:", dto);
+      // console.log("DTO:", dto);
 
       // Redirect to reports page with success query param
       const response = await ReportService.update(id as string, dto);
 
-      console.log("Response:", response);
+      // console.log("Response:", response);
 
       setOpen(true);
 
@@ -472,9 +455,7 @@ const ReportDetail = () => {
 
       router.push("/dashboard/reports");
 
-      // if (!response) {
-      //   // localStorage.removeItem("reportData");
-      // }
+      // localStorage.removeItem("reportData");
     }
   };
 
@@ -504,8 +485,15 @@ const ReportDetail = () => {
                 sx={buttonCancelSx}
                 onClick={(e) => {
                   e.preventDefault();
+
                   localStorage.removeItem("reportData");
-                  router.back();
+                  router.push("/dashboard/reports");
+
+                  // const yearFromStorage = localStorage.getItem("year");
+                  // if (yearFromStorage && yearFromStorage !== "null") {
+                  //   const parsedYear = JSON.parse(yearFromStorage);
+                  //   localStorage.setItem("year", JSON.stringify(parsedYear));
+                  // }
                 }}
               >
                 Hủy bỏ
@@ -1584,15 +1572,15 @@ const ReportDetail = () => {
                 >
                   Hủy bỏ
                 </Button>
-                <Button
-                  onClick={() => {
-                    handleDownload();
-                  }}
-                  variant="contained"
-                  sx={buttonNewSaveSx}
-                >
-                  Tải báo cáo
-                </Button>
+                <Tooltip title="Báo cáo sẽ tải lần lưu mới nhất" arrow>
+                  <Button
+                    onClick={handleDownload}
+                    variant="contained"
+                    sx={buttonNewSaveSx}
+                  >
+                    Tải báo cáo
+                  </Button>
+                </Tooltip>
                 <Button
                   onClick={() => {
                     handleSave();

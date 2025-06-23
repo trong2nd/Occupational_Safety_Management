@@ -146,31 +146,6 @@ export class ThongTinTaiNanLaoDong {
     );
   }
 }
-// export class ThongTinTaiNanLaoDong {
-//   tongSoVuTNLĐ: NumericOrStringField;
-//   soNguoiChetViTNLĐ: NumericOrStringField;
-//   soVuCoNguoiBiTNLĐ: NumericOrStringField;
-//   soNguoiBiTNLĐ: NumericOrStringField;
-//   soNgayCongViTNLĐ: NumericOrStringField;
-//   tongChiPhiChoTNLĐ: NumericOrStringField;
-
-//   constructor(data?: Partial<ThongTinTaiNanLaoDong>) {
-//     this.tongSoVuTNLĐ = new NumericOrStringField(data?.tongSoVuTNLĐ?.value);
-//     this.soNguoiChetViTNLĐ = new NumericOrStringField(
-//       data?.soNguoiChetViTNLĐ?.value
-//     );
-//     this.soVuCoNguoiBiTNLĐ = new NumericOrStringField(
-//       data?.soVuCoNguoiBiTNLĐ?.value
-//     );
-//     this.soNguoiBiTNLĐ = new NumericOrStringField(data?.soNguoiBiTNLĐ?.value);
-//     this.soNgayCongViTNLĐ = new NumericOrStringField(
-//       data?.soNgayCongViTNLĐ?.value
-//     );
-//     this.tongChiPhiChoTNLĐ = new NumericOrStringField(
-//       data?.tongChiPhiChoTNLĐ?.value
-//     );
-//   }
-// }
 
 // 3. Bệnh nghề nghiệp
 export class BenhNgheNghiep {
@@ -1106,10 +1081,8 @@ export class ReportDetailModel {
         // unwrap value
         plainObject[key] = prop.value;
       } else if (prop instanceof Date) {
-        // convert Date to ISO string
         plainObject[key] = prop.toISOString();
       } else if (prop && typeof prop === "object") {
-        // object có hàm toPlainObject (đệ quy)
         if (
           typeof (prop as { toPlainObject?: unknown }).toPlainObject ===
           "function"
@@ -1118,7 +1091,6 @@ export class ReportDetailModel {
             prop as { toPlainObject: () => unknown }
           ).toPlainObject();
         } else {
-          // object thường (nhưng không có .toPlainObject), xử lý lồng
           const nestedPlain: Record<string, unknown> = {};
 
           Object.entries(prop).forEach(([nestedKey, nestedProp]) => {

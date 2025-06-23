@@ -127,10 +127,11 @@ const Content: React.FC<ContentProps> = ({
     <>
       <Box sx={boxSx}>
         <TableContainer>
-          <Table>
-            <TableHead sx={{ backgroundcolor: "#F4F6F8" }}>
+          <Table sx={{ tableLayout: "fixed" }}>
+            <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+              {/* Dòng tiêu đề */}
               <TableRow>
-                <TableCell sx={tableCellHeadSx} width={57}>
+                <TableCell sx={{ ...tableCellHeadSx, width: 57, minWidth: 57 }}>
                   {hasPermission(RoleType.ADMIN_G_ROLE_DELETE) && (
                     <Checkbox
                       checked={
@@ -142,29 +143,40 @@ const Content: React.FC<ContentProps> = ({
                     />
                   )}
                 </TableCell>
-                <TableCell sx={tableCellHeadSx} width={57}></TableCell>
-                <TableCell sx={tableCellHeadSx} width={318}>
+                <TableCell
+                  sx={{ ...tableCellHeadSx, width: 57, minWidth: 57 }}
+                ></TableCell>
+                <TableCell
+                  sx={{ ...tableCellHeadSx, width: 318, minWidth: 318 }}
+                >
                   Role Code
                 </TableCell>
-                <TableCell sx={tableCellHeadSx}>Role Name</TableCell>
+                <TableCell
+                  sx={{ ...tableCellHeadSx, width: 652, minWidth: 652 }}
+                >
+                  Role Name
+                </TableCell>
               </TableRow>
 
+              {/* Dòng chứa TextField */}
               <TableRow>
-                <TableCell>
+                <TableCell sx={{ width: 57, minWidth: 57 }}>
                   <TextField hidden size="small" fullWidth />
                 </TableCell>
-                <TableCell></TableCell>
-                <TableCell>
+                <TableCell
+                  sx={{ ...tableCellHeadSx, width: 57, minWidth: 57 }}
+                ></TableCell>
+                <TableCell sx={{ width: 318, minWidth: 318 }}>
                   <TextField
-                    sx={{ fieldSx }}
+                    sx={{ width: "100%" }}
                     size="small"
                     fullWidth
                     onChange={(e) => setRoleCode(e.target.value)}
                   />
                 </TableCell>
-                <TableCell>
+                <TableCell sx={{ width: 652, minWidth: 652 }}>
                   <TextField
-                    sx={fieldSx}
+                    sx={{ width: "100%" }}
                     size="small"
                     fullWidth
                     onChange={(e) => setRoleName(e.target.value)}
@@ -172,47 +184,55 @@ const Content: React.FC<ContentProps> = ({
                 </TableCell>
               </TableRow>
             </TableHead>
+
             <TableBody>
-              {roles?.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell sx={{ cursor: "pointer" }} width={73}>
-                    {hasPermission(RoleType.ADMIN_G_ROLE_DELETE) && (
-                      <Checkbox
-                        checked={selectedIds.includes(row.id)}
-                        onChange={(e) => {
-                          setSelectedIds((prev) =>
-                            e.target.checked
-                              ? [...prev, row.id]
-                              : prev.filter((id) => id !== row.id)
-                          );
-                        }}
-                      />
-                    )}
-                  </TableCell>
-
-                  {hasPermission(RoleType.ADMIN_G_ROLE_UPDATE) ? (
-                    <TableCell
-                      sx={tableCellCreateSx}
-                      onClick={() => {
-                        router.push("/dashboard/roles?edit&id=" + row.id);
-
-                        setOpenDialog(true);
-                      }}
-                    >
-                      <CreateIcon />
+              {roles.length > 0 ? (
+                roles.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell sx={{ cursor: "pointer" }} width={73}>
+                      {hasPermission(RoleType.ADMIN_G_ROLE_DELETE) && (
+                        <Checkbox
+                          checked={selectedIds.includes(row.id)}
+                          onChange={(e) => {
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, row.id]
+                                : prev.filter((id) => id !== row.id)
+                            );
+                          }}
+                        />
+                      )}
                     </TableCell>
-                  ) : (
-                    <TableCell sx={tableCellCreateSx}></TableCell>
-                  )}
-
-                  <TableCell sx={tableCellSx} width={157}>
-                    {row.code}
-                  </TableCell>
-                  <TableCell sx={tableCellSx} width={652}>
-                    {row.name}
+                    {hasPermission(RoleType.ADMIN_G_ROLE_UPDATE) ? (
+                      <TableCell
+                        sx={tableCellCreateSx}
+                        onClick={() => {
+                          router.push("/dashboard/roles?edit&id=" + row.id);
+                          setOpenDialog(true);
+                        }}
+                      >
+                        <CreateIcon />
+                      </TableCell>
+                    ) : (
+                      <TableCell sx={tableCellCreateSx} width={57}>
+                        <CreateIcon />
+                      </TableCell>
+                    )}
+                    <TableCell sx={tableCellSx} width={157}>
+                      {row.code}
+                    </TableCell>
+                    <TableCell sx={tableCellSx} width={652}>
+                      {row.name}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={4} sx={{ textAlign: "center" }}>
+                    Không có dữ liệu
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </TableContainer>

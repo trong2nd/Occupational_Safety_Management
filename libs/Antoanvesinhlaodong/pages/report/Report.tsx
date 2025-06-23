@@ -20,7 +20,18 @@ const Report: NextPage = () => {
     open: notiProps.open,
   };
 
-  useEffect(() => {}, [year]);
+  useEffect(() => {
+    const yearFromStorage = localStorage.getItem("year");
+
+    if (yearFromStorage && yearFromStorage !== "null") {
+      const parsedYear = JSON.parse(yearFromStorage);
+      setYear(new Date(`${parsedYear}-01-01T00:00:00`));
+    }
+  }, []);
+
+  useEffect(() => {
+    // localStorage.setItem("year", JSON.stringify(year));
+  }, [year]);
 
   return (
     <>

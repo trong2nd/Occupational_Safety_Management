@@ -1,4 +1,3 @@
-// components/NumberFormattedInput.js
 import React, { useState, useEffect } from "react";
 import { TextField } from "@mui/material";
 import { styleMillionSx } from "@libs/Antoanvesinhlaodong/pages/report/[pageType]";
@@ -10,7 +9,7 @@ interface NumberFormattedInputProps {
 }
 const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
   label,
-  value,
+  value = "",
   onChange,
 }) => {
   const [displayValue, setDisplayValue] = useState("");
@@ -19,7 +18,6 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
     if (value === null || value === undefined) {
       setDisplayValue("");
     } else {
-      // Ensure value is treated as a number for formatting
       const numericValue = parseFloat(String(value).replace(/,/g, "."));
       if (isNaN(numericValue)) {
         setDisplayValue("");
@@ -31,8 +29,6 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
         maximumFractionDigits: 1,
       });
 
-      // Handle cases where the original value might have a trailing decimal
-      // This is crucial for user experience when typing "123." or "123,"
       const stringValue = String(value);
       if (stringValue.endsWith(".") && !formatted.includes(".")) {
         formatted += ".";
@@ -60,13 +56,11 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
       return;
     }
 
-    // Ensure only one decimal point
     const parts = cleanedInput.split(".");
     if (parts.length > 2) {
       cleanedInput = parts[0] + "." + parts.slice(1).join("");
     }
 
-    // Limit to one decimal place if a decimal exists
     if (cleanedInput.includes(".")) {
       const decimalIndex = cleanedInput.indexOf(".");
       if (cleanedInput.length - 1 - decimalIndex > 1) {
@@ -74,18 +68,14 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
       }
     }
 
-    // Convert to a number for internal validation, but keep as string for trailing decimal display
     const numericValue = parseFloat(cleanedInput);
 
     if (isNaN(numericValue)) {
-      onChange(null); // Or some other default for invalid number input
-      setDisplayValue(input); // Still display what user typed
+      onChange(null);
+      setDisplayValue(input);
       return;
     }
 
-    // Pass the cleaned string representation to the parent.
-    // This allows the parent to store '123.5' or '123.' (if actively typing)
-    // The `useEffect` will then format it for display.
     onChange(parseFloat(cleanedInput));
   };
 
@@ -93,10 +83,10 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
     // console.log(`handleBlur: value = ${value}`);
     if (value === null || value === undefined) {
       setDisplayValue("");
-      onChange(null); // Ensure parent state is truly null/empty on blur if input is empty
+      onChange(null);
       return;
     }
-    // On blur, ensure the value is a number and format it with exactly one decimal place if applicable
+
     const numericValue = parseFloat(String(value).replace(/,/g, "."));
     if (isNaN(numericValue)) {
       setDisplayValue("");
@@ -109,8 +99,6 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
       maximumFractionDigits: 1,
     });
     setDisplayValue(formatted);
-    // Optionally, if you want the parent to always store a number on blur:
-    // onChange(numericValue);
   };
 
   return (
@@ -125,7 +113,6 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
         inputMode: "decimal",
         pattern: "[0-9]+([.,][0-9])?",
       }}
-      // Add the "Triệu đồng" adornment
       InputProps={{
         endAdornment: <span style={styleMillionSx}>Triệu đồng</span>,
       }}

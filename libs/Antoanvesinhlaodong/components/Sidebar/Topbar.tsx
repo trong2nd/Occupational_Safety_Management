@@ -75,6 +75,8 @@ export default function Topbar() {
 
             Cookies.remove("refresh_token");
 
+            localStorage.removeItem("year");
+
             router.push("/login");
           }}
           sx={{ display: "flex", alignItems: "center", gap: 1 }}
