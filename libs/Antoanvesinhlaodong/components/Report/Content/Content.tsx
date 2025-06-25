@@ -34,7 +34,7 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { ReportEveryModel } from "@libs/shared/core/models/report/report-every.mode";
 import LoadingScreen from "../../Dialog/LoadingScreen";
 import { isNextEndDateOfBussinessDay, isTodayWithinRangeRaw } from "@/utils";
-import { ReportDetailModel } from "@libs/shared/core/models/mock/report/report-detail.model";
+// import { ReportDetailModel } from "@libs/shared/core/models/mock/report/report-detail.model";
 
 const widthTableHead = {
   operation: 88,
@@ -112,33 +112,10 @@ const Content: React.FC<ContentProps> = ({ year }) => {
     }
   };
 
-  const getReportById = async (id: string) => {
-    try {
-      const response = await ReportService.getDetail(id);
-      return response;
-    } catch (error) {
-      console.error("Failed to get user", error);
-      return null;
-    }
-  };
-
   const handleViewReport =
     (id: string) => async (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-
-      const report = await getReportById(id);
-
-      if (!report) {
-        console.error("Failed to get report with id:", id);
-        return;
-      }
-
-      const planObject = ReportDetailModel.fromDto_Test(
-        report.detail
-      ).toPlainObject();
-
-      localStorage.setItem("reportData", JSON.stringify(planObject));
-      router.push(`/dashboard/reports/viewdeclare?id=${id}&review=true`);
+      router.push(`/dashboard/reports/view?id=${id}`);
     };
 
   const handleEditReport =

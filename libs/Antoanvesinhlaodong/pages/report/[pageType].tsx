@@ -146,6 +146,9 @@ const ReportDetail = () => {
     new ReportDetailModel()
   );
 
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [errors, setErrors] = useState<{
     [key: string]: string;
   }>({});
@@ -174,42 +177,115 @@ const ReportDetail = () => {
 
   const query = useSearchParams();
 
-  const getReportDetail = async (id: string) => {
-    if (id) {
-      const response = await ReportService.getDetail(id);
-      if (response) {
-        setReportData(ReportDetailModel.fromDto_Test(response.detail));
-      }
-    }
-  };
+  // const getReportDetail = async (id: string) => {
+  //   if (id) {
+  //     const response = await ReportService.getDetail(id);
+  //     if (response) {
+  //       setReportData(ReportDetailModel.fromDto_Test(response.detail));
+  //     }
+  //   }
+  // };
+
+  // const getReportById = async (id: string) => {
+  //   try {
+  //     const response = await ReportService.getDetail(id);
+  //     return response;
+  //   } catch (error) {
+  //     console.error("Failed to get user", error);
+  //     return null;
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   const id = query.get("id");
+  //   if (id) {
+  //     setId(id);
+  //   }
+
+  //   const fetchData = async (id: string) => {
+  //     const report = await getReportById(id);
+
+  //     if (!report) {
+  //       console.error("Failed to get report with id:", id);
+  //       return;
+  //     }
+
+  //     const planObject = ReportDetailModel.fromDto_Test(
+  //       report.detail
+  //     ).toPlainObject();
+
+  //     localStorage.setItem("reportData", JSON.stringify(planObject));
+  //   };
+
+  //   fetchData(id as string);
+  // }, []);
+
+  // useEffect(() => {
+  //   const data = localStorage.getItem("reportData");
+
+  //   // console.log(data);
+
+  //   if (data) {
+  //     const parsedData = JSON.parse(data);
+  //     const reportModel = new ReportDetailModel(parsedData);
+  //     setReportData(reportModel);
+  //   } else {
+  //     getReportDetail(id as string);
+  //   }
+  // }, [id]);
 
   useEffect(() => {
-    const id = query.get("id");
-    const data = localStorage.getItem("reportData");
-    console.log(data);
-    if (id) {
-      setId(id);
-    }
-    if (data) {
-      const parsedData = JSON.parse(data);
-      const reportModel = new ReportDetailModel(parsedData);
-      setReportData(reportModel);
-    } else {
-      getReportDetail(id as string);
-    }
-  }, [id]);
+    const fetchReportData = async () => {
+      setLoading(true);
+      setError(null);
 
+      const reportId = query.get("id");
+      if (!reportId) {
+        setError("Không tìm thấy ID báo cáo");
+        setLoading(false);
+        return;
+      }
+
+      setId(reportId);
+
+      // Kiểm tra localStorage trước
+      const storedData = localStorage.getItem("reportData");
+      if (storedData) {
+        try {
+          const parsedData = JSON.parse(storedData);
+          setReportData(new ReportDetailModel(parsedData));
+          setLoading(false);
+          return;
+        } catch (e) {
+          console.error("Lỗi khi parse localStorage:", e);
+        }
+      }
+
+      // Nếu không có trong localStorage, gọi API
+      try {
+        const response = await ReportService.getDetail(reportId);
+        if (response && response.detail) {
+          const reportModel = ReportDetailModel.fromDto_Test(response.detail);
+          setReportData(reportModel);
+          localStorage.setItem(
+            "reportData",
+            JSON.stringify(reportModel.toPlainObject())
+          );
+        } else {
+          setError("Không thể tải dữ liệu báo cáo");
+        }
+      } catch (err) {
+        console.error("Lỗi khi lấy báo cáo:", err);
+        setError("Lỗi khi tải dữ liệu báo cáo");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReportData();
+  }, [query]);
   useEffect(() => {
     showNotification({
-      type: type,
-      caseType: reportCase,
-      message: message,
-    });
-    setNotiProps({
-      open: open,
-      onClose: () => {
-        setOpen(false);
-      },
       type: type,
       caseType: reportCase,
       message: message,
@@ -219,6 +295,14 @@ const ReportDetail = () => {
       setOpen(false);
     }, 3000);
   }, [open, message, reportCase, type]);
+
+  useEffect(() => {
+    setNotiProps(notiProps);
+
+    setTimeout(() => {
+      setNotiProps((prev) => ({ ...prev, open: false }));
+    }, 3000);
+  }, [notiProps]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -410,9 +494,9 @@ const ReportDetail = () => {
   };
 
   const handleCancel = () => {
-    localStorage.removeItem("reportData");
-
     router.push("/dashboard/reports");
+
+    localStorage.removeItem("reportData");
   };
 
   const handlComplete = async () => {
@@ -437,8 +521,6 @@ const ReportDetail = () => {
       );
     }
     router.push("/dashboard/reports");
-
-    localStorage.removeItem("reportData");
   };
 
   const handleSave = async () => {
@@ -446,47 +528,43 @@ const ReportDetail = () => {
     if (data) {
       const reportModel = new ReportDetailModel(JSON.parse(data));
 
-      // console.log("Report model:", reportModel);
-
       const dto = reportModel.toDto();
 
-      // console.log("DTO:", dto);
-
-      // Redirect to reports page with success query param
       const response = await ReportService.update(id as string, dto);
 
-      // console.log("Response:", response);
+      console.log("Response:", response);
 
-      setOpen(true);
-
-      setType(Boolean(response) ? "success" : "error");
-      setReportCase(Boolean(response) ? "Create_Success" : "Fail");
-      setMessage(
-        Boolean(response)
+      setNotiProps({
+        open: true,
+        onClose: () => {
+          setOpen(false);
+        },
+        type: Boolean(response) ? "success" : "error",
+        caseType: Boolean(response) ? "Create_Success" : "Fail",
+        message: Boolean(response)
           ? "Báo cáo được lưu thành công."
-          : "Báo cáo lưu thất bại."
-      );
-
-      // router.push("/dashboard/reports");
-
-      // localStorage.removeItem("reportData");
+          : "Báo cáo lưu thất bại.",
+      });
     }
   };
 
   const handleDownload = async () => {
     const response = await ReportService.export(id as string);
 
-    setOpen(open);
-
-    setType(response ? "success" : "error");
-    setReportCase(response ? "Create_Success" : "Fail");
-    setMessage(
-      response ? "Đã tải file word thành công." : "Đã tải file word thất bại."
-    );
+    setNotiProps({
+      open: true,
+      onClose: () => {
+        setOpen(false);
+      },
+      type: Boolean(response) ? "success" : "error",
+      caseType: Boolean(response) ? "Create_Success" : "Fail",
+      message: Boolean(response)
+        ? "Đã tải file word thành công."
+        : "Đã tải file word thất bại.",
+    });
   };
 
-  if (isEdit || isView)
-    // console.log(reportData.thoiDiemDanhGiaDinhKyNguyCoRuiRoATVSLD);
+  if (isEdit)
     return (
       <>
         <Box sx={layoutSx}>
@@ -502,12 +580,6 @@ const ReportDetail = () => {
 
                   localStorage.removeItem("reportData");
                   router.push("/dashboard/reports");
-
-                  // const yearFromStorage = localStorage.getItem("year");
-                  // if (yearFromStorage && yearFromStorage !== "null") {
-                  //   const parsedYear = JSON.parse(yearFromStorage);
-                  //   localStorage.setItem("year", JSON.stringify(parsedYear));
-                  // }
                 }}
               >
                 Hủy bỏ
@@ -1540,7 +1612,7 @@ const ReportDetail = () => {
       </>
     );
 
-  if (isViewDeclare)
+  if (isViewDeclare || isView)
     return (
       <>
         <Box
@@ -1557,15 +1629,17 @@ const ReportDetail = () => {
 
             <Box sx={boxHeaderSxIn}>
               <>
-                <Button
-                  onClick={() => {
-                    router.back();
-                  }}
-                  variant="contained"
-                  sx={buttonNewSaveSx}
-                >
-                  Trở về
-                </Button>
+                {!isView && (
+                  <Button
+                    onClick={() => {
+                      router.back();
+                    }}
+                    variant="contained"
+                    sx={buttonNewSaveSx}
+                  >
+                    Trở về
+                  </Button>
+                )}
                 <Button
                   sx={{
                     height: "36px",
@@ -1596,29 +1670,33 @@ const ReportDetail = () => {
                     Tải báo cáo
                   </Button>
                 </Tooltip>
-                <Button
-                  onClick={() => {
-                    handleSave();
-                  }}
-                  variant="contained"
-                  sx={buttonNewSaveSx}
-                >
-                  Lưu
-                </Button>
 
-                <Button
-                  onClick={() => {
-                    handlComplete();
-                  }}
-                  variant="contained"
-                  sx={buttonNewAddSx}
-                >
-                  Hoàn thành
-                </Button>
+                {!isView && (
+                  <>
+                    <Button
+                      onClick={() => {
+                        handleSave();
+                      }}
+                      variant="contained"
+                      sx={buttonNewSaveSx}
+                    >
+                      Lưu
+                    </Button>
+
+                    <Button
+                      onClick={() => {
+                        handlComplete();
+                      }}
+                      variant="contained"
+                      sx={buttonNewAddSx}
+                    >
+                      Hoàn thành
+                    </Button>
+                  </>
+                )}
               </>
             </Box>
           </Box>
-
           <Box
             sx={{
               display: "flex",
@@ -1629,50 +1707,52 @@ const ReportDetail = () => {
           >
             <Box sx={{ width: closeIconWidth }} />
 
-            <Box sx={{ display: "flex", alignItems: "center" }}>
+            <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
               {/* Step 1 */}
-              <Box sx={{ display: "flex", alignItems: "center" }}>
-                <Box
-                  sx={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: "50%",
-                    bgcolor: "var(--color-primary)",
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    mr: 1,
-                  }}
-                >
+              {!isView && (
+                <Box sx={{ display: "flex", alignItems: "center" }}>
+                  <Box
+                    sx={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      bgcolor: "var(--color-primary)",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      mr: 1,
+                    }}
+                  >
+                    <Typography
+                      variant="body1"
+                      sx={{ color: "white", fontWeight: "bold" }}
+                    >
+                      {!isEdit ? <RiCheckDoubleFill /> : 1}
+                    </Typography>
+                  </Box>
                   <Typography
                     variant="body1"
-                    sx={{ color: "white", fontWeight: "bold" }}
+                    sx={{ color: "#333", whiteSpace: "nowrap" }}
                   >
-                    {!isEdit ? <RiCheckDoubleFill /> : 1}
+                    Khai báo
                   </Typography>
+                  <Box>
+                    <Divider
+                      sx={{
+                        width: "134px",
+                        mx: 2,
+                        borderColor: "#bdbdbd",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      orientation="horizontal"
+                      variant="middle"
+                      flexItem
+                    />
+                  </Box>
                 </Box>
-                <Typography
-                  variant="body1"
-                  sx={{ color: "#333", whiteSpace: "nowrap" }}
-                >
-                  Khai báo
-                </Typography>
-                <Box>
-                  <Divider
-                    sx={{
-                      width: "134px",
-                      mx: 2,
-                      borderColor: "#bdbdbd",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                    orientation="horizontal"
-                    variant="middle"
-                    flexItem
-                  />
-                </Box>
-              </Box>
+              )}
 
               {/* Step 2 */}
               <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -1692,7 +1772,7 @@ const ReportDetail = () => {
                     variant="body1"
                     sx={{ color: "white", fontWeight: "bold" }}
                   >
-                    2
+                    {!isEdit ? <RiCheckDoubleFill /> : 2}
                   </Typography>
                 </Box>
                 <Typography
@@ -1726,10 +1806,22 @@ const ReportDetail = () => {
               </IconButton>
             </Box>
           </Box>
-
-          <BaoCaoATVSLD
+          {/* <BaoCaoATVSLD
             data={JSON.parse(localStorage.getItem("reportData") as string)}
-          />
+          /> */}
+          {loading ? (
+            <Typography textAlign={"center"}>Đang tải dữ liệu...</Typography>
+          ) : error ? (
+            <Typography color="error">{error}</Typography>
+          ) : reportData ? (
+            <BaoCaoATVSLD
+              data={JSON.parse(localStorage.getItem("reportData") as string)}
+            />
+          ) : (
+            <Typography textAlign={"center"}>
+              Không có dữ liệu để hiển thị
+            </Typography>
+          )}
         </Box>
         <NotificationDialog {...notiProps} />
       </>

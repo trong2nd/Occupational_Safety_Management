@@ -9,7 +9,7 @@ export default function ThongTinChung() {
   const [department, setDepartment] = useState<DepartmentModel>();
 
   const getDepartment = async () => {
-    console.log(user);
+    // console.log(user);
 
     if (!user?.departmentId) return;
 

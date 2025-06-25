@@ -93,7 +93,7 @@ const ReportService = {
         reportDetail
       );
 
-      return response.data;
+      return response.status === 200;
     } catch (error) {
       console.error("Failed to get user by Id", error);
       return false;

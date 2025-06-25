@@ -21,6 +21,7 @@ const Report: NextPage = () => {
   };
 
   useEffect(() => {
+    localStorage.removeItem("reportData");
     const yearFromStorage = localStorage.getItem("year");
 
     if (yearFromStorage && yearFromStorage !== "null") {
