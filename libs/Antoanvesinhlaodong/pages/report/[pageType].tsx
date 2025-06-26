@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
+
 import { IoMdClose } from "react-icons/io";
 import { RiCheckDoubleFill } from "react-icons/ri";
 import { BaoCaoATVSLD } from "@libs/Antoanvesinhlaodong/components/WordViewer/BaocaoATVSLD";
@@ -118,23 +119,6 @@ interface Label {
   key: string;
 }
 
-// const itemNine = [
-//   { label: "Mẫu nhiệt độ không đạt (Mẫu/Mẫu)", key: "mauNhietDoKhongDat" },
-//   { label: "Mẫu độ ẩm không đạt (Mẫu/Mẫu)", key: "mauDoAmKhongDat" },
-//   { label: "Mẫu tốc độ gió không đạt (Mẫu/Mẫu)", key: "mauTocDoGioKhongDat" },
-//   { label: "Mẫu ánh sáng không đạt (Mẫu/Mẫu)", key: "mauAnhSangKhongDat" },
-//   { label: "Mẫu tiếng ồn không đạt (Mẫu/Mẫu)", key: "mauTiengOnKhongDat" },
-//   { label: "Mẫu bụi không đạt (Mẫu/Mẫu)", key: "mauBuiKhongDat" },
-//   { label: "Mẫu rung không đạt (Mẫu/Mẫu)", key: "mauRungKhongDat" },
-//   { label: "Mẫu hơi khí độc không đạt (Mẫu/Mẫu)", key: "mauKhiDocKhongDat" },
-//   { label: "Mẫu phóng xạ không đạt (Mẫu/Mẫu)", key: "mauPhongXaKhongDat" },
-//   {
-//     label: "Mẫu điện từ trường không đạt (Mẫu/Mẫu)",
-//     key: "mauDienTuTruongKhongDat",
-//   },
-//   { label: "Mẫu khác không đạt (Mẫu/Mẫu)", key: "mauKhacKhongDat" },
-// ];
-
 const ReportDetail = () => {
   const pageType = useParams();
 
@@ -177,63 +161,6 @@ const ReportDetail = () => {
 
   const query = useSearchParams();
 
-  // const getReportDetail = async (id: string) => {
-  //   if (id) {
-  //     const response = await ReportService.getDetail(id);
-  //     if (response) {
-  //       setReportData(ReportDetailModel.fromDto_Test(response.detail));
-  //     }
-  //   }
-  // };
-
-  // const getReportById = async (id: string) => {
-  //   try {
-  //     const response = await ReportService.getDetail(id);
-  //     return response;
-  //   } catch (error) {
-  //     console.error("Failed to get user", error);
-  //     return null;
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   const id = query.get("id");
-  //   if (id) {
-  //     setId(id);
-  //   }
-
-  //   const fetchData = async (id: string) => {
-  //     const report = await getReportById(id);
-
-  //     if (!report) {
-  //       console.error("Failed to get report with id:", id);
-  //       return;
-  //     }
-
-  //     const planObject = ReportDetailModel.fromDto_Test(
-  //       report.detail
-  //     ).toPlainObject();
-
-  //     localStorage.setItem("reportData", JSON.stringify(planObject));
-  //   };
-
-  //   fetchData(id as string);
-  // }, []);
-
-  // useEffect(() => {
-  //   const data = localStorage.getItem("reportData");
-
-  //   // console.log(data);
-
-  //   if (data) {
-  //     const parsedData = JSON.parse(data);
-  //     const reportModel = new ReportDetailModel(parsedData);
-  //     setReportData(reportModel);
-  //   } else {
-  //     getReportDetail(id as string);
-  //   }
-  // }, [id]);
-
   useEffect(() => {
     const fetchReportData = async () => {
       setLoading(true);
@@ -251,6 +178,7 @@ const ReportDetail = () => {
       // Kiểm tra localStorage trước
       const storedData = localStorage.getItem("reportData");
       if (storedData) {
+        // console.log("storedData", storedData);
         try {
           const parsedData = JSON.parse(storedData);
           setReportData(new ReportDetailModel(parsedData));
@@ -263,6 +191,7 @@ const ReportDetail = () => {
 
       // Nếu không có trong localStorage, gọi API
       try {
+        console.log("reportId", reportId);
         const response = await ReportService.getDetail(reportId);
         if (response && response.detail) {
           const reportModel = ReportDetailModel.fromDto_Test(response.detail);
@@ -284,25 +213,15 @@ const ReportDetail = () => {
 
     fetchReportData();
   }, [query]);
-  useEffect(() => {
-    showNotification({
-      type: type,
-      caseType: reportCase,
-      message: message,
-    });
-
-    setTimeout(() => {
-      setOpen(false);
-    }, 3000);
-  }, [open, message, reportCase, type]);
 
   useEffect(() => {
-    setNotiProps(notiProps);
-
-    setTimeout(() => {
-      setNotiProps((prev) => ({ ...prev, open: false }));
-    }, 3000);
-  }, [notiProps]);
+    // console.log("Notification state:", notiProps);
+    if (notiProps.open) {
+      setTimeout(() => {
+        setNotiProps((prev) => ({ ...prev, open: false }));
+      }, 3000);
+    }
+  }, [notiProps, showNotification]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -494,9 +413,9 @@ const ReportDetail = () => {
   };
 
   const handleCancel = () => {
+    setOpen(false);
+    setNotiProps((prev) => ({ ...prev, open: false }));
     router.push("/dashboard/reports");
-
-    localStorage.removeItem("reportData");
   };
 
   const handlComplete = async () => {
@@ -509,16 +428,21 @@ const ReportDetail = () => {
       const response = await ReportService.submit(id as string, dto);
 
       // console.log("Response:", response);
+      // const response = true;
 
-      setOpen(true);
-
-      setType(Boolean(response) ? "success" : "error");
-      setReportCase(Boolean(response) ? "Create_Success" : "Fail");
-      setMessage(
-        Boolean(response)
-          ? "Báo cáo được lưu thành công."
-          : "Báo cáo lưu thất bại."
-      );
+      showNotification({
+        type: response ? "success" : "error",
+        caseType: response ? "Create_Success" : "Fail",
+        message: response
+          ? "Báo cáo được hàn thành."
+          : "Báo cáo hoành thành thất bại.",
+      });
+      setTimeout(() => {
+        setNotiProps((prev) => ({ ...prev, open: false }));
+      }, 3000);
+      setTimeout(() => {
+        router.push("/dashboard/reports");
+      }, 3000);
     }
     router.push("/dashboard/reports");
   };
@@ -532,7 +456,7 @@ const ReportDetail = () => {
 
       const response = await ReportService.update(id as string, dto);
 
-      console.log("Response:", response);
+      // console.log("Response:", response);
 
       setNotiProps({
         open: true,
@@ -573,11 +497,24 @@ const ReportDetail = () => {
             <Box></Box>
 
             <Box sx={{ display: "flex", gap: "8px" }}>
+              {/* <Button
+                sx={buttonCancelSx}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+
+                  localStorage.removeItem("reportData");
+                  router.push("/dashboard/reports");
+                }}
+              >
+                Hủy bỏ
+              </Button> */}
               <Button
                 sx={buttonCancelSx}
                 onClick={(e) => {
                   e.preventDefault();
-
+                  setOpen(false);
+                  setNotiProps((prev) => ({ ...prev, open: false }));
                   localStorage.removeItem("reportData");
                   router.push("/dashboard/reports");
                 }}
@@ -1056,15 +993,18 @@ const ReportDetail = () => {
                           onChange={(value) =>
                             setReportData((prevData: ReportDetailModel) => {
                               if (!prevData) return prevData;
+
                               const newData = {
                                 ...prevData,
                                 huanLuyenVeVeSinhAnToanLaoDong: {
                                   ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
-                                  [item.key]: new NumericOrStringField(
-                                    `${value.numerator}/${value.denominator}`
-                                  ),
+                                  [item.key]: {
+                                    numerator: value.numerator ?? 0,
+                                    denominator: value.denominator ?? 0,
+                                  },
                                 },
                               };
+
                               return new ReportDetailModel(newData);
                             })
                           }
@@ -1356,6 +1296,7 @@ const ReportDetail = () => {
                             ),
                           },
                         };
+
                         return new ReportDetailModel(newData);
                       })
                     }
@@ -1409,36 +1350,66 @@ const ReportDetail = () => {
                       label: "Mẫu khác không đạt (Mẫu/Mẫu)",
                       key: "mauKhacKhongDat",
                     },
-                  ].map((item) => (
-                    <Grid size={4} key={item.key}>
-                      <FractionInput
-                        label={item.label}
-                        value={
-                          (reportData?.tinhHinhQuanTracMoiTruong[
-                            item.key as keyof TinhHinhQuanTracMoiTruong
-                          ] as { numerator: number; denominator: number }) || {
-                            numerator: 0,
-                            denominator: 0,
+                  ].map((item) => {
+                    return (
+                      <Grid size={4} key={item.key}>
+                        <FractionInput
+                          label={item.label}
+                          value={
+                            (reportData?.tinhHinhQuanTracMoiTruong[
+                              item.key as keyof TinhHinhQuanTracMoiTruong
+                            ] as {
+                              numerator: number;
+                              denominator: number;
+                            }) || {
+                              numerator: 0,
+                              denominator: 0,
+                            }
                           }
-                        }
-                        onChange={(value) =>
-                          setReportData((prevData: ReportDetailModel) => {
-                            if (!prevData) return prevData;
-                            const newData = {
-                              ...prevData,
-                              tinhHinhQuanTracMoiTruong: {
-                                ...prevData.tinhHinhQuanTracMoiTruong,
-                                [item.key]: new NumericOrStringField(
-                                  `${value.numerator}/${value.denominator}`
-                                ),
-                              },
-                            };
-                            return new ReportDetailModel(newData);
-                          })
-                        }
-                      />
-                    </Grid>
-                  ))}
+                          onChange={(val) =>
+                            setReportData((prevData: ReportDetailModel) => {
+                              if (!prevData) return prevData;
+
+                              const current =
+                                prevData.tinhHinhQuanTracMoiTruong;
+
+                              const updated = {
+                                ...current,
+                                [item.key]: {
+                                  numerator: val.numerator ?? 0,
+                                  denominator: val.denominator ?? 0,
+                                },
+                              };
+
+                              console.log(updated.mauTocDoGioKhongDat);
+
+                              return new ReportDetailModel({
+                                ...prevData,
+                                tinhHinhQuanTracMoiTruong: updated,
+                              });
+                            })
+                          }
+
+                          // onChange={(value) =>
+                          //   setReportData((prevData: ReportDetailModel) => {
+                          //     if (!prevData) return prevData;
+                          //     const newData = {
+                          //       ...prevData,
+                          //       tinhHinhQuanTracMoiTruong: {
+                          //         ...prevData.tinhHinhQuanTracMoiTruong,
+                          //         [item.key]: new NumericOrStringField(
+                          //           `${value.numerator}/${value.denominator}`
+                          //         ),
+                          //       },
+                          //     };
+
+                          //     return new ReportDetailModel(newData);
+                          //   })
+                          // }
+                        />
+                      </Grid>
+                    );
+                  })}
                 </Grid>
               </Grid>
             </Section>
@@ -1772,7 +1743,7 @@ const ReportDetail = () => {
                     variant="body1"
                     sx={{ color: "white", fontWeight: "bold" }}
                   >
-                    {!isEdit ? <RiCheckDoubleFill /> : 2}
+                    {!isEdit && !isViewDeclare ? <RiCheckDoubleFill /> : 2}
                   </Typography>
                 </Box>
                 <Typography

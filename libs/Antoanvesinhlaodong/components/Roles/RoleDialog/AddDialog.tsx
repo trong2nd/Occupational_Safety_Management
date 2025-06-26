@@ -31,7 +31,7 @@ import { RoleModel } from "@libs/shared/core/models/role/role.model";
 import { UpdateRoleModel } from "@libs/shared/core/models/role/update-role.model";
 import { PermissionFilterModel } from "@libs/shared/core/models/permission/permission-filter.model";
 import { PageResponse } from "@libs/shared/core/models/page/page-response.model";
-import LoadingScreen from "../../Dialog/LoadingScreenRole";
+// import LoadingScreen from "../../Dialog/LoadingScreenRole";
 
 const titleSx = {
   fontWeight: 700,
@@ -51,20 +51,18 @@ const boxtitleSx = {
 };
 
 const boxSx = {
-  // Applies to the Box containing Role Code/Name TextFields
   height: "100%",
   width: "100%",
-  display: "flex", // Keeps TextFields side-by-side if space allows
+  display: "flex",
   alignItems: "center",
-  justifyContent: "space-between", // Adjust as needed, 'flex-start' or 'space-around' might be better
-  gap: "16px", // Adds space between TextFields
+  justifyContent: "space-between",
+  gap: "16px",
   margin: "5px",
   marginBottom: "10px",
 };
 
 const textFiledSx = {
-  // width: "360px", // Allow TextField to be more flexible with flexbox
-  flex: 1, // Allows TextFields to share space
+  flex: 1,
   margin: "5px",
   fontweight: 400,
   marginBottom: "10px",
@@ -137,9 +135,6 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
 
   const [roleEdit, setRoleEdit] = useState<RoleModel | null>(null);
   const [errors, setErrors] = useState<{ code?: string; name?: string }>({});
-
-  // const [openSu, setOpenSuccess] = useState(false);
-  // const [openError, setOpenError] = useState(false);
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -333,7 +328,6 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
         checkedPermissions[parentPerm.code] &&
         (!parentPerm.subPermissions || parentPerm.subPermissions.length === 0)
       ) {
-        // Add parent if it's checked and has no children (or if it's a direct permission)
         if (!selectedSubPermissions.find((sp) => sp.code === parentPerm.code)) {
           selectedSubPermissions.push(
             new SubPermissionModel(
@@ -370,7 +364,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
           roleEdit.id,
           payload as UpdateRoleModel
         );
-        if (response) await fetchRole(response.id); // Refetch to show updated data if needed (name/code won't change here)
+        if (response) await fetchRole(response.id);
       }
 
       if (response) {
@@ -389,7 +383,6 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
       setSeverity("error");
     } finally {
       setLoading(false);
-      // No need to reset roleCode, roleName here if onClose handles it or useEffect does on reopen
     }
   };
 
@@ -428,303 +421,286 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
             minHeight: loading ? "350px" : undefined,
           }}
         >
-          <LoadingScreen isLoading={loading}>
-            <>
-              <Box sx={boxSx}>
-                <TextField
-                  sx={textFiledSx}
-                  label="Role Code"
-                  required
-                  value={roleCode}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setRoleCode(value);
-                    if (isCreate) checkRoleCodeExists(value);
-                  }}
-                  onBlur={(e) => {
-                    if (isCreate) checkRoleCodeExists(e.target.value);
-                  }}
-                  error={Boolean(errors.code)}
-                  helperText={errors.code}
-                  disabled={isEdit || loading}
-                />
-                <TextField
-                  sx={textFiledSx}
-                  label="Role Name"
-                  required
-                  value={roleName}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setRoleName(value);
-                    if (!value.trim())
-                      setErrors((prev) => ({
-                        ...prev,
-                        name: "Vui lòng nhập tên vai trò",
-                      }));
-                    else setErrors((prev) => ({ ...prev, name: undefined }));
-                  }}
-                  error={Boolean(errors.name)}
-                  helperText={errors.name}
-                  disabled={loading}
-                />
-              </Box>
+          {/* <LoadingScreen isLoading={loading}> */}
+          <>
+            <Box sx={boxSx}>
+              <TextField
+                sx={textFiledSx}
+                label="Role Code"
+                required
+                value={roleCode}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setRoleCode(value);
+                  if (isCreate) checkRoleCodeExists(value);
+                }}
+                onBlur={(e) => {
+                  if (isCreate) checkRoleCodeExists(e.target.value);
+                }}
+                error={Boolean(errors.code)}
+                helperText={errors.code}
+                disabled={isEdit || loading}
+              />
+              <TextField
+                sx={textFiledSx}
+                label="Role Name"
+                required
+                value={roleName}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setRoleName(value);
+                  if (!value.trim())
+                    setErrors((prev) => ({
+                      ...prev,
+                      name: "Vui lòng nhập tên vai trò",
+                    }));
+                  else setErrors((prev) => ({ ...prev, name: undefined }));
+                }}
+                error={Boolean(errors.name)}
+                helperText={errors.name}
+                disabled={loading}
+              />
+            </Box>
 
-              <Box
+            <Box
+              sx={{
+                width: "100%",
+                marginTop: "20px",
+              }}
+            >
+              <TableContainer
                 sx={{
-                  width: "100%",
-                  marginTop: "20px",
+                  maxHeight: 350,
                 }}
               >
-                <TableContainer
-                  sx={{
-                    maxHeight: 350,
-                  }}
-                >
-                  <Table stickyHeader sx={{ tableLayout: "fixed" }}>
-                    <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
-                      <TableRow>
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.icon}
-                        ></TableCell>
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.checkbox}
-                        ></TableCell>
+                <Table stickyHeader sx={{ tableLayout: "fixed" }}>
+                  <TableHead sx={{ backgroundColor: "#F4F6F8" }}>
+                    <TableRow>
+                      <TableCell
+                        sx={tableCellHeadSx}
+                        width={columnWidths.icon}
+                      ></TableCell>
+                      <TableCell
+                        sx={tableCellHeadSx}
+                        width={columnWidths.checkbox}
+                      ></TableCell>
 
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.code}
-                        >
-                          Permission Code
-                        </TableCell>
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.name}
-                        >
-                          Permission Name
-                        </TableCell>
-                      </TableRow>
+                      <TableCell sx={tableCellHeadSx} width={columnWidths.code}>
+                        Permission Code
+                      </TableCell>
+                      <TableCell sx={tableCellHeadSx} width={columnWidths.name}>
+                        Permission Name
+                      </TableCell>
+                    </TableRow>
 
-                      <TableRow>
-                        <TableCell width={columnWidths.icon}>
-                          <TextField hidden size="small" fullWidth />
-                        </TableCell>
+                    <TableRow>
+                      <TableCell width={columnWidths.icon}>
+                        <TextField hidden size="small" fullWidth />
+                      </TableCell>
 
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.checkbox}
-                        >
-                          <TextField hidden size="small" fullWidth />
-                        </TableCell>
+                      <TableCell
+                        sx={tableCellHeadSx}
+                        width={columnWidths.checkbox}
+                      >
+                        <TextField hidden size="small" fullWidth />
+                      </TableCell>
 
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.code}
-                        >
-                          <TextField
-                            sx={{ backgroundColor: "#ffffff" }}
-                            size="small"
-                            fullWidth
-                            onChange={(e) => {
-                              setPermisionCode(e.target.value);
-                            }}
-                          />
-                        </TableCell>
+                      <TableCell sx={tableCellHeadSx} width={columnWidths.code}>
+                        <TextField
+                          sx={{ backgroundColor: "#ffffff" }}
+                          size="small"
+                          fullWidth
+                          onChange={(e) => {
+                            setPermisionCode(e.target.value);
+                          }}
+                        />
+                      </TableCell>
 
-                        <TableCell
-                          sx={tableCellHeadSx}
-                          width={columnWidths.name}
-                        >
-                          <TextField
-                            sx={{ backgroundColor: "#ffffff" }}
-                            size="small"
-                            fullWidth
-                            onChange={(e) => {
-                              setPermisionName(e.target.value);
-                            }}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    </TableHead>
+                      <TableCell sx={tableCellHeadSx} width={columnWidths.name}>
+                        <TextField
+                          sx={{ backgroundColor: "#ffffff" }}
+                          size="small"
+                          fullWidth
+                          onChange={(e) => {
+                            setPermisionName(e.target.value);
+                          }}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
 
-                    <TableBody>
-                      {permissions
-                        .slice(
-                          page * rowsPerPage,
-                          page * rowsPerPage + rowsPerPage
-                        )
-                        .map((row, mapIndex) => {
-                          const actualIndex = page * rowsPerPage + mapIndex;
-                          const isOpen = openTable[actualIndex] || false;
+                  <TableBody>
+                    {permissions
+                      .slice(
+                        page * rowsPerPage,
+                        page * rowsPerPage + rowsPerPage
+                      )
+                      .map((row, mapIndex) => {
+                        const actualIndex = page * rowsPerPage + mapIndex;
+                        const isOpen = openTable[actualIndex] || false;
 
-                          const parentIsChecked =
-                            !!checkedPermissions[row.code];
-                          const parentIsIndeterminate =
-                            !parentIsChecked &&
-                            !!row.subPermissions?.some(
-                              (sp) => !!checkedPermissions[sp.code]
-                            );
+                        const parentIsChecked = !!checkedPermissions[row.code];
+                        const parentIsIndeterminate =
+                          !parentIsChecked &&
+                          !!row.subPermissions?.some(
+                            (sp) => !!checkedPermissions[sp.code]
+                          );
 
-                          return (
-                            <React.Fragment key={row.id}>
-                              <TableRow hover>
-                                <TableCell
-                                  onClick={
+                        return (
+                          <React.Fragment key={row.id}>
+                            <TableRow hover>
+                              <TableCell
+                                onClick={
+                                  row.subPermissions &&
+                                  row.subPermissions.length > 0
+                                    ? () => togglebarHandler(actualIndex)
+                                    : undefined
+                                }
+                                sx={{
+                                  cursor:
                                     row.subPermissions &&
                                     row.subPermissions.length > 0
-                                      ? () => togglebarHandler(actualIndex)
-                                      : undefined
-                                  }
-                                  sx={{
-                                    cursor:
-                                      row.subPermissions &&
-                                      row.subPermissions.length > 0
-                                        ? "pointer"
-                                        : "default",
-                                  }}
-                                >
-                                  {row.subPermissions &&
-                                  row.subPermissions.length > 0 ? (
-                                    isOpen ? (
-                                      <KeyboardArrowUp sx={arrowSx} />
-                                    ) : (
-                                      <KeyboardArrowDown sx={arrowSx} />
+                                      ? "pointer"
+                                      : "default",
+                                }}
+                              >
+                                {row.subPermissions &&
+                                row.subPermissions.length > 0 ? (
+                                  isOpen ? (
+                                    <KeyboardArrowUp sx={arrowSx} />
+                                  ) : (
+                                    <KeyboardArrowDown sx={arrowSx} />
+                                  )
+                                ) : null}
+                              </TableCell>
+                              <TableCell>
+                                <Checkbox
+                                  checked={parentIsChecked}
+                                  indeterminate={parentIsIndeterminate}
+                                  onChange={() =>
+                                    handleParentCheckboxChange(
+                                      row.code,
+                                      row.subPermissions
                                     )
-                                  ) : null}
-                                </TableCell>
-                                <TableCell>
-                                  <Checkbox
-                                    checked={parentIsChecked}
-                                    indeterminate={parentIsIndeterminate}
-                                    onChange={() =>
-                                      handleParentCheckboxChange(
-                                        row.code,
-                                        row.subPermissions
-                                      )
-                                    }
-                                    disabled={loading}
-                                    sx={{
-                                      width: "24px",
-                                      height: "24px",
-                                      color: "#1890FF",
-                                    }}
-                                  />
-                                </TableCell>
-                                <TableCell sx={tableCellSx}>
-                                  {row.code}
-                                </TableCell>
-                                <TableCell sx={tableCellSx}>
-                                  {row.name}
-                                </TableCell>
-                              </TableRow>
-                              {row.subPermissions &&
-                                row.subPermissions.length > 0 && (
-                                  <TableRow>
-                                    <TableCell
-                                      colSpan={4}
-                                      sx={{ padding: 0, borderBottom: "none" }}
+                                  }
+                                  disabled={loading}
+                                  sx={{
+                                    width: "24px",
+                                    height: "24px",
+                                    color: "#1890FF",
+                                  }}
+                                />
+                              </TableCell>
+                              <TableCell sx={tableCellSx}>{row.code}</TableCell>
+                              <TableCell sx={tableCellSx}>{row.name}</TableCell>
+                            </TableRow>
+                            {row.subPermissions &&
+                              row.subPermissions.length > 0 && (
+                                <TableRow>
+                                  <TableCell
+                                    colSpan={4}
+                                    sx={{ padding: 0, borderBottom: "none" }}
+                                  >
+                                    <Collapse
+                                      in={isOpen}
+                                      timeout="auto"
+                                      unmountOnExit
                                     >
-                                      <Collapse
-                                        in={isOpen}
-                                        timeout="auto"
-                                        unmountOnExit
+                                      <Box
+                                        sx={{
+                                          margin: 1,
+                                          backgroundColor: "#FAFAFA",
+                                          padding: "8px",
+                                        }}
                                       >
-                                        <Box
-                                          sx={{
-                                            margin: 1,
-                                            backgroundColor: "#FAFAFA",
-                                            padding: "8px",
-                                          }}
-                                        >
-                                          <Table size="small">
-                                            <TableBody>
-                                              {row.subPermissions.map(
-                                                (item, subIndex) => (
-                                                  <TableRow
-                                                    key={item.id || subIndex}
-                                                    hover
+                                        <Table size="small">
+                                          <TableBody>
+                                            {row.subPermissions.map(
+                                              (item, subIndex) => (
+                                                <TableRow
+                                                  key={item.id || subIndex}
+                                                  hover
+                                                >
+                                                  <TableCell
+                                                    width={columnWidths.icon}
+                                                    sx={{ border: "none" }}
+                                                  ></TableCell>
+                                                  <TableCell
+                                                    width={
+                                                      columnWidths.checkbox
+                                                    }
+                                                    sx={{ border: "none" }}
                                                   >
-                                                    <TableCell
-                                                      width={columnWidths.icon}
-                                                      sx={{ border: "none" }}
-                                                    ></TableCell>
-                                                    <TableCell
-                                                      width={
-                                                        columnWidths.checkbox
+                                                    <Checkbox
+                                                      checked={
+                                                        !!checkedPermissions[
+                                                          item.code
+                                                        ]
                                                       }
-                                                      sx={{ border: "none" }}
-                                                    >
-                                                      <Checkbox
-                                                        checked={
-                                                          !!checkedPermissions[
-                                                            item.code
-                                                          ]
-                                                        }
-                                                        onChange={() =>
-                                                          handleCheckboxChange(
-                                                            item.code,
-                                                            row.code
-                                                          )
-                                                        }
-                                                        disabled={loading}
-                                                        sx={{
-                                                          width: "24px",
-                                                          height: "24px",
-                                                          color: "#1890FF",
-                                                        }}
-                                                      />
-                                                    </TableCell>
-                                                    <TableCell
+                                                      onChange={() =>
+                                                        handleCheckboxChange(
+                                                          item.code,
+                                                          row.code
+                                                        )
+                                                      }
+                                                      disabled={loading}
                                                       sx={{
-                                                        ...tableCellSx,
-                                                        paddingLeft: "35px",
-                                                        border: "none",
+                                                        width: "24px",
+                                                        height: "24px",
+                                                        color: "#1890FF",
                                                       }}
-                                                    >
-                                                      {item.code}
-                                                    </TableCell>
-                                                    <TableCell
-                                                      sx={{
-                                                        ...tableCellSx,
-                                                        border: "none",
-                                                      }}
-                                                    >
-                                                      {item.name}
-                                                    </TableCell>
-                                                  </TableRow>
-                                                )
-                                              )}
-                                            </TableBody>
-                                          </Table>
-                                        </Box>
-                                      </Collapse>
-                                    </TableCell>
-                                  </TableRow>
-                                )}
-                            </React.Fragment>
-                          );
-                        })}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
+                                                    />
+                                                  </TableCell>
+                                                  <TableCell
+                                                    sx={{
+                                                      ...tableCellSx,
+                                                      paddingLeft: "35px",
+                                                      border: "none",
+                                                    }}
+                                                  >
+                                                    {item.code}
+                                                  </TableCell>
+                                                  <TableCell
+                                                    sx={{
+                                                      ...tableCellSx,
+                                                      border: "none",
+                                                    }}
+                                                  >
+                                                    {item.name}
+                                                  </TableCell>
+                                                </TableRow>
+                                              )
+                                            )}
+                                          </TableBody>
+                                        </Table>
+                                      </Box>
+                                    </Collapse>
+                                  </TableCell>
+                                </TableRow>
+                              )}
+                          </React.Fragment>
+                        );
+                      })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
 
-                <TablePagination
-                  component="div"
-                  count={permissionPage.totalItems} // Corrected count
-                  page={page}
-                  onPageChange={(e, newPage) => setPage(newPage)}
-                  rowsPerPage={rowsPerPage}
-                  labelRowsPerPage="Số hàng mỗi trang"
-                  onRowsPerPageChange={(e) => {
-                    setRowsPerPage(parseInt(e.target.value, 10));
-                    setPage(0);
-                  }}
-                  rowsPerPageOptions={[10, 25, 50]}
-                />
-              </Box>
-            </>
-          </LoadingScreen>
+              <TablePagination
+                component="div"
+                count={permissionPage.totalItems}
+                page={page}
+                onPageChange={(e, newPage) => setPage(newPage)}
+                rowsPerPage={rowsPerPage}
+                labelRowsPerPage="Số hàng mỗi trang"
+                onRowsPerPageChange={(e) => {
+                  setRowsPerPage(parseInt(e.target.value, 10));
+                  setPage(0);
+                }}
+                rowsPerPageOptions={[10, 25, 50]}
+              />
+            </Box>
+          </>
+          {/* </LoadingScreen> */}
         </DialogContent>
 
         {!loading && (

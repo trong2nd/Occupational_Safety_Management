@@ -57,6 +57,26 @@ function formatNumberWithCommaAndDot(value: number): string {
   });
 }
 
+function parseFraction(
+  input: string | { numerator: number; denominator: number }
+): {
+  numerator: number;
+  denominator: number;
+} {
+  if (typeof input === "string") {
+    const [numStr, denomStr] = input.split("/");
+    return {
+      numerator: parseInt(numStr) || 0,
+      denominator: parseInt(denomStr) || 0,
+    };
+  }
+
+  return {
+    numerator: input.numerator ?? 0,
+    denominator: input.denominator ?? 0,
+  };
+}
+
 export {
   isValidEmail,
   isValidPhone,
@@ -67,4 +87,5 @@ export {
   isTodayWithinRange_End,
   isPrevStartDateOfBussinessDay,
   formatNumberWithCommaAndDot,
+  parseFraction,
 };
