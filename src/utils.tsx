@@ -1,3 +1,6 @@
+import { CompanyInfo } from "@libs/Antoanvesinhlaodong/components/Departments/Manager/ManageDepartment";
+import { UserImportInfo } from "@libs/Antoanvesinhlaodong/components/User/Header/Header";
+
 // 1. Thêm hàm kiểm tra email
 function isValidEmail(email: string): boolean {
   // regex đơn giản: có dạng xxx@yyy.zz
@@ -77,6 +80,50 @@ function parseFraction(
   };
 }
 
+function mapExcelDataToCompanyInfo(raw: Record<string, unknown>): CompanyInfo {
+  return {
+    emailLienHe: raw["Email liên hệ"] as string,
+    loaiHinhKinhDoanh: raw["Loại hình kinh doanh"] as string,
+    maSoThue: Number(raw["Mã số thuế"]),
+    nganhNgheKinhDoanhChinh: raw["Ngành nghề kinh doanh chính"] as string,
+    ngayCapGPKD: raw["Ngày cấp GPKD"] as string,
+    nguoiDaiDien: raw["Người đại diện"] as string,
+    phuongXaDKKD: raw["Phường/Xã DKKD"] as string,
+    phuongXaHoatDongKD: raw["Phường/Xã hoạt động KD"] as string,
+    quanHuyenDKKD: raw["Quận/Huyện DKKD"] as string,
+    quanHuyenHoatDongKD: raw["Quận/Huyện hoạt động KD"] as string,
+    soFileDinhKem: Number(raw["Số file đính kèm"]),
+    soDienThoai: raw["Số điện thoại"] as string,
+    trangThai: raw["Trạng thái"] as string,
+    tenCongTy: raw["Tên công ty"] as string,
+    tinhThanhDKKD: raw["Tỉnh/Thành DKKD"] as string,
+    tinhThanhHoatDongKD: raw["Tỉnh/Thành hoạt động KD"] as string,
+    diaChi: raw["Địa chỉ"] as string,
+    diaDiemHoatDongKD: raw["Địa điểm hoạt động KD"] as string,
+  };
+}
+function mapExcelDataToUserImportInfo(
+  raw: Record<string, unknown>
+): UserImportInfo {
+  return {
+    taiKhoan: raw["Tài khoản"] as string,
+    matKhau: raw["Mật khẩu"]?.toString() as string,
+    hoVaTen: raw["Họ và tên"] as string,
+    chucDanh: raw["Chức danh"] as string,
+    email: raw["Email"] as string,
+    kieuNguoiDung: raw["Kiểu người dùng"] as string,
+    vaiTro: raw["Vai trò"] as string,
+    doanhNghiep: raw["Doanh nghiệp"] as string,
+    ngaySinh: raw["Ngày sinh"] as string,
+    gioiTinh: raw["Giới tính"] as string,
+    tinhThanhPho: raw["Tỉnh/Thành phố"] as string,
+    quanHuyen: raw["Quận/Huyện"] as string,
+    phuongXa: raw["Phường/Xã"] as string,
+    diaChi: raw["Địa chỉ"]?.toString() as string,
+    trangThai: raw["Trạng thái"] as string,
+  };
+}
+
 export {
   isValidEmail,
   isValidPhone,
@@ -88,4 +135,6 @@ export {
   isPrevStartDateOfBussinessDay,
   formatNumberWithCommaAndDot,
   parseFraction,
+  mapExcelDataToCompanyInfo,
+  mapExcelDataToUserImportInfo,
 };

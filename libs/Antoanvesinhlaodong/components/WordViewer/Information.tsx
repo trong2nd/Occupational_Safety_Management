@@ -2,25 +2,42 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import { Box, Typography, Container, Grid } from "@mui/material";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function ThongTinChung() {
   const { user } = useAuth();
   const [department, setDepartment] = useState<DepartmentModel>();
 
+  const query = useSearchParams();
+
   const getDepartment = async () => {
     // console.log(user);
 
-    if (!user?.departmentId) return;
+    const id = query.get("departmentId");
 
-    try {
-      const response = await DepartmentService.getById(
-        user?.departmentId as string
-      );
-      setDepartment(response as DepartmentModel);
-    } catch (error) {
-      console.error("Failed to get user by Id", error);
-      setDepartment({} as DepartmentModel);
+    if (!user?.departmentId && !id) return;
+
+    if (user?.departmentId === id) {
+      try {
+        const response = await DepartmentService.getById(id);
+        setDepartment(response as DepartmentModel);
+      } catch (error) {
+        console.error("Failed to get user by Id", error);
+        setDepartment({} as DepartmentModel);
+      }
+      return;
+    }
+
+    if (id) {
+      try {
+        const response = await DepartmentService.getById(id);
+        setDepartment(response as DepartmentModel);
+      } catch (error) {
+        console.error("Failed to get user by Id", error);
+        setDepartment({} as DepartmentModel);
+      }
+      return;
     }
   };
 
@@ -28,9 +45,6 @@ export default function ThongTinChung() {
     getDepartment();
   }, []);
 
-  // useEffect(() => {
-  //   console.log(department);
-  // }, [department]);
   return (
     <Container sx={{ backgroundColor: "#fff" }}>
       <Box>

@@ -26,7 +26,9 @@ export const AuthService = {
       throw new Error("Unknown error");
     }
   },
-  login: async (data: LoginModel): Promise<JwtResponse> => {
+  login: async (
+    data: LoginModel
+  ): Promise<JwtResponse | { message: string }> => {
     // console.log(API_BASE_URL);
     try {
       const response = await axios.post(`${API_BASE_URL}/api/auth/login`, data);
@@ -34,10 +36,11 @@ export const AuthService = {
       // console.log(response.data);
 
       return response.data;
-    } catch (error) {
-      console.log(error);
-
-      return {} as JwtResponse;
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        return { message: error.response?.data?.message };
+      }
+      return { message: "Unknown error" };
     }
   },
 

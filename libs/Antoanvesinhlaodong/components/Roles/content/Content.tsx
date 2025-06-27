@@ -29,6 +29,7 @@ export const tableCellHeadSx = {
   fontWeight: "bold",
   color: "#212B36",
   lineheight: "20px",
+  backgroundColor: "#fffffff",
 };
 export const tableCellSx = {
   fontSize: "14px",
@@ -40,12 +41,12 @@ export const fieldSx = {
   height: "40px",
   borderradius: "4px",
   border: "1px solid #919EAB52",
-  backgroundcolor: "#fffffff",
+  backgroundcolor: "#ffffff",
 };
 
 export const boxSx = {
   borderradius: 2,
-  width: "99%",
+  width: "98%",
   height: "100vh",
   display: "flex",
   flexDirection: "column",
@@ -168,7 +169,7 @@ const Content: React.FC<ContentProps> = ({
                 ></TableCell>
                 <TableCell sx={{ width: 318, minWidth: 318 }}>
                   <TextField
-                    sx={{ width: "100%" }}
+                    sx={{ width: "100%", backgroundColor: "#ffffff" }}
                     size="small"
                     fullWidth
                     onChange={(e) => setRoleCode(e.target.value)}
@@ -176,7 +177,7 @@ const Content: React.FC<ContentProps> = ({
                 </TableCell>
                 <TableCell sx={{ width: 652, minWidth: 652 }}>
                   <TextField
-                    sx={{ width: "100%" }}
+                    sx={{ width: "100%", backgroundColor: "#ffffff" }}
                     size="small"
                     fullWidth
                     onChange={(e) => setRoleName(e.target.value)}

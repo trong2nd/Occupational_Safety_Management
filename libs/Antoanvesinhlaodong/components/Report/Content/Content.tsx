@@ -81,19 +81,19 @@ const Content: React.FC<ContentProps> = ({ year }) => {
       // console.log("Using year from local storage:", yearString);
 
       if (user?.departmentId)
-        search(new ReportFilterModel(user?.departmentId as string, yearString));
+        search(new ReportFilterModel(yearString, user?.departmentId));
     } else {
       // console.log("No year found in local storage");
 
       if (user?.departmentId)
         search(
           new ReportFilterModel(
-            user?.departmentId as string,
-            year.getFullYear().toString()
+            year.getFullYear().toString(),
+            user?.departmentId
           )
         );
     }
-  }, [year, user?.departmentId]);
+  }, [year]);
 
   const search = async (filter: ReportFilterModel) => {
     try {
@@ -381,7 +381,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                 {/* Chưa  đến ngày báo  cáo */}
                 {reports?.items?.map((row) => {
                   const isAfterDepartmentCreate = !isNextEndDateOfBussinessDay(
-                    row.department.createdAt,
+                    row?.department?.createdAt,
                     row.reportConfig.endDate
                   );
 
@@ -455,7 +455,7 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                             sx={tableCellSx}
                             width={widthTableHead.nameDepartment}
                           >
-                            {row.department.name}
+                            {row?.department?.name}
                           </TableCell>
 
                           <TableCell

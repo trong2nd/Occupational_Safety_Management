@@ -10,7 +10,6 @@ import React, { useEffect, useState } from "react";
 
 export const boxSx = {
   width: "100%",
-  height: "100vh",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",

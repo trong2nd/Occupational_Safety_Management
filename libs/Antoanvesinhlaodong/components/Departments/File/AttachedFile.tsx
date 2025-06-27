@@ -32,45 +32,6 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
   const pageType = searchParams.get("view"); // kiểm tra xem "view" có trong URL không
   const isView = pageType !== null;
 
-  // 2. Hàm xử lý khi file được chọn
-  // const handleFileChangeGPKD = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   const input = event.target as HTMLInputElement;
-
-  //   const files = input.files ? Array.from(input.files) : [];
-
-  //   if (files.length > 0) {
-  //     const newFiles = files.map((file) => ({
-  //       name: (file as File).name.split(".").slice(0, -1).join("."),
-  //       file: (file as File).name,
-  //       url: URL.createObjectURL(file),
-  //     }));
-
-  //     setFileGPKD(newFiles[0]);
-
-  //     input.value = ""; // Clear the input value properly
-  //   }
-  // };
-
-  // const handleFileChangeGiayTo = (
-  //   event: React.ChangeEvent<HTMLInputElement>
-  // ) => {
-  //   const input = event.target as HTMLInputElement;
-
-  //   const files = input.files ? Array.from(input.files) : [];
-
-  //   if (files.length > 0) {
-  //     const newFiles = files.map((file) => ({
-  //       name: (file as File).name.split(".").slice(0, -1).join("."),
-  //       file: (file as File).name,
-  //       url: URL.createObjectURL(file),
-  //     }));
-
-  //     setFileGiayTo(newFiles[0]);
-
-  //     input.value = ""; // Clear the input value properly
-  //   }
-  // };
-
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
     setFile: React.Dispatch<React.SetStateAction<FileModel | null>>
@@ -80,15 +41,16 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
     if (!input.files || input.files.length === 0) return;
 
     const file = input.files[0];
-    const fileModel = new FileModel(file.name, URL.createObjectURL(file));
+
+    // const fileModel = new FileModel(file.name, URL.createObjectURL(file), "");
 
     try {
-      const uploaded = await DepartmentService.uploadFile(fileModel);
+      const uploaded = await DepartmentService.uploadFile(file);
 
-      setFile(new FileModel(uploaded.name, uploaded.url));
+      setFile(new FileModel(uploaded.name, uploaded.url, ""));
       setAttachedFiles((prevFiles) => [
         ...(prevFiles ?? []),
-        new FileModel(uploaded.name, uploaded.url),
+        new FileModel(uploaded.name, uploaded.url, ""),
       ]);
     } catch (error) {
       console.error("Upload failed:", error);

@@ -128,6 +128,36 @@ const ReportService = {
       return [];
     }
   },
+
+  approve: async (id: string): Promise<boolean> => {
+    try {
+      const response = await axiosInstance.put(
+        `${API_URL}/api/reports/${id}/approve`
+      );
+
+      // console.log(response.data);
+
+      return response.status === 200;
+    } catch (error) {
+      console.error(`Failed to approve report with id ${id}:`, error);
+      return false;
+    }
+  },
+
+  reject: async (id: string): Promise<boolean> => {
+    try {
+      const response = await axiosInstance.put(
+        `${API_URL}/api/reports/${id}/reject`
+      );
+
+      // console.log(response.data);
+
+      return response.status === 200;
+    } catch (error) {
+      console.error(`Failed to reject report with id ${id}:`, error);
+      return false;
+    }
+  },
 };
 
 export default ReportService;

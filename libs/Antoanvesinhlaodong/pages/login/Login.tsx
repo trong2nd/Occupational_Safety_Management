@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { ErrorInfo, useEffect, useState } from "react";
 
 import Field, {
   DisplayFieldType,
@@ -29,6 +29,7 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 
 import { UserInfoModel } from "@libs/shared/core/models/user/user-info.model";
 import { PermissionModel } from "@libs/shared/core/models/permission/permission.model";
+import Error from "next/error";
 
 const Secret_key = process.env.SECRET_KEY ?? "default-secret-key";
 
@@ -110,7 +111,7 @@ const Login: React.FC<FieldProps> = ({
 
       const response = await AuthService.login(loginData);
 
-      if (!response || !response.access_token) {
+      if (!response || !("access_token" in response)) {
         setDisplayField(DisplayFieldType.IncorrectUsernamePassword);
         return;
       }
@@ -141,6 +142,7 @@ const Login: React.FC<FieldProps> = ({
       const user_res = await AuthService.getUserInfo();
 
       setUserCurrent(user_res);
+
       setPermissionCurrent(
         user_res?.role?.subPermissions?.map((p: PermissionModel) => p.code) ||
           []

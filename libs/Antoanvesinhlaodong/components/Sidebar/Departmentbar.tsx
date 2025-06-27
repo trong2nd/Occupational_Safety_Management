@@ -17,6 +17,7 @@ import {
   People,
   AccountCircle,
   Report,
+  Visibility,
 } from "@mui/icons-material";
 import PermDataSettingIcon from "@mui/icons-material/PermDataSetting";
 import { useRouter, usePathname } from "next/navigation";
@@ -95,6 +96,13 @@ const allMenuItems: MenuItem[] = [
     path: "/dashboard/reports",
     permissions: [],
     typeVisible: [UserType.BUSINESS],
+  },
+  {
+    label: "Danh sách báo cáo ",
+    icon: <Visibility />,
+    path: "/dashboard/reviewreport",
+    permissions: [RoleType.ADMIN_G_REPORT_UPDATE],
+    typeVisible: [UserType.ADMIN],
   },
 ];
 

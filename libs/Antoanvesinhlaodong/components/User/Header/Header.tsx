@@ -14,6 +14,43 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { RoleType } from "@libs/shared/core/enums/role-type.enum";
 import NotificationDialog from "../../Dialog/ImportExportDialog";
 
+import * as XLSX from "xlsx";
+import UserInfoDialog from "../Review/UserInfoDialog";
+import { mapExcelDataToUserImportInfo } from "@/utils";
+
+export interface UserImportInfo {
+  /** Chức danh */
+  chucDanh: string;
+  /** Doanh nghiệp (ID hoặc mã định danh) */
+  doanhNghiep: string;
+  /** Email */
+  email: string;
+  /** Giới tính */
+  gioiTinh: string;
+  /** Họ và tên */
+  hoVaTen: string;
+  /** Kiểu người dùng */
+  kieuNguoiDung: string;
+  /** Mật khẩu */
+  matKhau: string;
+  /** Ngày sinh (định dạng DD/MM/YYYY hoặc MM/DD/YYYY tùy xử lý) */
+  ngaySinh: string;
+  /** Phường/Xã */
+  phuongXa: string;
+  /** Quận/Huyện */
+  quanHuyen: string;
+  /** Trạng thái */
+  trangThai: string;
+  /** Tài khoản */
+  taiKhoan: string;
+  /** Tỉnh/Thành phố */
+  tinhThanhPho: string;
+  /** Địa chỉ */
+  diaChi: string;
+  /** Vai trò */
+  vaiTro: string;
+}
+
 export const boxHeaderSxOut = {
   width: "98%",
   backgroundColor: "var(--text-primary)",
@@ -99,6 +136,12 @@ const Header: React.FC<HeaderProps> = ({
   const [openDialogImport, setOpenDialogImport] = useState(false);
   // const [messageError, setMessageError] = useState<string>("");
 
+  const [openReview, setOpenReview] = useState<boolean>(false);
+
+  const [fileImport, setFile] = useState<File | null>(null);
+
+  const [reviewData, setReviewData] = useState<UserImportInfo[]>([]);
+
   const [title, setTitle] = useState<string>("");
   const [message, setMessage] = useState<string>("");
   const [severity, setSeverity] = useState<string>("info");
@@ -131,58 +174,83 @@ const Header: React.FC<HeaderProps> = ({
     search(filter);
   };
 
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
+  const handleFileChange = async () =>
+    // event: React.ChangeEvent<HTMLInputElement>
+    {
+      // const file = event.target.files?.[0];
 
-    if (file) {
-      const allowedTypes = [
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      ];
-      if (!allowedTypes.includes(file.type)) {
-        setTitle("Thông báo");
-        setMessage("Chỉ chấp nhận file *.xlsx.");
-        setSeverity(severityType.error);
-        setOpenDialogImport(true);
-        return;
-      }
-
-      setTitle(contentTitle);
-
-      try {
-        const response = await UserService.importExcel(file);
-
-        const messages: string[] = [];
-
-        if (response?.data?.errors?.length > 0) {
-          const errorMessages = response.data.errors.map(
-            (error) => `${error.error} - ${error.data.account}`
-          );
-          messages.push(...errorMessages);
-          messages.push(`Errors ${response.data.failed} người dùng không tạo`);
-          messages.push("\n");
+      if (fileImport) {
+        const allowedTypes = [
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ];
+        if (!allowedTypes.includes(fileImport.type)) {
+          setTitle("Thông báo");
+          setMessage("Chỉ chấp nhận file *.xlsx.");
           setSeverity(severityType.error);
+          setOpenDialogImport(true);
+          return;
         }
 
-        if (response?.data?.success > 0) {
-          messages.push(`${response.data.success} người dùng được tạo`);
-          setSeverity(severityType.success);
+        setTitle(contentTitle);
+
+        try {
+          const response = await UserService.importExcel(fileImport);
+
+          const messages: string[] = [];
+
+          if (response?.data?.errors?.length > 0) {
+            const errorMessages = response.data.errors.map(
+              (error) => `${error.error} - ${error.data.account}`
+            );
+            messages.push(...errorMessages);
+            messages.push(
+              `Errors ${response.data.failed} người dùng không tạo`
+            );
+            messages.push("\n");
+            setSeverity(severityType.error);
+          }
+
+          if (response?.data?.success > 0) {
+            messages.push(`${response.data.success} người dùng được tạo`);
+            setSeverity(severityType.success);
+          }
+
+          setMessage(messages.join(" \n"));
+
+          setOpenDialogImport(true);
+
+          handleSearch();
+        } catch (error) {
+          console.error("Failed to import Excel file", error);
+
+          setSeverity(severityType.error);
+          setMessage(messages.importError);
+          setOpenDialogImport(true);
         }
-
-        setMessage(messages.join(" \n"));
-
-        setOpenDialogImport(true);
-
-        handleSearch();
-      } catch (error) {
-        console.error("Failed to import Excel file", error);
-
-        setSeverity(severityType.error);
-        setMessage(messages.importError);
-        setOpenDialogImport(true);
       }
-    }
+    };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setFile(file);
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const bstr = evt.target?.result;
+      const wb = XLSX.read(bstr, { type: "binary" });
+      const sheetName = wb.SheetNames[0];
+      const sheet = wb.Sheets[sheetName];
+      const data: UserImportInfo[] = XLSX.utils.sheet_to_json(sheet);
+
+      console.log(JSON.stringify(data));
+
+      setReviewData(data);
+    };
+    reader.readAsBinaryString(file);
+
+    setOpenReview(true);
   };
 
   if (isLoading) {
@@ -207,8 +275,8 @@ const Header: React.FC<HeaderProps> = ({
                 startIcon={<PublishIcon />}
                 sx={buttonAddFromFileSx}
               >
-                Import
-                <input type="file" hidden onChange={handleFileChange} />
+                Thêm từ file
+                <input type="file" hidden onChange={handleFileUpload} />
               </Button>
 
               <Button
@@ -233,11 +301,6 @@ const Header: React.FC<HeaderProps> = ({
         onClose={() => setOpenDialog(false)}
         onCreateSuccess={onCreateSuccess}
       />
-      {/* <AlertDialog
-        open={openDialogImport}
-        onClose={() => setOpenDialogImport(false)}
-        message={messageError}
-      /> */}
 
       <NotificationDialog
         open={openDialogImport}
@@ -245,6 +308,19 @@ const Header: React.FC<HeaderProps> = ({
         title={title}
         message={message}
         severity={severity as AlertColor}
+      />
+      <UserInfoDialog
+        open={openReview}
+        onClose={() => setOpenReview(false)}
+        onConfirm={() => {
+          handleFileChange();
+          setOpenReview(false);
+        }}
+        data={reviewData.map((data: UserImportInfo) =>
+          mapExcelDataToUserImportInfo(
+            data as unknown as Record<string, unknown>
+          )
+        )}
       />
     </>
   );

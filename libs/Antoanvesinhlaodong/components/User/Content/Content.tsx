@@ -328,7 +328,14 @@ const Content: React.FC<ContentProps> = ({
 
   if (isLoading) {
     return (
-      <Box sx={{ width: "100%", display: "flex", justifyContent: "center" }}>
+      <Box
+        sx={{
+          width: "100%",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -358,11 +365,11 @@ const Content: React.FC<ContentProps> = ({
                 ></TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.name}>
-                  FullName
+                  Họ và tên
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.account}>
-                  Account
+                  Tài khoản
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.mail}>
@@ -373,19 +380,19 @@ const Content: React.FC<ContentProps> = ({
                   sx={tableCellHeadSx}
                   width={widthTableHead.department}
                 >
-                  Department
+                  Doanh nghiệp
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.role}>
-                  Role
+                  Vai trò
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.title}>
-                  Job Title
+                  Chức danh
                 </TableCell>
 
                 <TableCell sx={tableCellHeadSx} width={widthTableHead.active}>
-                  Active
+                  Trạng thái
                 </TableCell>
               </TableRow>
 
@@ -697,7 +704,7 @@ const Content: React.FC<ContentProps> = ({
               variant="outlined"
               startIcon={<Download />}
             >
-              Export Data
+              Xuất danh sách
             </Button>
           )}
 

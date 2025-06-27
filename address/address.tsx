@@ -277,7 +277,7 @@ export const hcmWards: Record<(typeof hcmDistricts)[number], string[]> = {
     "Phường 15",
     "Phường 16",
   ],
-  "Thủ Đức": [
+  "TP. Thủ Đức": [
     "Hiệp Bình Chánh",
     "Hiệp Bình Phước",
     "Linh Chiểu",
@@ -377,6 +377,7 @@ export const hcmWards: Record<(typeof hcmDistricts)[number], string[]> = {
 };
 
 export const hcmDistricts = [
+  "TP. Thủ Đức",
   "Quận 1",
   "Quận 2",
   "Quận 3",
@@ -395,7 +396,6 @@ export const hcmDistricts = [
   "Tân Bình",
   "Tân Phú",
   "Bình Tân",
-  "Thủ Đức",
   "Bình Chánh",
   "Củ Chi",
   "Hóc Môn",

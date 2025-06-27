@@ -30,7 +30,7 @@ const boxInfoSx = {
 };
 
 const drawerSx = {
-  width: 290,
+  width: 300,
   flexShrink: 0,
   "& .MuiDrawer-paper": {
     boxSizing: "border-box",

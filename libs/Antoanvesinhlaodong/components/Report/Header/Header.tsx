@@ -84,7 +84,6 @@ const Header: React.FC<HeaderProps> = ({ year, setYear }) => {
             getOptionLabel={(option) => option}
             value={year.getFullYear().toString()}
             onChange={(event, newValue) => {
-              // console.log(newValue);
               localStorage.setItem("year", JSON.stringify(newValue));
               if (newValue) {
                 setYear(new Date(newValue));

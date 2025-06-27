@@ -20,7 +20,6 @@ import {
   ReportDetailModel,
   ThongTinLaoDong,
   ThongTinTaiNanLaoDong,
-  // BenhNgheNghiep,
   KetQuaPhanLoaiSucKhoe,
   HuanLuyenVeVeSinhAnToanLaoDong,
   MayThietBiVatTuNghiemNgatATVSLD,
@@ -40,8 +39,8 @@ import FractionInput from "@libs/Antoanvesinhlaodong/components/Report/Fraction/
 import NumberFormattedInput from "@libs/Antoanvesinhlaodong/components/Report/NumberFomattedInput/NumberFotmattedInput";
 import ReportService from "@libs/Antoanvesinhlaodong/services/ReportService";
 import {
-  FieldCase,
-  FieldType,
+  // FieldCase,
+  // FieldType,
   NotificationDialogProps,
 } from "@libs/Antoanvesinhlaodong/components/Dialog/NotificationDialog";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -99,7 +98,7 @@ export const styleMillionSx = {
   whiteSpace: "nowrap",
 };
 
-const buttonNewSaveSx = {
+export const buttonNewSaveSx = {
   height: "37px",
   fontSize: "14px",
   fontWeight: "bold",
@@ -137,22 +136,22 @@ const ReportDetail = () => {
     [key: string]: string;
   }>({});
 
-  const [type, setType] = useState<FieldType>("success");
+  // const [type, setType] = useState<FieldType>("success");
 
-  const [reportCase, setReportCase] = useState<FieldCase>("Create_Success");
+  // const [reportCase, setReportCase] = useState<FieldCase>("Create_Success");
+
+  // const [message, setMessage] = useState<string>("");
 
   const [open, setOpen] = useState<boolean>(false);
-
-  const [message, setMessage] = useState<string>("");
 
   const { showNotification } = useNotificationDialog();
 
   const [notiProps, setNotiProps] = useState<NotificationDialogProps>({
     open: open,
     onClose: () => {},
-    type: type,
-    caseType: reportCase,
-    message: message,
+    type: "success",
+    caseType: "Create_Success",
+    message: "",
   });
 
   const isEdit = pageType?.pageType === "edit";
@@ -497,18 +496,6 @@ const ReportDetail = () => {
             <Box></Box>
 
             <Box sx={{ display: "flex", gap: "8px" }}>
-              {/* <Button
-                sx={buttonCancelSx}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setOpen(false);
-
-                  localStorage.removeItem("reportData");
-                  router.push("/dashboard/reports");
-                }}
-              >
-                Hủy bỏ
-              </Button> */}
               <Button
                 sx={buttonCancelSx}
                 onClick={(e) => {
@@ -1569,6 +1556,7 @@ const ReportDetail = () => {
                           });
                         }
                       }}
+                      maxDate={dayjs(new Date())}
                       enableAccessibleFieldDOMStructure={false}
                       slotProps={{
                         textField: { fullWidth: true },
@@ -1612,20 +1600,21 @@ const ReportDetail = () => {
                   </Button>
                 )}
                 <Button
-                  sx={{
-                    height: "36px",
-                    fontSize: "14px",
-                    fontWeight: "bold",
-                    lineHeight: "24px",
-                    borderRadius: "8px",
-                    textTransform: "none",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    marginRight: "10px",
-                    corlor: "#919EAB",
-                    border: "1px solid var(--color-primary)",
-                  }}
+                  // sx={{
+                  //   height: "36px",
+                  //   fontSize: "14px",
+                  //   fontWeight: "bold",
+                  //   lineHeight: "24px",
+                  //   borderRadius: "8px",
+                  //   textTransform: "none",
+                  //   whiteSpace: "nowrap",
+                  //   overflow: "hidden",
+                  //   textOverflow: "ellipsis",
+                  //   marginRight: "10px",
+                  //   corlor: "#919EAB",
+                  //   border: "1px solid var(--color-primary)",
+                  // }}
+                  sx={{ ...buttonNewSaveSx }}
                   onClick={() => {
                     handleCancel();
                   }}
@@ -1724,35 +1713,38 @@ const ReportDetail = () => {
                   </Box>
                 </Box>
               )}
-
               {/* Step 2 */}
-              <Box sx={{ display: "flex", alignItems: "center" }}>
-                <Box
-                  sx={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: "50%",
-                    bgcolor: `${!isEdit ? "var(--color-primary)" : "#B0BEC5"}`, // Grey for inactive step
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    mr: 1,
-                  }}
-                >
+              {!isView && (
+                <Box sx={{ display: "flex", alignItems: "center" }}>
+                  <Box
+                    sx={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      bgcolor: `${
+                        !isEdit ? "var(--color-primary)" : "#B0BEC5"
+                      }`, // Grey for inactive step
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      mr: 1,
+                    }}
+                  >
+                    <Typography
+                      variant="body1"
+                      sx={{ color: "white", fontWeight: "bold" }}
+                    >
+                      {!isEdit && !isViewDeclare ? <RiCheckDoubleFill /> : 2}
+                    </Typography>
+                  </Box>
                   <Typography
                     variant="body1"
-                    sx={{ color: "white", fontWeight: "bold" }}
+                    sx={{ color: "#777", whiteSpace: "nowrap" }}
                   >
-                    {!isEdit && !isViewDeclare ? <RiCheckDoubleFill /> : 2}
+                    Xem khai báo
                   </Typography>
                 </Box>
-                <Typography
-                  variant="body1"
-                  sx={{ color: "#777", whiteSpace: "nowrap" }}
-                >
-                  Xem khai báo
-                </Typography>
-              </Box>
+              )}
             </Box>
 
             {/* Close Icon on the far right */}

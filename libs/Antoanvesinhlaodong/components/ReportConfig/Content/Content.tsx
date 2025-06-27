@@ -269,7 +269,11 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                       setPage(0);
                     }}
                     value={yearReportSearch}
-                    sx={{ fieldSx, backgroundcolor: "#ffffff" }}
+                    sx={{
+                      ...fieldSx,
+                      backgroundColor: "#ffffff",
+                      color: "#ffffff",
+                    }}
                     size="small"
                     fullWidth
                   />
@@ -283,7 +287,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                     fullWidth
                     select
                     size="small"
-                    sx={{ fieldSx, backgroundcolor: "#ffffff" }}
+                    sx={{ fieldSx, backgroundColor: "#ffffff" }}
                     value={nameReportSearch}
                     onChange={(e) => {
                       setNameReportSearch(e.target.value);
@@ -307,7 +311,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                     fullWidth
                     select
                     size="small"
-                    sx={{ fieldSx, backgroundcolor: "#ffffff" }}
+                    sx={{ fieldSx, backgroundColor: "#ffffff" }}
                     value={periodReportSearch}
                     onChange={(e) => {
                       setPeriodReportSearch(e.target.value as PeriodReport);
@@ -316,9 +320,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                     FormHelperTextProps={{ sx: { marginBottom: -1 } }}
                   >
                     <MenuItem value="">Kỳ báo cáo</MenuItem>
-                    <MenuItem value="Cả năm">
-                      <em>Cả năm</em>
-                    </MenuItem>
+                    <MenuItem value="Cả năm">Cả năm</MenuItem>
                   </TextField>
                 </TableCell>
 
@@ -334,7 +336,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                         setStartTimeSearch(newValue as Date);
                         setPage(0);
                       }}
-                      sx={fieldSx}
+                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
                       format="dd/MM/yyyy"
                       slotProps={{
                         textField: {
@@ -356,7 +358,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                         setEndTimeSearch(newValue as Date);
                         setPage(0);
                       }}
-                      sx={fieldSx}
+                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
                       format="dd/MM/yyyy"
                       slotProps={{
                         textField: {
@@ -395,6 +397,7 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
                       "& .MuiInputBase-root": {
                         width: "100%",
                         minWidth: 120,
+                        backgroundColor: "#ffffff",
                       },
                     }}
                     renderInput={(params) => (

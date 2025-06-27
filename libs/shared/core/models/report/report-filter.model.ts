@@ -4,7 +4,7 @@ import { PeriodReport } from "@libs/shared/core/enums/period-report.enum";
 import { ReportStatus } from "@libs/shared/core/enums/report-status.enum";
 
 export class ReportFilterModel extends PageFilter {
-  departmentId: string;
+  departmentId?: string;
 
   year: string;
 
@@ -23,8 +23,8 @@ export class ReportFilterModel extends PageFilter {
   updatedBy?: string;
 
   constructor(
-    departmentId: string,
     year: string,
+    departmentId?: string,
     page?: number,
     limit?: number,
     sortOrder?: "ASC" | "DESC",

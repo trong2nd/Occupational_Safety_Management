@@ -14,7 +14,8 @@ export type FieldCase =
   | "NotExistEmailInSystem"
   | "FormatEmail"
   | "Successful_declaration"
-  | "Update_Success";
+  | "Update_Success"
+  | "Account_Block";
 
 // Map từ case → className width
 const widthMap: Record<FieldCase, string> = {
@@ -26,6 +27,7 @@ const widthMap: Record<FieldCase, string> = {
   Successful_declaration: "w-[500px]",
   Update_Success: "w-[500px]",
   Password_Length: "w-[500px]",
+  Account_Block: "w-[500px]",
 };
 
 const colorTextMap: Record<FieldCase, string> = {
@@ -37,6 +39,7 @@ const colorTextMap: Record<FieldCase, string> = {
   Successful_declaration: "var(--color-success-text)",
   Update_Success: "var(--color-success-text)",
   Password_Length: "var(--color-fail-text)",
+  Account_Block: "var(--color-fail-text)",
 };
 
 // Định nghĩa loại Field
@@ -50,6 +53,7 @@ export const DisplayFieldType = {
   LoginSuccess: "Login_Success",
   UpdateSuccess: "Update_Success",
   PasswordLength: "Password_Length",
+  AccountBlock: "Account_Block",
 } as const;
 
 export type DisplayFieldTypeKey = keyof typeof DisplayFieldType;
@@ -60,7 +64,7 @@ export type DisplayFieldTypeValue =
 export const FieldMessages = {
   MissUsernamePassword: "Vui lòng nhập đầy đủ thông tin",
   IncorrectUsernamePassword:
-    "Tài khoản hoặc mật khẩu không đúng. Xin vui lòng thử lại",
+    "Tài khoản, mật khẩu không đúng hoặc đã bị khóa . Xin vui lòng thử lại",
   FormatEmail: "Vui lòng nhập đúng định dạng email, Định dạng đúng … @...",
   NotExistEmailInSystem:
     "Email chưa đăng ký trong hệ thống. Xin vui lòng thử lại sau",
@@ -68,6 +72,7 @@ export const FieldMessages = {
   SendEmailSuccess: "Gửi email thành công",
   UpdateSuccess: "Cập nhật thành công",
   PasswordLength: "Mật khâu phải nhất 8 ký tự",
+  AccountBlock: "Tài khoản đã bị khóa",
 };
 
 // Map icon theo từng loại Field
