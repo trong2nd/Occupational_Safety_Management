@@ -1620,20 +1620,6 @@ const ReportDetail = () => {
                   </Button>
                 )}
                 <Button
-                  // sx={{
-                  //   height: "36px",
-                  //   fontSize: "14px",
-                  //   fontWeight: "bold",
-                  //   lineHeight: "24px",
-                  //   borderRadius: "8px",
-                  //   textTransform: "none",
-                  //   whiteSpace: "nowrap",
-                  //   overflow: "hidden",
-                  //   textOverflow: "ellipsis",
-                  //   marginRight: "10px",
-                  //   corlor: "#919EAB",
-                  //   border: "1px solid var(--color-primary)",
-                  // }}
                   sx={{ ...buttonNewSaveSx }}
                   onClick={() => {
                     handleCancel();
@@ -1687,8 +1673,8 @@ const ReportDetail = () => {
           >
             <Box sx={{ width: closeIconWidth }} />
 
-            <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-              {/* Step 1 */}
+            {/* <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+              
               {!isView && (
                 <Box sx={{ display: "flex", alignItems: "center" }}>
                   <Box
@@ -1733,7 +1719,7 @@ const ReportDetail = () => {
                   </Box>
                 </Box>
               )}
-              {/* Step 2 */}
+              
               {!isView && (
                 <Box sx={{ display: "flex", alignItems: "center" }}>
                   <Box
@@ -1765,7 +1751,7 @@ const ReportDetail = () => {
                   </Typography>
                 </Box>
               )}
-            </Box>
+            </Box> */}
 
             {/* Close Icon on the far right */}
             <Box
@@ -1789,9 +1775,7 @@ const ReportDetail = () => {
               </IconButton>
             </Box>
           </Box>
-          {/* <BaoCaoATVSLD
-            data={JSON.parse(localStorage.getItem("reportData") as string)}
-          /> */}
+
           {loading ? (
             <Typography textAlign={"center"}>Đang tải dữ liệu...</Typography>
           ) : error ? (
