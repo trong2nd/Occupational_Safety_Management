@@ -104,8 +104,14 @@ const CompanyInfoDialog: React.FC<CompanyInfoDialogProps> = ({
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>Hủy bỏ</Button>
-        <Button onClick={onConfirm} variant="contained">
+        <Button onClick={onClose} sx={{ color: "#2962FF" }}>
+          Hủy bỏ
+        </Button>
+        <Button
+          onClick={onConfirm}
+          variant="contained"
+          sx={{ backgroundColor: "#2962FF" }}
+        >
           Xác nhận
         </Button>
       </DialogActions>

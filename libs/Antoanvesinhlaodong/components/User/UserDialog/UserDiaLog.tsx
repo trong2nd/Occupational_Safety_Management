@@ -815,9 +815,7 @@ export default function AddUserDialog({
                   FormHelperTextProps={{ sx: { marginBottom: -3 } }}
                   disabled={isEdit}
                 >
-                  <MenuItem value="">
-                    <em>Không chọn</em>
-                  </MenuItem>
+                  <MenuItem value="">Không chọn</MenuItem>
                   <MenuItem value="Nam">Nam</MenuItem>
                   <MenuItem value="Nữ">Nữ</MenuItem>
                   <MenuItem value="Khác">Khác</MenuItem>

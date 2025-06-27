@@ -178,53 +178,6 @@ const FormAdd = () => {
     address?: string;
   }>({});
 
-  // const loadData = async () => {
-  //   const departmentModel: DepartmentModel | null =
-  //     await DepartmentService.getById(id ?? "");
-
-  //   // console.log(departmentModel);
-
-  //   setName(departmentModel?.name ?? "");
-  //   setTaxForm(departmentModel?.taxForm ?? "");
-  //   setBusinessMain(departmentModel?.businessMain ?? "");
-  //   setBusinessType(departmentModel?.businessType ?? "");
-  //   setProvince(departmentModel?.province ?? "");
-  //   setDistrict(departmentModel?.district ?? "");
-  //   setWard(departmentModel?.ward ?? "");
-  //   setAddress(departmentModel?.address ?? "");
-  //   setForeignName(departmentModel?.detail?.name ?? "");
-  //   setEmail(departmentModel?.detail?.email ?? "");
-  //   setPhone(departmentModel?.detail?.phone ?? "");
-  //   setBusinessProvince(departmentModel?.detail?.province ?? "");
-  //   setBusinessDistrict(departmentModel?.detail?.district ?? "");
-  //   setBusinessWard(departmentModel?.detail?.ward ?? "");
-  //   setBusinessAddress(departmentModel?.detail?.address ?? "");
-  //   setLeaderName(departmentModel?.detail?.name ?? "");
-  //   setLeaderPhone(departmentModel?.detail?.phone ?? "");
-
-  //   // setFiles(departmentModel?.files ?? []);
-
-  //   console.log(departmentModel?.files);
-
-  //   const fileGPKD = departmentModel?.files?.find(
-  //     (file) => file.information === "GPKD"
-  //   );
-  //   const fileGiayTo = departmentModel?.files?.find(
-  //     (file) => file.information === "GiayTo"
-  //   );
-
-  //   setFileGPKD(fileGPKD ?? null);
-  //   setFileGiayTo(fileGiayTo ?? null);
-
-  //   console.log(departmentModel?.files);
-  // };
-
-  // useEffect(() => {
-  //   if (isView || isEdit) {
-  //     loadData();
-  //   }
-  // }, []);
-
   useEffect(() => {
     const loadData = async () => {
       // Khôi phục dữ liệu từ local storage khi ở chế độ xác nhận
@@ -516,85 +469,6 @@ const FormAdd = () => {
     }
   }, [phone]);
 
-  // const handleSubmit = async () => {
-  //   if (isAdd || isCofirm) {
-  //     const departmentDetail = new DepartmentDetailModel(
-  //       foreignName,
-  //       email,
-  //       phone,
-  //       businessProvince,
-  //       businessDistrict,
-  //       businessWard,
-  //       businessAddress,
-  //       leaderName
-  //     );
-
-  //     const updatedFiles = [fileGPKD, fileGiayTo].filter(
-  //       (file): file is FileModel => file !== null
-  //     );
-
-  //     const departmentModel = id
-  //       ? new UpdateDepartmentModel(
-  //           name,
-  //           businessType as BusinessType,
-  //           businessMain,
-  //           licenseDate,
-  //           province,
-  //           district,
-  //           ward,
-  //           address,
-  //           departmentDetail,
-  //           updatedFiles
-  //         )
-  //       : new CreateDepartmentModel(
-  //           name,
-  //           taxForm,
-  //           businessType as BusinessType,
-  //           businessMain,
-  //           licenseDate,
-  //           province,
-  //           district,
-  //           ward,
-  //           address,
-  //           departmentDetail,
-  //           updatedFiles
-  //         );
-
-  //     try {
-  //       const response = await (id
-  //         ? DepartmentService.update(id, departmentModel)
-  //         : DepartmentService.create(departmentModel as CreateDepartmentModel));
-
-  //       if (!response) {
-  //         setMessage("Doanh nghiệp không được tạo.");
-  //         setType("error");
-  //         setOpenDialog(true);
-  //         setCaseType("Fail");
-  //       }
-
-  //       const notice = id ? "cập nhật" : "tạo";
-
-  //       if (response) {
-  //         setMessage("Doanh nghiệp được " + notice + " thành công.");
-  //         setType("success");
-  //         setOpenDialog(true);
-  //         setCaseType(
-  //           notice === "cập nhật" ? "Update_Success" : "Create_Success"
-  //         );
-  //       }
-  //     } catch (error) {
-  //       console.log("error", error);
-  //       setMessage("Doanh nghiệp không được tạo.");
-  //       setType("error");
-  //       setOpenDialog(true);
-  //       setCaseType("Fail");
-  //     }
-  //     router.push("/dashboard/departments");
-  //   } else {
-  //     router.push("/dashboard/departments?add=true");
-  //     setConfirm(false);
-  //   }
-  // };
   const handleSubmit = async () => {
     if (isAdd || isCofirm) {
       const departmentDetail = new DepartmentDetailModel(
@@ -684,11 +558,10 @@ const FormAdd = () => {
             sx={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between", // Distribute items: left, center, right
-              width: "100%", // Ensure it takes full width for space-between to work
+              justifyContent: "space-between",
+              width: "100%",
             }}
           >
-            {/* Left Placeholder - to visually center the middle content */}
             <Box sx={{ width: closeIconWidth }} />
 
             <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -719,7 +592,8 @@ const FormAdd = () => {
                 >
                   Thông tin doanh nghiệp
                 </Typography>
-                {isView ?? (
+
+                {!isView && (
                   <Box>
                     <Divider
                       sx={{
@@ -729,7 +603,7 @@ const FormAdd = () => {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                      }} // Set fixed width and remove flexGrow
+                      }}
                       orientation="horizontal"
                       variant="middle"
                       flexItem
@@ -739,7 +613,7 @@ const FormAdd = () => {
               </Box>
 
               {/* Step 2 */}
-              {isView ?? (
+              {!isView && (
                 <>
                   <Box sx={{ display: "flex", alignItems: "center" }}>
                     <Box
@@ -781,7 +655,7 @@ const FormAdd = () => {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                      }} // Set fixed width and remove flexGrow
+                      }}
                       orientation="horizontal"
                       variant="middle"
                       flexItem
@@ -791,9 +665,7 @@ const FormAdd = () => {
               )}
             </Box>
 
-            {/* Close Icon on the far right */}
             <Box
-              // onClick={() => setStep("manage")}
               sx={{
                 display: "flex",
                 alignItems: "center",

@@ -162,6 +162,7 @@ const ReportDetail = () => {
 
   useEffect(() => {
     const fetchReportData = async () => {
+      // console.log("query", JSON.stringify(reportData));
       setLoading(true);
       setError(null);
 
@@ -487,6 +488,23 @@ const ReportDetail = () => {
     });
   };
 
+  const validateNhom3 = (
+    nhom3: { numerator: number; denominator: number },
+    tuHuanLuyen: string,
+    thueToChuc: string
+  ) => {
+    const tuHuanLuyenNum = Number(tuHuanLuyen) || 0;
+    const thueToChucNum = Number(thueToChuc) || 0;
+    const totalTrained = tuHuanLuyenNum + thueToChucNum;
+    if (nhom3.numerator > totalTrained && totalTrained > 0) {
+      return `Số lượng huấn luyện (tử số) không được vượt quá tổng số người được huấn luyện (${totalTrained})`;
+    }
+    if (nhom3.numerator === 0 && totalTrained > 0) {
+      return "Vui lòng nhập số lượng huấn luyện lớn hơn 0";
+    }
+    return "";
+  };
+
   if (isEdit)
     return (
       <>
@@ -674,7 +692,7 @@ const ReportDetail = () => {
                       value={
                         reportData?.thongTinLaoDong?.[
                           label.key as keyof ThongTinLaoDong
-                        ]?.value ?? ""
+                        ]?.value || ""
                       }
                       onChange={(e) =>
                         setReportData((prevData: ReportDetailModel) => {
@@ -691,6 +709,7 @@ const ReportDetail = () => {
                               },
                             },
                           };
+
                           return new ReportDetailModel(newData);
                         })
                       }
@@ -721,13 +740,15 @@ const ReportDetail = () => {
                     {label.key === "tongChiPhiChoTNLĐ" ? (
                       <NumberFormattedInput
                         label={label.label}
-                        value={Number(
-                          (
-                            reportData.thongTinTaiNanLaoDong?.[
-                              label.key as keyof ThongTinTaiNanLaoDong
-                            ] as NumericOrStringField
-                          )?.value ?? 0
-                        )}
+                        value={
+                          Number(
+                            (
+                              reportData.thongTinTaiNanLaoDong?.[
+                                label.key as keyof ThongTinTaiNanLaoDong
+                              ] as NumericOrStringField
+                            )?.value
+                          ) || null
+                        }
                         onChange={(newValue) => {
                           setReportData((prevData: ReportDetailModel) => {
                             const newSection = {
@@ -751,7 +772,7 @@ const ReportDetail = () => {
                         value={
                           reportData?.thongTinTaiNanLaoDong?.[
                             label.key as keyof ThongTinTaiNanLaoDong
-                          ]?.value ?? ""
+                          ]?.value || ""
                         }
                         error={Boolean(errors?.[label.key])}
                         helperText={errors?.[label.key]}
@@ -810,9 +831,11 @@ const ReportDetail = () => {
                       {isCostField ? (
                         <NumberFormattedInput
                           label={item.label}
-                          value={Number(
-                            reportData.benhNgheNghiep[item.key]?.value ?? 0
-                          )}
+                          value={
+                            Number(
+                              reportData.benhNgheNghiep[item.key]?.value || ""
+                            ) || null
+                          }
                           onChange={(newValue) => {
                             setReportData((prevData: ReportDetailModel) => {
                               const newBenhNgheNghiep = {
@@ -834,7 +857,7 @@ const ReportDetail = () => {
                           label={item.label}
                           type="number"
                           value={
-                            reportData.benhNgheNghiep[item.key]?.value ?? ""
+                            reportData.benhNgheNghiep[item.key]?.value || ""
                           }
                           onChange={(e) =>
                             setReportData((prevData: ReportDetailModel) => {
@@ -891,7 +914,7 @@ const ReportDetail = () => {
                       value={
                         reportData?.ketQuaPhanLoaiSucKhoe[
                           label.key as keyof KetQuaPhanLoaiSucKhoe
-                        ]?.value
+                        ]?.value || ""
                       }
                       onChange={(e) =>
                         setReportData((prevData: ReportDetailModel) => {
@@ -991,25 +1014,35 @@ const ReportDetail = () => {
                                   },
                                 },
                               };
-
+                              if (item.key === "nhom3") {
+                                const error = validateNhom3(
+                                  value,
+                                  prevData.huanLuyenVeVeSinhAnToanLaoDong
+                                    .tuHuanLuyen,
+                                  prevData.huanLuyenVeVeSinhAnToanLaoDong
+                                    .thueToChucCungCapDichVuHuanLuyen
+                                );
+                                setErrors((prev) => ({
+                                  ...prev,
+                                  nhom3: error,
+                                }));
+                              }
                               return new ReportDetailModel(newData);
                             })
                           }
-                          {...(item.key !== "nhom3"
-                            ? {}
-                            : {
-                                error: Boolean(errors[item.key]),
-                                helperText: errors?.["nhom3"] || "",
-                              })}
+                          error={Boolean(errors[item.key])}
+                          helperText={errors[item.key]}
                         />
                       ) : (
                         <TextField
                           fullWidth
                           label={item.label}
                           value={
-                            reportData?.huanLuyenVeVeSinhAnToanLaoDong?.[
-                              item.key as keyof HuanLuyenVeVeSinhAnToanLaoDong
-                            ] || ""
+                            Number(
+                              reportData?.huanLuyenVeVeSinhAnToanLaoDong?.[
+                                item.key as keyof HuanLuyenVeVeSinhAnToanLaoDong
+                              ]
+                            ) || ""
                           }
                           onChange={(e) =>
                             setReportData((prevData: ReportDetailModel) => {
@@ -1018,7 +1051,7 @@ const ReportDetail = () => {
                                 ...prevData,
                                 huanLuyenVeVeSinhAnToanLaoDong: {
                                   ...prevData.huanLuyenVeVeSinhAnToanLaoDong,
-                                  [item.key]: e.target.value,
+                                  [item.key]: e.target.value || "",
                                 },
                               };
                               return new ReportDetailModel(newData);
@@ -1094,7 +1127,7 @@ const ReportDetail = () => {
                       value={
                         reportData?.mayThietBiVatTuNghiemNgatATVSLD[
                           label.key as keyof MayThietBiVatTuNghiemNgatATVSLD
-                        ]?.value
+                        ]?.value || ""
                       }
                       onChange={(e) =>
                         setReportData((prevData: ReportDetailModel) => {
@@ -1145,7 +1178,7 @@ const ReportDetail = () => {
                       value={
                         reportData?.thoiGianLamViecThoiGianNghiNgoi[
                           label.key as keyof ThoiGianLamViecThoiGianNghiNgoi
-                        ]?.value
+                        ]?.value || ""
                       }
                       onChange={(e) =>
                         setReportData((prevData: ReportDetailModel) => {
@@ -1207,10 +1240,12 @@ const ReportDetail = () => {
                 <Grid size={4}>
                   <NumberFormattedInput
                     label="Tổng chi phí quy định tại điểm 10"
-                    value={Number(
-                      reportData?.boiDuongChongDocHaiBangHienVat
-                        .tongChiPhiQuyDinhTaiDiem10?.value ?? null
-                    )}
+                    value={
+                      Number(
+                        reportData?.boiDuongChongDocHaiBangHienVat
+                          .tongChiPhiQuyDinhTaiDiem10?.value || ""
+                      ) || null
+                    }
                     onChange={(value: number | null) =>
                       setReportData((prevData: ReportDetailModel) => {
                         if (!prevData) return prevData;
@@ -1368,7 +1403,7 @@ const ReportDetail = () => {
                                 },
                               };
 
-                              console.log(updated.mauTocDoGioKhongDat);
+                              // console.log(updated.mauTocDoGioKhongDat);
 
                               return new ReportDetailModel({
                                 ...prevData,
@@ -1376,23 +1411,6 @@ const ReportDetail = () => {
                               });
                             })
                           }
-
-                          // onChange={(value) =>
-                          //   setReportData((prevData: ReportDetailModel) => {
-                          //     if (!prevData) return prevData;
-                          //     const newData = {
-                          //       ...prevData,
-                          //       tinhHinhQuanTracMoiTruong: {
-                          //         ...prevData.tinhHinhQuanTracMoiTruong,
-                          //         [item.key]: new NumericOrStringField(
-                          //           `${value.numerator}/${value.denominator}`
-                          //         ),
-                          //       },
-                          //     };
-
-                          //     return new ReportDetailModel(newData);
-                          //   })
-                          // }
                         />
                       </Grid>
                     );
@@ -1437,10 +1455,12 @@ const ReportDetail = () => {
                   <Grid size={4} key={item.key}>
                     <NumberFormattedInput
                       label={item.label}
-                      value={Number(
-                        reportData.chiPhiThucHienKeHoachATVSLD[item.key]
-                          ?.value || 0
-                      )}
+                      value={
+                        Number(
+                          reportData.chiPhiThucHienKeHoachATVSLD[item.key]
+                            ?.value || 0
+                        ) || null
+                      }
                       onChange={(newValue) => {
                         setReportData((prevData: ReportDetailModel) => {
                           const newChiPhi = {

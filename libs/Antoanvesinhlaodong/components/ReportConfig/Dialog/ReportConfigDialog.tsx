@@ -370,7 +370,7 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
                         error: Boolean(errors.startDate),
                         helperText: errors.startDate,
                         required: true,
-                        sx: { marginBottom: -2 },
+                        sx: { marginBottom: -1 },
                       },
                     }}
                   />
