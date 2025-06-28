@@ -27,7 +27,6 @@ const UserService = {
     try {
       const response = await axiosInstance.get(`${API_URL}/api/users/${id}`);
 
-      // console.log(response);
       return response.data;
     } catch (error) {
       console.error("Failed to get user by Id", error);
@@ -54,8 +53,6 @@ const UserService = {
         }
       );
 
-      console.log(response.data);
-
       return response.data;
     } catch (error) {
       console.error("Failed to check email", error);
@@ -70,8 +67,6 @@ const UserService = {
           account: account,
         }
       );
-
-      // console.log(response.data);
 
       return response.data;
     } catch (error) {
@@ -101,7 +96,6 @@ const UserService = {
         `${API_URL}/api/users/${id}/active`
       );
 
-      // console.log("active");
       return response.data;
     } catch (error) {
       console.error("Failed to active ", error);
@@ -114,7 +108,6 @@ const UserService = {
         `${API_URL}/api/users/${id}/reset-password`
       );
 
-      // console.log(response.data.newPassword);
       return response.data.newPassword;
     } catch (error) {
       console.error("Failed to reset password ", error);

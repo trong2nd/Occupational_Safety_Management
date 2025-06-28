@@ -178,7 +178,6 @@ const Content: React.FC<ContentProps> = ({ refreshFlag, setRefreshFlag }) => {
   ]);
 
   const handleStatus = async (id: string) => {
-    // console.log(id);
     setReportConfig((prevPage) => ({
       ...prevPage,
       items: prevPage.items.map((report) => {

@@ -40,8 +40,6 @@ export const DepartmentService = {
   create: async (
     data: CreateDepartmentModel
   ): Promise<CreateDepartmentModel | null> => {
-    console.log(data);
-
     try {
       const response = await axiosInstance.post(
         `${API_URL}/api/departments`,
@@ -55,7 +53,6 @@ export const DepartmentService = {
   },
   update: async (id: string, data: UpdateDepartmentModel): Promise<boolean> => {
     try {
-      console.log(JSON.stringify(data));
       await axiosInstance.put(`${API_URL}/api/departments/${id}`, data);
       return true;
     } catch (error) {
@@ -216,8 +213,6 @@ export const DepartmentService = {
           params: paramsCleaned,
         }
       );
-
-      // console.log(response.data);
       return response.data;
     } catch (error) {
       console.error("Failed to search departments:", error);
@@ -290,8 +285,6 @@ export const DepartmentService = {
         }
       );
 
-      console.log(response.data);
-
       return new FileResponseModel(response.data.name, response.data.url);
     } catch (error) {
       console.error("📦 File upload failed:", error);
@@ -299,16 +292,10 @@ export const DepartmentService = {
     }
   },
   uploadFileUser: async (file: File): Promise<FileResponseModel> => {
-    console.log(file);
-
     const formData = new FormData();
 
     formData.append("file", file, file.name);
 
-    // Debug FormData đúng cách
-    for (const pair of formData.entries()) {
-      console.log(pair[0], pair[1]);
-    }
     try {
       const response = await axiosInstance.post<FileResponseModel>(
         `${API_URL}/api/storage/upload`,
@@ -319,8 +306,6 @@ export const DepartmentService = {
           },
         }
       );
-
-      console.log(response.data);
 
       return new FileResponseModel(response.data.name, response.data.url);
     } catch (error) {

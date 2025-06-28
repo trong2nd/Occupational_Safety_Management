@@ -33,13 +33,6 @@ const DeleteDialogs: React.FC<DeleteDialogsProps> = ({ handelDelete }) => {
     }
   };
 
-  // const searchParams = useSearchParams();
-
-  // const params = useParams();
-  // const isRole = params.pageType === "roles";
-  // console.log(params.pageType);
-  // const router = useRouter();
-
   const pathname = usePathname(); // ví dụ "/dashboard/roles"
 
   const isRoles =

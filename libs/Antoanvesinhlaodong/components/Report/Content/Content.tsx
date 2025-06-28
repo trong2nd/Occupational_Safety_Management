@@ -3,21 +3,16 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   IconButton,
-  // MenuItem,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  // TextField,
 } from "@mui/material";
 
 import { boxSx, tableCellSx } from "../../Roles/content/Content";
 
-// import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-// import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-// import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useRouter } from "next/navigation";
 import { ReportStatus } from "@libs/shared/core/enums/report-status.enum";
 
@@ -34,7 +29,6 @@ import { useAuth } from "@libs/Antoanvesinhlaodong/Context/AuthContext";
 import { ReportEveryModel } from "@libs/shared/core/models/report/report-every.mode";
 import LoadingScreen from "../../Dialog/LoadingScreen";
 import { isNextEndDateOfBussinessDay, isTodayWithinRangeRaw } from "@/utils";
-// import { ReportDetailModel } from "@libs/shared/core/models/mock/report/report-detail.model";
 
 const widthTableHead = {
   operation: 88,
@@ -55,14 +49,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
 
   const { user, isLoading } = useAuth();
 
-  // const [status, setStatus] = useState<ReportStatus>(ReportStatus.WAITING);
-  // const [nameDepartmentSearch, setNameDepartmentSearch] = useState<string>("");
-  // const [startTimeSearch, setStartTimeSearch] = useState<Date | null>(null);
-  // const [endTimeSearch, setEndTimeSearch] = useState<Date | null>(null);
-  // const [periodReportSearch, setPeriodReportSearch] = useState<string>("");
-  // const [dayUpdateSearch, setDayUpdateSearch] = useState<Date | null>(null);
-  // const [userEditSearch, setUserEditSearch] = useState<string>("");
-
   const [reports, setReports] = useState<PageResponse<ReportEveryModel>>({
     items: [],
     page: 1,
@@ -78,13 +64,10 @@ const Content: React.FC<ContentProps> = ({ year }) => {
       const year = JSON.parse(storedYear);
       const date = new Date(`${year}-01-01T00:00:00`);
       const yearString = date.getFullYear().toString();
-      // console.log("Using year from local storage:", yearString);
 
       if (user?.departmentId)
         search(new ReportFilterModel(yearString, user?.departmentId));
     } else {
-      // console.log("No year found in local storage");
-
       if (user?.departmentId)
         search(
           new ReportFilterModel(
@@ -206,166 +189,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                     Người chỉnh sửa
                   </TableCell>
                 </TableRow>
-
-                {/* <TableRow sx={{ height: 56 }}>
-                  <TableCell
-                    sx={{ ...tableCellHeadSx }}
-                    width={widthTableHead.operation}
-                  ></TableCell>
-
-                  <TableCell sx={tableCellHeadSx} width={widthTableHead.status}>
-                    <TextField
-                      fullWidth
-                      select
-                      label="Trạng thái"
-                      value={status}
-                      onChange={(e) =>
-                        setStatus(e.target.value as ReportStatus)
-                      }
-                      size="small"
-                      sx={{
-                        width: widthTableHead.status,
-                        backgroundColor: "#ffffff",
-                      }}
-                    >
-                      {Object.entries(ReportStatus).map(([key, value]) => (
-                        <MenuItem key={key} value={value}>
-                          {value}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </TableCell>
-
-                  <TableCell
-                    sx={{ ...tableCellHeadSx }}
-                    width={widthTableHead.nameDepartment}
-                  >
-                    <TextField
-                      fullWidth
-                      size="small"
-                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                      value={nameDepartmentSearch}
-                      onChange={(e) => setNameDepartmentSearch(e.target.value)}
-                      FormHelperTextProps={{ sx: { marginBottom: -1 } }}
-                      disabled={true}
-                    ></TextField>
-                  </TableCell>
-
-                  <TableCell
-                    sx={tableCellHeadSx}
-                    width={widthTableHead.startTime}
-                  >
-                    <LocalizationProvider dateAdapter={AdapterDateFns}>
-                      <DatePicker
-                        value={startTimeSearch}
-                        onChange={(newValue) => {
-                          if (newValue) setStartTimeSearch(newValue as Date);
-                        }}
-                        sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                        maxDate={new Date()}
-                        format="dd/MM/yyyy"
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                            ...fieldSx,
-                            disabled: true,
-                          },
-                        }}
-                      />
-                    </LocalizationProvider>
-                  </TableCell>
-
-                  <TableCell
-                    sx={tableCellHeadSx}
-                    width={widthTableHead.endTime}
-                  >
-                    <LocalizationProvider dateAdapter={AdapterDateFns}>
-                      <DatePicker
-                        value={endTimeSearch}
-                        onChange={(newValue) => {
-                          if (newValue) setEndTimeSearch(newValue as Date);
-                        }}
-                        sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                        maxDate={new Date()}
-                        format="dd/MM/yyyy"
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                            ...fieldSx,
-                            disabled: true,
-                          },
-                        }}
-                      />
-                    </LocalizationProvider>
-                  </TableCell>
-
-                  <TableCell
-                    sx={tableCellHeadSx}
-                    width={widthTableHead.periodReport}
-                  >
-                    <TextField
-                      fullWidth
-                      select
-                      size="small"
-                      sx={{
-                        ...fieldSx,
-                        backgroundColor: "#ffffff",
-                        width: widthTableHead.periodReport,
-                      }}
-                      value={periodReportSearch}
-                      onChange={(e) => setPeriodReportSearch(e.target.value)}
-                      FormHelperTextProps={{ sx: { marginBottom: -1 } }}
-                      disabled={true}
-                    >
-                      <MenuItem value=""></MenuItem>
-                      <MenuItem value="Cả năm">
-                        <em>Cả năm</em>
-                      </MenuItem>
-                    </TextField>
-                  </TableCell>
-
-                  <TableCell
-                    sx={tableCellHeadSx}
-                    width={widthTableHead.endTime}
-                  >
-                    <LocalizationProvider dateAdapter={AdapterDateFns}>
-                      <DatePicker
-                        value={dayUpdateSearch}
-                        onChange={(newValue) => {
-                          if (newValue) setDayUpdateSearch(newValue as Date);
-                        }}
-                        sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                        maxDate={new Date()}
-                        format="dd/MM/yyyy"
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                            ...fieldSx,
-                          },
-                        }}
-                        disabled={true}
-                      />
-                    </LocalizationProvider>
-                  </TableCell>
-
-                  <TableCell
-                    sx={{ ...tableCellHeadSx }}
-                    width={widthTableHead.userEdit}
-                  >
-                    <TextField
-                      fullWidth
-                      size="small"
-                      sx={{ ...fieldSx, backgroundColor: "#ffffff" }}
-                      value={userEditSearch}
-                      onChange={(e) => setUserEditSearch(e.target.value)}
-                      FormHelperTextProps={{ sx: { marginBottom: -1 } }}
-                      disabled={true}
-                    ></TextField>
-                  </TableCell>
-                </TableRow> */}
               </TableHead>
 
               <TableBody>
@@ -393,7 +216,6 @@ const Content: React.FC<ContentProps> = ({ year }) => {
                   );
 
                   const isComplete = row.status === ReportStatus.COMPLETED;
-                  // console.log(expired);
 
                   return (
                     <React.Fragment key={row.id}>

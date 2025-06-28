@@ -95,11 +95,9 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
 
   useEffect(() => {
     if (isEdit && open && id) {
-      console.log("Edit");
       getReport(id!);
     }
     if (isCreate && open) {
-      console.log("Create");
       setReportName("");
       setPeriod("");
       setErrors({}); // Clear any previous errors
@@ -160,7 +158,6 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
     try {
       const response = await ReportConfigService.getById(id);
 
-      console.log(response);
       setReportName(response.name);
       setYear(new Date(response.year));
       setPeriod(response.period);
@@ -245,7 +242,6 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
         endDate: endDate,
         active: status === "Active" ? true : false,
       });
-      console.log(response);
 
       onCreateSuccess(response);
 
@@ -263,8 +259,6 @@ const ReportConfigDialog: React.FC<ReportConfigDialogProps> = ({
         endDate: endDate,
         active: status === "Active" ? true : false,
       });
-
-      console.log(response);
 
       onCreateSuccess(response);
 

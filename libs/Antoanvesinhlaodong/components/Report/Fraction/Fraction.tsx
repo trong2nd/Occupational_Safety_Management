@@ -206,8 +206,6 @@ const FractionInput: React.FC<FractionInputProps> = ({
         setInternalHelperText("");
       }
     }
-
-    // console.log("useEffect: value =", value, "input =", input);
   }, [value]);
 
   const isValidFraction = (val: string): boolean => {
@@ -241,8 +239,6 @@ const FractionInput: React.FC<FractionInputProps> = ({
       setInternalError(true);
       setInternalHelperText("Nhập đúng định dạng a/b với b ≠ 0 và a ≤ b");
     }
-
-    // console.log("handleChange: input =", val, "internalError =", internalError);
   };
 
   const displayError = externalError === true ? externalError : internalError;

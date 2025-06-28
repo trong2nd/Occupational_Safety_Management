@@ -16,7 +16,6 @@ export const useProtectPage = () => {
       const isDashboardPage = currentPath.startsWith("/dashboard");
 
       if (!isDashboardPage) {
-        console.log("isDashboardPage", isDashboardPage);
         router.push("/dashboard/departments");
       }
     }

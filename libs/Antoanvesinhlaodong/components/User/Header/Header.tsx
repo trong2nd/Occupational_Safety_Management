@@ -244,8 +244,6 @@ const Header: React.FC<HeaderProps> = ({
       const sheet = wb.Sheets[sheetName];
       const data: UserImportInfo[] = XLSX.utils.sheet_to_json(sheet);
 
-      console.log(JSON.stringify(data));
-
       setReviewData(data);
     };
     reader.readAsBinaryString(file);

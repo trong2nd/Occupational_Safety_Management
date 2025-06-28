@@ -12,8 +12,6 @@ export default function ThongTinChung() {
   const query = useSearchParams();
 
   const getDepartment = async () => {
-    // console.log(user);
-
     const id = query.get("departmentId");
 
     if (!user?.departmentId && !id) return;

@@ -136,12 +136,6 @@ const ReportDetail = () => {
     [key: string]: string;
   }>({});
 
-  // const [type, setType] = useState<FieldType>("success");
-
-  // const [reportCase, setReportCase] = useState<FieldCase>("Create_Success");
-
-  // const [message, setMessage] = useState<string>("");
-
   const [open, setOpen] = useState<boolean>(false);
 
   const { showNotification } = useNotificationDialog();
@@ -162,7 +156,6 @@ const ReportDetail = () => {
 
   useEffect(() => {
     const fetchReportData = async () => {
-      // console.log("query", JSON.stringify(reportData));
       setLoading(true);
       setError(null);
 
@@ -178,7 +171,6 @@ const ReportDetail = () => {
       // Kiểm tra localStorage trước
       const storedData = localStorage.getItem("reportData");
       if (storedData) {
-        // console.log("storedData", storedData);
         try {
           const parsedData = JSON.parse(storedData);
           setReportData(new ReportDetailModel(parsedData));
@@ -191,7 +183,6 @@ const ReportDetail = () => {
 
       // Nếu không có trong localStorage, gọi API
       try {
-        console.log("reportId", reportId);
         const response = await ReportService.getDetail(reportId);
         if (response && response.detail) {
           const reportModel = ReportDetailModel.fromDto_Test(response.detail);
@@ -215,7 +206,6 @@ const ReportDetail = () => {
   }, [query]);
 
   useEffect(() => {
-    // console.log("Notification state:", notiProps);
     if (notiProps.open) {
       setTimeout(() => {
         setNotiProps((prev) => ({ ...prev, open: false }));
@@ -286,8 +276,6 @@ const ReportDetail = () => {
         ? hl.nhom3.value
         : hl.nhom3 || "";
 
-    // console.log(nhom3Value);
-
     let numerator3;
     if (typeof nhom3Value === "string") {
       const numerator3Str = nhom3Value.split("/")[0];
@@ -295,7 +283,6 @@ const ReportDetail = () => {
     } else {
       numerator3 = hl.nhom3.numerator;
     }
-    // console.log(numerator3);
     // Parse tự huấn luyện & thuê tổ chức
     const tuHuanLuyen = Number(hl.tuHuanLuyen || 0);
     const thueToChuc = Number(hl.thueToChucCungCapDichVuHuanLuyen || 0);
@@ -395,7 +382,6 @@ const ReportDetail = () => {
     };
 
     if (Object.keys(allErrors).length > 0) {
-      console.log(allErrors);
       setErrors(allErrors);
       return;
     }
@@ -427,9 +413,6 @@ const ReportDetail = () => {
 
       const response = await ReportService.submit(id as string, dto);
 
-      // console.log("Response:", response);
-      // const response = true;
-
       showNotification({
         type: response ? "success" : "error",
         caseType: response ? "Create_Success" : "Fail",
@@ -455,8 +438,6 @@ const ReportDetail = () => {
       const dto = reportModel.toDto();
 
       const response = await ReportService.update(id as string, dto);
-
-      // console.log("Response:", response);
 
       setNotiProps({
         open: true,
@@ -1085,10 +1066,6 @@ const ReportDetail = () => {
                           },
                         };
 
-                        console.log(
-                          newData.huanLuyenVeVeSinhAnToanLaoDong
-                            .tongChiPhiHuanLuyen.value
-                        );
                         return new ReportDetailModel(newData);
                       });
                     }}
@@ -1403,8 +1380,6 @@ const ReportDetail = () => {
                                 },
                               };
 
-                              // console.log(updated.mauTocDoGioKhongDat);
-
                               return new ReportDetailModel({
                                 ...prevData,
                                 tinhHinhQuanTracMoiTruong: updated,
@@ -1475,10 +1450,6 @@ const ReportDetail = () => {
                             chiPhiThucHienKeHoachATVSLD: newChiPhi,
                           };
 
-                          console.log(
-                            newData.chiPhiThucHienKeHoachATVSLD
-                              .cacBienPhapKyThuatAnToan?.value
-                          );
                           return new ReportDetailModel(newData);
                         });
                       }}
@@ -1672,86 +1643,6 @@ const ReportDetail = () => {
             }}
           >
             <Box sx={{ width: closeIconWidth }} />
-
-            {/* <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-              
-              {!isView && (
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                  <Box
-                    sx={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: "50%",
-                      bgcolor: "var(--color-primary)",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      mr: 1,
-                    }}
-                  >
-                    <Typography
-                      variant="body1"
-                      sx={{ color: "white", fontWeight: "bold" }}
-                    >
-                      {!isEdit ? <RiCheckDoubleFill /> : 1}
-                    </Typography>
-                  </Box>
-                  <Typography
-                    variant="body1"
-                    sx={{ color: "#333", whiteSpace: "nowrap" }}
-                  >
-                    Khai báo
-                  </Typography>
-                  <Box>
-                    <Divider
-                      sx={{
-                        width: "134px",
-                        mx: 2,
-                        borderColor: "#bdbdbd",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                      orientation="horizontal"
-                      variant="middle"
-                      flexItem
-                    />
-                  </Box>
-                </Box>
-              )}
-              
-              {!isView && (
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                  <Box
-                    sx={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: "50%",
-                      bgcolor: `${
-                        !isEdit ? "var(--color-primary)" : "#B0BEC5"
-                      }`, // Grey for inactive step
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      mr: 1,
-                    }}
-                  >
-                    <Typography
-                      variant="body1"
-                      sx={{ color: "white", fontWeight: "bold" }}
-                    >
-                      {!isEdit && !isViewDeclare ? <RiCheckDoubleFill /> : 2}
-                    </Typography>
-                  </Box>
-                  <Typography
-                    variant="body1"
-                    sx={{ color: "#777", whiteSpace: "nowrap" }}
-                  >
-                    Xem khai báo
-                  </Typography>
-                </Box>
-              )}
-            </Box> */}
 
             {/* Close Icon on the far right */}
             <Box

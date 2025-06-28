@@ -203,7 +203,6 @@ const Content: React.FC<ContentProps> = ({
   }, [fetchUsers, refreshFlag]);
 
   const handleStatus = async (id: string) => {
-    // console.log(id);
     setUserPage((prevPage) => ({
       ...prevPage,
       items: prevPage.items.map((user) => {
@@ -464,7 +463,6 @@ const Content: React.FC<ContentProps> = ({
                     value={departmentSearch ?? ""}
                     onChange={(e) => {
                       const value = e.target.value;
-                      // console.log(value);
                       setDepartmentSearch(value);
                     }}
                     sx={{

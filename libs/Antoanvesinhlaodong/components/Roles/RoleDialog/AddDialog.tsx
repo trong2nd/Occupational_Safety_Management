@@ -172,12 +172,11 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
       permisionName
     );
 
-    // console.log(filter);
     const search = async () => {
       try {
         const response = await PermissionService.search(filter);
 
-        // console.log(response);
+  
         setPermissions(response.items || []);
 
         setPermissionPage(response);

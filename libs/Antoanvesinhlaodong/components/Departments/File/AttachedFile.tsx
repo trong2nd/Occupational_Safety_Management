@@ -6,7 +6,6 @@ import {
   TableRow,
   TableCell,
   TableBody,
-  // Button,
 } from "@mui/material";
 import { Visibility, Delete } from "@mui/icons-material";
 import PublishIcon from "@mui/icons-material/Publish";
@@ -20,10 +19,7 @@ interface AttachedFileProps {
   setAttachedFiles: React.Dispatch<React.SetStateAction<FileModel[]>>;
 }
 
-const AttachedFile: React.FC<AttachedFileProps> = ({
-  // attachedFiles,
-  setAttachedFiles,
-}) => {
+const AttachedFile: React.FC<AttachedFileProps> = ({ setAttachedFiles }) => {
   const [fileGPKD, setFileGPKD] = React.useState<FileModel | null>(null);
   const [fileGiayTo, setFileGiayTo] = React.useState<FileModel | null>(null);
 
@@ -181,7 +177,6 @@ const AttachedFile: React.FC<AttachedFileProps> = ({
               // disabled={isView}
               onClick={() => {
                 handleViewFile(fileGiayTo?.url || "");
-                console.log(fileGiayTo?.url);
               }}
             >
               <Visibility fontSize="small" />

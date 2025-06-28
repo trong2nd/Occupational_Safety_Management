@@ -161,7 +161,6 @@ export default function AddUserDialog({
 
       if (id) {
         const user = await UserService.getById(id);
-        // console.log(new Date(user.birthday));
         if (user) {
           setId(user.id);
           setAccount(user.account);
@@ -174,10 +173,8 @@ export default function AddUserDialog({
           setRole(roleId);
           const birthdayDate = new Date(user.birthday);
           if (!isNaN(birthdayDate.getTime())) {
-            // console.log("Ngày sinh hợp lệ:", birthdayDate);
             setDateOfBirth(birthdayDate);
           } else {
-            // console.error("Ngày sinh không hợp lệ:", user.birthday);
             setDateOfBirth(new Date()); // Giá trị mặc định khi dữ liệu không hợp lệ
           }
           setGender(user.gender);
@@ -200,7 +197,6 @@ export default function AddUserDialog({
     // const currentIsEdit = searchParams.get("edit") !== null;
 
     if (isEdit) {
-      // console.log("edit");
       fetchUser();
     }
   }, [isEdit, open]);
@@ -294,12 +290,10 @@ export default function AddUserDialog({
       setAvatarPreview(fileObjectURL);
 
       try {
-        // console.log("Uploading avatar...", file);
         const response = await DepartmentService.uploadFileUser(file);
 
         setAvatar(response as FileModel);
 
-        console.log("Upload successful:", response);
       } catch (error) {
         console.error("Error uploading avatar:", error);
         setMessageError("Đã xảy ra lỗi khi tải ảnh lên.");
@@ -375,10 +369,8 @@ export default function AddUserDialog({
     if (password.trim().length < 8 && isCreate)
       newErrors.password = "Mật khẩu phải ít nhất 8 ký tự";
 
-    console.log(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
-      console.log(newErrors.account);
       setErrors((prev) => ({ ...prev, ...newErrors }));
       return;
     }
@@ -405,7 +397,6 @@ export default function AddUserDialog({
       try {
         const response = await UserService.create(user);
 
-        console.log(response);
         if (response) {
           onCreateSuccess(response as UserModel);
 
@@ -442,7 +433,6 @@ export default function AddUserDialog({
       try {
         const response = await UserService.update(id, user);
 
-        console.log(response);
         if (response) {
           onCreateSuccess(response as UserModel);
 

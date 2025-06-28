@@ -82,7 +82,6 @@ const Login: React.FC<FieldProps> = ({
 
   useEffect(() => {
     if (userCurrent) {
-      // console.log("userCurrent", userCurrent);
       setUser(userCurrent);
     }
   }, [userCurrent, setUserCurrent]);
@@ -95,13 +94,11 @@ const Login: React.FC<FieldProps> = ({
 
   const handleLogin = async () => {
     if (!username || !password) {
-      console.log("Missing username or password");
       setDisplayField(DisplayFieldType.MissUsernamePassword);
       return;
     }
 
     if (password.length < 8) {
-      console.log("Password must be at least 8 characters");
       setDisplayField(DisplayFieldType.PasswordLength);
       return;
     }

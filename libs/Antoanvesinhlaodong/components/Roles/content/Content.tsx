@@ -99,7 +99,6 @@ const Content: React.FC<ContentProps> = ({
   const search = async (filter: RoleFilterModel) => {
     const response = await RoleService.search(filter);
 
-    // console.log(response);
     setRoles(response.items || []);
     setRolePage(response);
 

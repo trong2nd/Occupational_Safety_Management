@@ -20,17 +20,13 @@ import { BusinessType } from "@libs/shared/core/enums/business-type,enum";
 import { hcmDistricts, hcmWards } from "@address/address";
 import { useRouter, useSearchParams } from "next/navigation";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
-import {
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
-  // Button,
-} from "@mui/material";
 import { Visibility, Delete } from "@mui/icons-material";
 import PublishIcon from "@mui/icons-material/Publish";
 import { FileModel } from "@libs/shared/core/models/file/file.model";
+import { TableHead, TableRow, TableCell, TableBody } from "@mui/material";
+
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
+
 import { DepartmentDetailModel } from "@libs/shared/core/models/department/department-detail.model";
 import { CreateDepartmentModel } from "@libs/shared/core/models/department/create-department.model";
 import { UpdateDepartmentModel } from "@libs/shared/core/models/department/update-department.model";
@@ -43,14 +39,12 @@ const closeIconWidth = 24;
 const paperSx = {
   p: 3,
   border: "1px solid #cce4ff",
-  // height: "100%",
   display: "flex",
   flexDirection: "column",
   height: "100vh",
 };
 const boxMainSx = {
   flexGrow: 1,
-  // overflowY: "auto",
   width: "100%",
   height: "100vh",
   pr: 1,
@@ -183,11 +177,9 @@ const FormAdd = () => {
       // Khôi phục dữ liệu từ local storage khi ở chế độ xác nhận
       const savedData = localStorage.getItem("departmentFormData");
 
-      console.log("Check ", Boolean(savedData));
       if ((isView || isEdit) && !savedData) {
         // Tải dữ liệu từ server khi xem hoặc chỉnh sửa
 
-        console.log("edit");
         const departmentModel = await DepartmentService.getById(id ?? "");
         setName(departmentModel?.name ?? "");
         setTaxForm(departmentModel?.taxForm ?? "");
@@ -216,7 +208,6 @@ const FormAdd = () => {
         setFileGPKD(fileGPKD ?? null);
         setFileGiayTo(fileGiayTo ?? null);
       } else if (isCofirm || savedData) {
-        console.log("confirm");
         const formData = JSON.parse(savedData ?? "{}");
         setName(formData.name || "");
         setTaxForm(formData.taxForm || "");
@@ -277,10 +268,7 @@ const FormAdd = () => {
 
     const isValidTax = await DepartmentService.checkTaxCode(taxForm);
 
-    // console.log(isValidTax);
-
     if ((isValidTax && isAdd) || isView) {
-      console.log("isValidTax");
       newErrors.taxForm = "Mã số thuế đã tồn tại";
     }
 
@@ -291,13 +279,9 @@ const FormAdd = () => {
     if (phone.trim().length < 10)
       newErrors.phone = "Số điện thoại phải có 10 số";
 
-    // console.log("halllo");
-    // console.log(newErrors);
-
     if (Object.keys(newErrors).length > 0) {
-      // console.log("halllo");
       setErrors((prev) => ({ ...prev, ...newErrors }));
-      // console.log("halllo");
+
       return;
     }
 
@@ -388,12 +372,10 @@ const FormAdd = () => {
       const delayDebounce = setTimeout(async () => {
         const isValidTax = await DepartmentService.checkTaxCode(taxForm);
 
-        // console.log(isValidTax);
-
         const notice = !isValidTax || isView ? "" : "Mã số thuế đã tồn tại";
 
         setErrors((prev) => ({ ...prev, taxForm: notice }));
-      }, 500); // debounce 500ms
+      }, 500);
 
       return () => clearTimeout(delayDebounce);
     }
@@ -533,7 +515,7 @@ const FormAdd = () => {
           setCaseType("Fail");
         }
       } catch (error) {
-        console.log("error", error);
+        console.log(error);
         setMessage("Doanh nghiệp không được tạo.");
         setType("error");
 
@@ -982,7 +964,6 @@ const FormAdd = () => {
                               disabled={isView}
                               onClick={() => {
                                 handleViewFile(fileGiayTo?.url || "");
-                                console.log(fileGiayTo?.url);
                               }}
                             >
                               <Visibility fontSize="small" />
@@ -1063,10 +1044,8 @@ const FormAdd = () => {
                       <Button
                         onClick={() => {
                           if (confirm || isCofirm) {
-                            console.log("submit");
                             handleSubmit();
                           } else {
-                            console.log("confirm");
                             handleConfirm();
                           }
                         }}

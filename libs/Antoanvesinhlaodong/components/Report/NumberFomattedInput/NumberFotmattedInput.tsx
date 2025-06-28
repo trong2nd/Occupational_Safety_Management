@@ -80,7 +80,6 @@ const NumberFormattedInput: React.FC<NumberFormattedInputProps> = ({
   };
 
   const handleBlur = () => {
-    // console.log(`handleBlur: value = ${value}`);
     if (value === null || value === undefined) {
       setDisplayValue("");
       onChange(null);

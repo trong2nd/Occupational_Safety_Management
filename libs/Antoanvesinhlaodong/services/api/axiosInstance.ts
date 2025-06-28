@@ -76,11 +76,7 @@ axiosInstance.interceptors.response.use(
 
       isRefreshing = true;
 
-      // console.log(Cookies.get("refresh_token"));
-
       try {
-        console.log(`${API_BASE_URL}/api/auth/refresh-token`);
-
         const refreshResponse = await axios.post<JwtResponse>(
           `${API_BASE_URL}/api/auth/refresh-token`,
           {},

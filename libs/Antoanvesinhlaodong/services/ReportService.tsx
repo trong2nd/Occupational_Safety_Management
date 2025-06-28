@@ -111,8 +111,6 @@ const ReportService = {
         reportDetail
       );
 
-      // console.log(response.data);
-
       return response.status === 200;
     } catch (error) {
       console.error(`Failed to update report with id ${id}:`, error);
@@ -135,8 +133,6 @@ const ReportService = {
         `${API_URL}/api/reports/${id}/approve`
       );
 
-      // console.log(response.data);
-
       return response.status === 200;
     } catch (error) {
       console.error(`Failed to approve report with id ${id}:`, error);
@@ -149,8 +145,6 @@ const ReportService = {
       const response = await axiosInstance.put(
         `${API_URL}/api/reports/${id}/reject`
       );
-
-      // console.log(response.data);
 
       return response.status === 200;
     } catch (error) {

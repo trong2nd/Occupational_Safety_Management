@@ -723,8 +723,6 @@ export class ReportDetailModel {
       return { numerator, denominator };
     };
 
-    // console.log("dto test ", dto);
-
     return new ReportDetailModel({
       thongTinLaoDong: {
         tongSoLaoDong: new NumericOrStringField(dto.laborData?.totWorkers ?? 0),

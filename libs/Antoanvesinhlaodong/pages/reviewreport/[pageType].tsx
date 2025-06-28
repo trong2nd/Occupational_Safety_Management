@@ -50,7 +50,6 @@ const ReviewDetail = () => {
         const reportId = query.get("id");
         if (reportId) {
           try {
-            // console.log("reportId", reportId);
             const response = await ReportService.getDetail(reportId);
             if (response && response.detail) {
               const reportModel = ReportDetailModel.fromDto_Test(

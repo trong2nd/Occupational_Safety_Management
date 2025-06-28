@@ -356,7 +356,6 @@ const ManageDepartment = () => {
     event: React.MouseEvent<HTMLButtonElement> | null,
     newPage: number
   ) => {
-    // console.log(newPage);
     setPage(newPage);
     setDepartmentPage((prev) => ({ ...prev, page: newPage }));
     setTriggerSearch(true);

@@ -64,12 +64,9 @@ const PopUp: React.FC<PopUpProps> = ({
 
   const handleDelete = async (idsToDelete: string[]) => {
     try {
-      // console.log("Deleting:", JSON.stringify(idsToDelete));
-
       let res;
 
       if (isDepartment) {
-        console.log("Deleting:", JSON.stringify(idsToDelete));
         res = await DepartmentService.delete(idsToDelete);
       }
 

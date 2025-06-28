@@ -29,11 +29,8 @@ export const AuthService = {
   login: async (
     data: LoginModel
   ): Promise<JwtResponse | { message: string }> => {
-    // console.log(API_BASE_URL);
     try {
       const response = await axios.post(`${API_BASE_URL}/api/auth/login`, data);
-
-      // console.log(response.data);
 
       return response.data;
     } catch (error: unknown) {

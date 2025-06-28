@@ -79,7 +79,6 @@ const Content = () => {
     try {
       const response = await PermissionService.getAll();
 
-      // console.log(response);
       setPermissions(response || []);
     } catch (error) {
       console.error("Failed to fetch permissions:", error);
@@ -90,7 +89,6 @@ const Content = () => {
   }, []);
 
   useEffect(() => {
-    // console.log(permisionCode, permisionName);
     const filter = new PermissionFilterModel(
       page + 1,
       rowsPerPage,
@@ -101,7 +99,6 @@ const Content = () => {
       try {
         const response = await PermissionService.search(filter);
 
-        // console.log(response);
         setPermissions(response.items || []);
 
         setPermissionPage(response);

@@ -28,7 +28,6 @@ const ReportConfigService = {
       const response = await axiosInstance.get(
         `${API_URL}/api/report-configs/${id}`
       );
-      console.log(response);
       return response.data;
     } catch (error) {
       console.error("Failed to get user by Id", error);
@@ -57,7 +56,6 @@ const ReportConfigService = {
         }
       );
 
-      console.log(response.data);
       return response.data;
     } catch (error) {
       console.error("Failed to check year", error);
@@ -86,7 +84,6 @@ const ReportConfigService = {
         `${API_URL}/api/report-configs/${id}/active`
       );
 
-      console.log("active");
       return response.data;
     } catch (error) {
       console.error("Failed to active ", error);

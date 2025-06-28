@@ -51,8 +51,6 @@ const CompanyInfoDialog: React.FC<CompanyInfoDialogProps> = ({
     { label: "Địa điểm KD", key: "diaDiemHoatDongKD" },
   ];
 
-  console.log(data);
-
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
       <DialogTitle>
