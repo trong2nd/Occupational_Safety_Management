@@ -1,30 +1,13 @@
-// import {
-//   AccidentDataDto,
-//   OccupationalDiseasesDto,
-//   HealthClassificationDto,
-//   TrainDataDto,
-//   EquipDataDto,
-//   OverBonusDataDto,
-//   BonusDataDto,
-//   MonSamplesDto,
-//   CostDataDto,
-//   ServiceDataDto,
-//   LaborDto,
-// } from "@libs/shared/core/models/report/update-report-detail.model";
-
 import { ReportDetailModel as NewReportDetailModel } from "@libs/shared/core/models/report/report-detail.model";
 
-// Base class for numeric or string fields, handles potential conversion
 export class NumericOrStringField {
   constructor(public value: number | string = "") {}
 
-  // Optional: Method to get the value as a number, returning 0 if invalid
   public getNumber(): number {
     const num = Number(this.value);
     return isNaN(num) ? 0 : num;
   }
 
-  // Optional: Method to set the value, could add validation here
   public setValue(newValue: number | string): void {
     this.value = newValue;
   }
