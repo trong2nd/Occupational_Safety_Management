@@ -293,7 +293,6 @@ export default function AddUserDialog({
         const response = await DepartmentService.uploadFileUser(file);
 
         setAvatar(response as FileModel);
-
       } catch (error) {
         console.error("Error uploading avatar:", error);
         setMessageError("Đã xảy ra lỗi khi tải ảnh lên.");
@@ -368,7 +367,6 @@ export default function AddUserDialog({
 
     if (password.trim().length < 8 && isCreate)
       newErrors.password = "Mật khẩu phải ít nhất 8 ký tự";
-
 
     if (Object.keys(newErrors).length > 0) {
       setErrors((prev) => ({ ...prev, ...newErrors }));
@@ -564,25 +562,26 @@ export default function AddUserDialog({
             <Typography variant="caption" color="textSecondary">
               *.jpeg, *.jpg, *.png. Tối đa 300 KB
             </Typography>
-
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography
-                sx={{
-                  color: "#212B36",
-                  fontWeight: "bold",
-                  fontSize: "14px",
-                  lineHeight: "22px",
-                }}
-              >
-                Active
-              </Typography>
-              <Switch
-                checked={active || false}
-                onChange={() => {
-                  handleStatus(searchParams.get("id") as string);
-                }}
-              />
-            </Box>
+            {id && (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography
+                  sx={{
+                    color: "#212B36",
+                    fontWeight: "bold",
+                    fontSize: "14px",
+                    lineHeight: "22px",
+                  }}
+                >
+                  Active
+                </Typography>
+                <Switch
+                  checked={active || false}
+                  onChange={() => {
+                    handleStatus(searchParams.get("id") as string);
+                  }}
+                />
+              </Box>
+            )}
           </Box>
 
           {/* Form Inputs Section */}

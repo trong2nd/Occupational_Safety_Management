@@ -176,7 +176,6 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
       try {
         const response = await PermissionService.search(filter);
 
-  
         setPermissions(response.items || []);
 
         setPermissionPage(response);
@@ -369,7 +368,9 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
       if (response) {
         onCreateSuccess(response);
         setOpenDialogCreate(true);
-        setMessageRole("Thêm vai trò thành công");
+        setMessageRole(
+          `${roleEdit?.id ? "Cập nhật" : "Tạo"} vai trò thành công`
+        );
         setSeverity("success");
         onClose(); // Close dialog on success
       } else {
@@ -378,7 +379,7 @@ const AddRoleDialog: React.FC<AddRoleDialogProps> = ({
     } catch (error) {
       console.error("Failed to save role:", error);
       setOpenDialogCreate(true);
-      setMessageRole("Thêm vai trò thất bại");
+      setMessageRole(`${roleEdit?.id ? "Cập nhật" : "Tạo"} vai trò thất bại`);
       setSeverity("error");
     } finally {
       setLoading(false);

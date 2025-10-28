@@ -1,10 +1,12 @@
 "use client";
+
+import { useSearchParams } from "next/navigation";
 import { Box } from "@mui/material";
 import React, { useEffect } from "react";
 import { boxSx } from "../role/Role";
 import ManageDepartment from "@libs/Antoanvesinhlaodong/components/Departments/Manager/ManageDepartment";
 import FormAdd from "@libs/Antoanvesinhlaodong/components/Departments/Form/FormAdd";
-import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 const Departments = () => {
   const searchParams = useSearchParams();
@@ -18,8 +20,10 @@ const Departments = () => {
   return (
     <>
       <Box sx={boxSx}>
-        {!isAdd && !isCofirm && !isView && !isEdit && <ManageDepartment />}
-        {(isAdd || isCofirm || isView || isEdit) && <FormAdd />}
+        <Suspense fallback={<div>Đang tải...</div>}>
+          {!isAdd && !isCofirm && !isView && !isEdit && <ManageDepartment />}
+          {(isAdd || isCofirm || isView || isEdit) && <FormAdd />}
+        </Suspense>
       </Box>
     </>
   );

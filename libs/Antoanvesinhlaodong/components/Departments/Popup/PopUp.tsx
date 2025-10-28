@@ -8,6 +8,7 @@ import DeleteDialogs from "@libs/Antoanvesinhlaodong/components/Departments/Popu
 import { usePathname } from "next/navigation";
 import RoleService from "@libs/Antoanvesinhlaodong/services/RoleService";
 import UserService from "@libs/Antoanvesinhlaodong/services/UserService";
+
 interface PopUpProps {
   selectedIds: string[];
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -48,9 +49,9 @@ const PopUp: React.FC<PopUpProps> = ({
     color: "var(--text-primary)",
   };
 
-  const nodeRef = useRef<HTMLElement>(null); // CHỈ 1 ref duy nhất
+  const nodeRef = useRef<HTMLDivElement>(null) as React.RefObject<HTMLElement>;
 
-  const pathname = usePathname(); // ví dụ "/dashboard/roles"
+  const pathname = usePathname();
 
   const isRoles =
     pathname === "/dashboard/roles" || pathname.startsWith("/dashboard/roles/");
@@ -96,7 +97,7 @@ const PopUp: React.FC<PopUpProps> = ({
 
   return (
     <Draggable nodeRef={nodeRef} bounds="body">
-      <Box ref={nodeRef as React.Ref<HTMLDivElement>} sx={boxSx}>
+      <Box ref={nodeRef} sx={boxSx}>
         <Typography sx={typographySx}>{selectedIds.length}</Typography>
         <Typography
           sx={{ display: "flex", alignItems: "center", fontSize: "14px" }}
