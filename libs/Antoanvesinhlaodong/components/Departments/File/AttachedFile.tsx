@@ -10,7 +10,7 @@ import {
 import { Visibility, Delete } from "@mui/icons-material";
 import PublishIcon from "@mui/icons-material/Publish";
 import { FileModel } from "@libs/shared/core/models/file/file.model";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { DepartmentModel } from "@libs/shared/core/models/department/department.model";
 import { DepartmentService } from "@libs/Antoanvesinhlaodong/services/DepartmentService";
 
@@ -24,9 +24,9 @@ const AttachedFile: React.FC<AttachedFileProps> = ({ setAttachedFiles }) => {
   const [fileGiayTo, setFileGiayTo] = React.useState<FileModel | null>(null);
 
   const searchParams = useSearchParams();
+  const { pageType } = useParams<{ pageType?: string }>();
   const id = searchParams.get("id");
-  const pageType = searchParams.get("view"); // kiểm tra xem "view" có trong URL không
-  const isView = pageType !== null;
+  const isView = pageType === "view";
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,

@@ -5,6 +5,8 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
+  useMemo,
   ReactNode,
 } from "react";
 import Cookies from "js-cookie";
@@ -53,8 +55,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (data) {
           setUser(data);
           setPermissions(
-            data?.role?.subPermissions?.map((p: PermissionModel) => p.code) ||
-              []
+            data?.role?.subPermissions?.map(
+              (permission: PermissionModel) => permission.code
+            ) ?? []
           );
         } else {
           setUser(null);
@@ -71,25 +74,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     fetchUserInfo();
-  }, []);
+  }, [router]);
 
-  const hasPermission = (code: string) => {
-    return permissions.includes(code);
-  };
+  const hasPermission = useCallback(
+    (code: string) => permissions.includes(code),
+    [permissions]
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      user,
+      permissions,
+      hasPermission,
+      setUser,
+      setPermissions,
+      isLoading,
+    }),
+    [user, permissions, hasPermission, isLoading]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        permissions,
-        hasPermission,
-        setUser,
-        setPermissions,
-        isLoading,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
 };
 

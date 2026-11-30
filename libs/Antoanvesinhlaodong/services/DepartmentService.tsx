@@ -11,6 +11,28 @@ import { ImportResponse } from "@libs/shared/core/models/import/import-response.
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+const uploadFile = async (file: File): Promise<FileResponseModel> => {
+  const formData = new FormData();
+  formData.append("file", file, file.name);
+
+  try {
+    const response = await axiosInstance.post<FileResponseModel>(
+      `${API_URL}/api/storage/upload`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return new FileResponseModel(response.data.name, response.data.url);
+  } catch (error) {
+    console.error("📦 File upload failed:", error);
+    return new FileResponseModel("", "");
+  }
+};
+
 export const DepartmentService = {
   getAll: async (): Promise<DepartmentModel[] | null> => {
     try {
@@ -269,48 +291,6 @@ export const DepartmentService = {
       return false;
     }
   },
-  uploadFile: async (file: File): Promise<FileResponseModel> => {
-    const formData = new FormData();
-
-    formData.append("file", file, file.name);
-
-    try {
-      const response = await axiosInstance.post<FileResponseModel>(
-        `${API_URL}/api/storage/upload`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      return new FileResponseModel(response.data.name, response.data.url);
-    } catch (error) {
-      console.error("📦 File upload failed:", error);
-      return new FileResponseModel("", "");
-    }
-  },
-  uploadFileUser: async (file: File): Promise<FileResponseModel> => {
-    const formData = new FormData();
-
-    formData.append("file", file, file.name);
-
-    try {
-      const response = await axiosInstance.post<FileResponseModel>(
-        `${API_URL}/api/storage/upload`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      return new FileResponseModel(response.data.name, response.data.url);
-    } catch (error) {
-      console.error("📦 File upload failed:", error);
-      return new FileResponseModel("", "");
-    }
-  },
+  uploadFile,
+  uploadFileUser: uploadFile,
 };

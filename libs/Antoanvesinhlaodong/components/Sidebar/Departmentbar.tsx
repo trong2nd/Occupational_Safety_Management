@@ -156,7 +156,8 @@ const Departmentbar = () => {
         <Collapse in={open} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
             {visibleMenuItems.map((item) => {
-              const isActive = pathname === item.path;
+              const isActive =
+                pathname === item.path || pathname.startsWith(`${item.path}/`);
               return (
                 <ListItemButton
                   key={item.path}

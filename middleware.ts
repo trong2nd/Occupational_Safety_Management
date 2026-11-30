@@ -13,7 +13,6 @@ export interface DecodedToken {
 }
 
 export function middleware(request: NextRequest) {
-  console.log("===> Middleware đã được chạy");
   const token = request.cookies.get("accessToken")?.value;
 
   const pathname = request.nextUrl.pathname;
@@ -26,21 +25,17 @@ export function middleware(request: NextRequest) {
 
   try {
     decoded = jwtDecode<DecodedToken>(token);
-
-    // console.log("Decoded token:", decoded);
   } catch (error) {
-    console.log("Error decoding token:", error);
+    console.error("Failed to decode access token:", error);
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
   if (pathname === "/dashboard" || pathname === "/") {
     if (decoded.type === UserType.ADMIN) {
-      console.log("admin");
       return NextResponse.redirect(
         new URL("/dashboard/departments", request.url)
       );
     } else if (decoded.type === UserType.BUSINESS) {
-      console.log("business");
       return NextResponse.redirect(new URL("/dashboard/reports", request.url));
     }
   }

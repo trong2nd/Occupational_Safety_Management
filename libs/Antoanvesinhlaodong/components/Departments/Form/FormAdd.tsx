@@ -18,7 +18,7 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { BusinessType } from "@libs/shared/core/enums/business-type,enum";
 import { hcmDistricts, hcmWards } from "@address/address";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { Visibility, Delete } from "@mui/icons-material";
 import PublishIcon from "@mui/icons-material/Publish";
@@ -118,15 +118,16 @@ const typogrphyStyleLeft = {
 };
 
 const FormAdd = () => {
+  const { pageType } = useParams<{ pageType?: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const id = searchParams.get("id");
 
-  const isAdd = searchParams.get("add");
-  const isView = searchParams.get("view") ? true : false;
-  const isEdit = searchParams.get("edit") ? true : false;
-  const isCofirm = searchParams.get("confirm") ? true : false;
+  const isAdd = pageType === "add";
+  const isView = pageType === "view";
+  const isEdit = pageType === "edit";
+  const isCofirm = pageType === "confirm";
 
   const [openDialog, setOpenDialog] = React.useState(false);
   const [type, setType] = useState<FieldType>("success");
@@ -314,7 +315,7 @@ const FormAdd = () => {
     setConfirm(true);
 
     router.push(
-      `/dashboard/departments?confirm=true${isEdit ? `&id=${id}` : ""}`
+      `/dashboard/departments/confirm${isEdit ? `?id=${id}` : ""}`
     );
   };
 
@@ -527,7 +528,7 @@ const FormAdd = () => {
         router.push("/dashboard/departments");
       }, 1000);
     } else {
-      router.push("/dashboard/departments?add=true");
+      router.push("/dashboard/departments/add");
       setConfirm(false);
     }
   };
@@ -1023,10 +1024,10 @@ const FormAdd = () => {
                         if (isCofirm) {
                           if (id) {
                             router.push(
-                              `/dashboard/departments?edit=true&id=${id}`
+                              `/dashboard/departments/edit?id=${id}`
                             );
                           } else {
-                            router.push("/dashboard/departments?add=true");
+                            router.push("/dashboard/departments/add");
                           }
                           setConfirm(false);
                         } else {
@@ -1572,7 +1573,7 @@ const FormAdd = () => {
                       <Button
                         onClick={() => {
                           if (isCofirm) {
-                            router.push("/dashboard/departments?add=true");
+                            router.push("/dashboard/departments/add");
                             setConfirm(false);
                           } else {
                             localStorage.removeItem("departmentFormData");

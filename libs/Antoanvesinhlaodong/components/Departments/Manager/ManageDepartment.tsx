@@ -560,7 +560,7 @@ const ManageDepartment = () => {
               )}
               {hasPermission(RoleType.ADMIN_G_DEPARTMENT_CREATE) && (
                 <Button
-                  onClick={() => router.push(`/dashboard/departments?add=true`)}
+                  onClick={() => router.push("/dashboard/departments/add")}
                   variant="contained"
                   startIcon={<Add />}
                   sx={buttonNewAddSx}
@@ -800,7 +800,7 @@ const ManageDepartment = () => {
                           <IconButton
                             onClick={() =>
                               router.push(
-                                `/dashboard/departments?view=true&id=${row.id}`
+                                `/dashboard/departments/view?id=${row.id}`
                               )
                             }
                           >
@@ -811,7 +811,7 @@ const ManageDepartment = () => {
                           <IconButton
                             onClick={() =>
                               router.push(
-                                `/dashboard/departments?edit=true&id=${row.id}`
+                                `/dashboard/departments/edit?id=${row.id}`
                               )
                             }
                           >
